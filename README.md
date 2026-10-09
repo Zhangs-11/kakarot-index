@@ -24,6 +24,8 @@ npm run deploy
 
 第一次部署时如果提示没有登录，先运行 `npx wrangler login`，在浏览器里授权一次即可。
 
+源码在 GitHub 仓库 https://github.com/Zhangs-11/kakarot-index 。部署前先 `git pull` 拿到最新改动，再运行 `npm install`（依赖有变化时才需要）和 `npm run deploy`。
+
 ## 写一篇文章
 
 在 `src/content/blog/` 下新建一个 `.md` 文件。文件名就是网址，例如 `agent-memory.md` 对应 `/blog/agent-memory/`，文件名建议用英文和连字符。文件开头写这几行：

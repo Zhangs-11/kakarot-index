@@ -73,6 +73,15 @@
   tags: [个人风格, 公众号]
   order: 6
 
+- id: storage-analyzer
+  category: skills
+  name: storage-analyzer
+  kind: 电脑清理
+  description: 只读扫描整台电脑的磁盘，把占空间的东西分成可自动清理、需人工判断、谨慎清理三级，生成交互式网页报告，在网页上就能一键清理。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/storage-analyzer
+  tags: [磁盘清理, macOS]
+  order: 7
+
 - id: preschool-lesson-kit
   category: services
   name: 幼儿园教案与配套课件

@@ -1,0 +1,20 @@
+---
+interface Props {
+  index?: string;
+}
+
+const { index } = Astro.props;
+---
+<section class="contact reveal" id="contact">
+  <div class="contact-aura" aria-hidden="true"></div>
+  <div class="contact-main">
+    <p class="eyebrow">{index && <span class="index">{index}</span>}Say hello</p>
+    <h2>有想法，<br /><em>就聊聊。</em></h2>
+    <a class="contact-link magnetic" href="mailto:zshuo0828@gmail.com"><span>zshuo0828@gmail.com</span><b>↗</b></a>
+    <p class="contact-account">微信公众号：在微信里搜索 <strong>卡卡罗特学AI</strong></p>
+  </div>
+  <figure class="contact-qr">
+    <img src="/assets/wechat-qr.jpg" alt="Kakarot 的个人微信二维码" width="724" height="675" loading="lazy" />
+    <figcaption>扫码加我微信</figcaption>
+  </figure>
+</section>

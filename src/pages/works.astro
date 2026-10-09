@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+
+const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { category: 'tools', title: '开发工具', eyebrow: 'Tools', intro: '给 Codex、Claude Code 这类编程 Agent 配的小工具，解决我自己每天遇到的麻烦。' },
+  { category: 'skills', title: 'Agent Skills', eyebrow: 'Skills', intro: '我写给 Agent 的工作方法，装上以后它会按这些方式思考、审查和写作。完整合集见 zs-skills。', more: { href: 'https://github.com/Zhangs-11/zs-skills', label: '查看全部 Skill ↗' } },
+  { category: 'services', title: '作品与服务', eyebrow: 'Services', intro: '可以直接帮你做的东西。' },
+].map(group => ({ ...group, items: works.filter(work => work.data.category === group.category) }));
+---
+<Base title="作品 · Kakarot Index" description="Kakarot 做的开发工具、Agent Skills，以及可以提供的作品与服务。">
+  <section class="section page">
+    <PageHead eyebrow="Works" title="作品" intro="真正做出来、能用上的东西。" />
+    {groups.map(group => (
+      <section class="works-group">
+        <div class="works-group-head">
+          <p class="eyebrow"><span class="index">{group.eyebrow}</span>{group.title}</p>
+          <p class="works-group-intro">{group.intro}</p>
+          {group.more && <a class="text-link" href={group.more.href} target="_blank" rel="noreferrer">{group.more.label}</a>}
+        </div>
+        <div class:list={['works-grid', `works-grid-${group.category}`]}>
+          {group.items.map(work => {
+            const external = work.data.url.startsWith('http');
+            return (
+              <a class="work-item spot" href={work.data.url} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+                <span class="work-index">{work.data.kind}</span>
+                <strong>{work.data.name}</strong>
+                <p>{work.data.description}</p>
+                <span class="offering-tags">{work.data.tags.map(tag => <span>{tag}</span>)}</span>
+                <b aria-hidden="true">↗</b>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </section>
+</Base>

@@ -1,0 +1,15 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.astro/
+.wrangler/
+.cloudflare/
+
+# 旧版网站留下的一次性脚本和截图，不进仓库
+outputs/
+work/change_workers_subdomain.py
+work/get_workers_subdomain.py
+work/check-motion.cjs
+work/live.html
+
+.DS_Store

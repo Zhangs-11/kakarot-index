@@ -1,0 +1,18 @@
+import rss from '@astrojs/rss';
+import { getPublishedPosts } from '../lib/content';
+
+export async function GET(context) {
+  const posts = await getPublishedPosts();
+  return rss({
+    title: 'Kakarot Index',
+    description: 'Kakarot 关于 AI Agent 开发、工具与实践的文章。',
+    site: context.site,
+    items: posts.map(post => ({
+      title: post.data.title,
+      description: post.data.description,
+      pubDate: post.data.pubDate,
+      link: `/blog/${post.id}/`,
+    })),
+    customData: '<language>zh-cn</language>',
+  });
+}

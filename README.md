@@ -1,0 +1,78 @@
+# Kakarot Index
+
+个人网站，线上地址 https://kakarot-index.kakarot-space.workers.dev/ 。用 [Astro](https://docs.astro.build/zh-cn/) 生成静态页面，部署到 Cloudflare Workers。
+
+## 日常维护
+
+第一次使用先安装依赖：
+
+```bash
+npm install
+```
+
+本地预览（会显示草稿），浏览器打开终端里给出的地址，一般是 http://localhost:4321 ：
+
+```bash
+npm run dev
+```
+
+部署上线（先构建，再上传到 Cloudflare）：
+
+```bash
+npm run deploy
+```
+
+第一次部署时如果提示没有登录，先运行 `npx wrangler login`，在浏览器里授权一次即可。
+
+## 写一篇文章
+
+在 `src/content/blog/` 下新建一个 `.md` 文件。文件名就是网址，例如 `agent-memory.md` 对应 `/blog/agent-memory/`，文件名建议用英文和连字符。文件开头写这几行：
+
+```markdown
+---
+title: 文章标题
+description: 一句话介绍，会显示在列表和分享卡片里
+pubDate: 2026-10-10
+tags: [Agent, MCP]
+draft: false
+---
+
+正文从这里开始，直接写 Markdown。
+```
+
+`draft: true` 表示草稿，只在 `npm run dev` 时能看到，部署后不会出现。`src/content/blog/example-post.md` 是一篇示例，里面演示了标题、列表、引用、代码块、图片和链接的写法。
+
+文章里的图片放到 `public/images/`，正文里用 `![图片说明](/images/文件名.png)` 引用。
+
+## AI 日报
+
+`/daily/` 页面不用维护：访客打开时，浏览器直接从 [AIHOT](https://aihot.news) 读取最新一期日报并显示，本站不保存任何一期。AIHOT 每天北京时间 08:00 发布新一期。页面在 `src/pages/daily.astro`，读取和显示的逻辑在 `src/scripts/daily.js`。
+
+AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费，对外商业用途或公开镜像需要书面授权。AIHOT 会拦截无头浏览器，用 Playwright 测这个页面时要在虚拟显示器里开有界面的浏览器（`xvfb-run`），不能改 User-Agent。
+
+## 添加作品
+
+编辑 `src/content/works.yaml`，照着已有的条目加一项。`category` 决定放进哪一类：`tools` 是开发工具，`skills` 是 Agent Skills，`services` 是作品与服务。`order` 决定同一类里的先后，越小越靠前。`url` 可以是外部链接，也可以是站内地址（如 `/preschool`）。
+
+## 其他页面改哪里
+
+| 页面 | 文件 |
+|---|---|
+| 首页 | `src/pages/index.astro` |
+| AI 日报 | `src/pages/daily.astro`、`src/scripts/daily.js` |
+| 关于 | `src/pages/about.astro` |
+| 商业合作 | `src/pages/collab.astro` |
+| 404 页面 | `src/pages/404.astro` |
+| 联系方式（邮箱、公众号、微信二维码） | `src/components/Contact.astro` |
+| 顶部导航 | `src/components/Header.astro` |
+| 幼儿园教案案例页 | `public/preschool.html` |
+
+首页和联系区的样式在 `src/styles/site.css`，子页面和文章排版在 `src/styles/pages.css`。
+
+## 分享预览图
+
+首页分享卡片用的是 `public/og.png`，由 `work/og-card.html` 生成。改了模板后运行 `python3 work/render-og.py` 重新生成（需要安装 Python 版 Playwright）。
+
+## 换域名
+
+改 `astro.config.mjs` 里的两处网址（`site` 和站点地图里的案例页），再改 `public/robots.txt` 里的站点地图地址。

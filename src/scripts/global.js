@@ -1,0 +1,75 @@
+import { root, reducedMotion, finePointer, isPaused, currentTheme } from './env.js';
+
+// 主题切换
+document.querySelector('.theme-toggle').addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+});
+
+// 滚动进度与导航栏随滚动收起
+const progress = document.querySelector('.scroll-progress');
+const header = document.querySelector('.site-header');
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const max = root.scrollHeight - innerHeight;
+  progress.style.setProperty('--progress', max > 0 ? scrollY / max : 0);
+  header.classList.toggle('hidden', scrollY > lastY && scrollY > 240);
+  lastY = scrollY;
+}, { passive: true });
+
+// 进入视口时出现
+const revealObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('visible');
+    revealObserver.unobserve(entry.target);
+  }
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+if (finePointer && !reducedMotion) {
+  // 背景光斑跟随鼠标
+  const glow = document.querySelector('.cursor-glow');
+  addEventListener('pointermove', e => {
+    glow.style.setProperty('--cx', `${e.clientX}px`);
+    glow.style.setProperty('--cy', `${e.clientY}px`);
+  }, { passive: true });
+
+  // 卡片高光位置
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest('.spot, .work-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  }, { passive: true });
+
+  // 3D 倾斜
+  document.querySelectorAll('.tilt').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      if (isPaused()) return;
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      el.style.transition = 'transform 0.12s linear';
+      el.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(0)`;
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transition = '';
+      el.style.transform = '';
+    });
+  });
+
+  // 磁吸按钮
+  document.querySelectorAll('.magnetic').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      if (isPaused()) return;
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      el.style.transform = `translate(${x * 0.18}px, ${y * 0.28}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}

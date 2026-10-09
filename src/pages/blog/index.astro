@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublishedPosts } from '../../lib/content';
+
+const posts = await getPublishedPosts();
+---
+<Base title="文章 · Kakarot Index" description="Kakarot 关于 AI Agent 开发、工具与实践的文章。">
+  <section class="section page">
+    <PageHead eyebrow="Notes" title="文章" intro="AI Agent 开发、工具和实践里踩过的坑与想清楚的事。" />
+    <PostList posts={posts} empty="第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。" />
+  </section>
+</Base>

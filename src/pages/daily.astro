@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+<Base title="AI 日报 · Kakarot Index" description="每天 08:00 更新的 AI 日报，内容来自 AIHOT。">
+  <section class="section page">
+    <PageHead eyebrow="AI Daily" title="AI 日报" intro="每天北京时间 08:00 更新，挑出前一天最值得关注的 AI 动态。" />
+    <div class="daily" id="daily" aria-live="polite">
+      <p class="daily-status">正在读取今天的日报……</p>
+    </div>
+    <noscript>
+      <p class="empty-state">这个页面需要开启 JavaScript 才能读取日报，也可以直接去 <a class="text-link" href="https://aihot.news/daily">AIHOT 看今天的日报 ↗</a></p>
+    </noscript>
+    <p class="daily-credit">
+      本页内容由 <a href="https://aihot.news" target="_blank" rel="noreferrer">AIHOT</a> 提供，每次打开时实时读取，本站不保存。标题、摘要由 AI 整理，重要信息请点「原文」核对。
+    </p>
+  </section>
+</Base>
+
+<script src="../scripts/daily.js"></script>

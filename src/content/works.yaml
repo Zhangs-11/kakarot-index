@@ -1,0 +1,83 @@
+# 作品列表。每一项以 - id: 开头。
+# category 决定放在哪一类：tools（开发工具）、skills（Agent Skills）、services（作品与服务）
+# order 决定同一类里的先后，越小越靠前。
+- id: codex-draft-inbox
+  category: tools
+  name: codex-draft-inbox
+  kind: macOS 应用
+  description: macOS 菜单栏里的 Codex 与 Claude Code 会话草稿待办。Python 同步引擎配原生 SwiftUI 菜单栏应用，任务状态本地持久保存。
+  url: https://github.com/Zhangs-11/codex-draft-inbox
+  tags: [Python, SwiftUI, macOS]
+  order: 1
+
+- id: agent-preview
+  category: tools
+  name: agent-preview
+  kind: 命令行工具 · 插件
+  description: 让 Codex 和 Claude Code 自动为远程生成的 HTML、静态站点和浏览器文件返回可点击的预览链接，在 Cloudflare 和 SSH 隧道之间自动切换。
+  url: https://github.com/Zhangs-11/agent-preview
+  tags: [Go, Agent Skill, Claude Code Plugin]
+  order: 2
+
+- id: steelman-before-answer
+  category: skills
+  name: steelman-before-answer
+  kind: 决策
+  description: 回答前在后台把正反两方都想到最强，遇到真正需要你拍板的取舍，才用三段白话讲清差别，并且只问一个问题。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/steelman-before-answer
+  tags: [双向钢人, 决策质量]
+  order: 1
+
+- id: first-principles-adversarial-review
+  category: skills
+  name: first-principles-adversarial-review
+  kind: 推理
+  description: 不顺着方案走，先用第一性原理重构问题，再主动寻找反证、遗漏和错误的事实来源。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/first-principles-adversarial-review
+  tags: [第一性原理, 对抗式审查]
+  order: 2
+
+- id: peer-pr-review
+  category: skills
+  name: peer-pr-review
+  kind: 代码评审
+  description: 对抗式审查代码改动，并用一个具体 Case 走通改动前后的真实链路，不懂这块代码的人也能看明白。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/peer-pr-review
+  tags: [Code Review, Case 走读]
+  order: 3
+
+- id: explain-to-master
+  category: skills
+  name: explain-to-master
+  kind: 学习
+  description: 用白话和专业两层解释、优秀范例反向拆解、具体 Case 和迁移测试，帮你真正弄懂一个陌生主题。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/explain-to-master
+  tags: [费曼学习法, 迁移测试]
+  order: 4
+
+- id: fable-writer
+  category: skills
+  name: fable-writer
+  kind: 学习
+  description: 用一则精炼的寓言讲明白一个抽象概念，最后附一道理解检验。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/fable-writer
+  tags: [寓言, 概念解释]
+  order: 5
+
+- id: kakarot-writer
+  category: skills
+  name: kakarot-writer
+  kind: 写作
+  description: 先检查材料和 AI 价值，再按我自己的写作风格完整交付公众号长文，连标题和封面一起做好。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/kakarot-writer
+  tags: [个人风格, 公众号]
+  order: 6
+
+- id: preschool-lesson-kit
+  category: services
+  name: 幼儿园教案与配套课件
+  kind: 教学材料
+  description: 按班级、主题和格式要求制作。教案写清目标与活动，课件用大图和简短提问，引导幼儿观察、操作和交流。
+  url: /preschool
+  tags: [Word 教案, PPT 课件, 教师备注]
+  order: 1

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Contact from '../components/Contact.astro';
+
+const stack = [
+  { group: 'Agent 与 AI', items: ['Claude Code', 'Codex', 'MCP', 'LangChain', 'RAG'] },
+  { group: '语言与框架', items: ['Java', 'Spring Boot', 'Python'] },
+  { group: '数据与基础设施', items: ['MySQL', 'PostgreSQL', 'Redis', 'Docker'] },
+];
+---
+<Base title="关于 · Kakarot Index" description="关于 Kakarot：AI Agent 开发者，公众号「卡卡罗特学AI」作者。">
+  <section class="section page">
+    <PageHead eyebrow="About" title="关于我" />
+    <div class="about-grid">
+      <div class="about-avatar"><img src="/assets/avatar.jpg" alt="Kakarot 的头像" width="1080" height="1080" /></div>
+      <div class="prose about-intro">
+        <p>你好，我是 Kakarot。2026 届本科毕业，曾以校招身份进入大厂，现在全职做 AI Agent，主要方向是多 Agent 编排、工具调用和上下文工程。</p>
+        <p>我在运营公众号「卡卡罗特学AI」，分享 Agent 开发实践、AI 行业观察和踩过的坑，想把「我懂了」变成「我能讲清楚」。</p>
+        <p>我是 Claude Code 和 Codex 的重度用户，自己写 Skill 和工作流，用来写作、审代码、发日报、画架构图。</p>
+        <blockquote>与其担心 AI 取代人，不如成为最会用 AI 的那批人。</blockquote>
+      </div>
+    </div>
+
+    <h2 class="sub-heading">技术方向</h2>
+    <div class="stack-grid">
+      {stack.map(s => (
+        <div class="stack-card">
+          <p class="offering-kind">{s.group}</p>
+          <div class="offering-tags">{s.items.map(item => <span>{item}</span>)}</div>
+        </div>
+      ))}
+    </div>
+
+    <h2 class="sub-heading">经历</h2>
+    <div class="placeholder-block">
+      <p class="offering-kind">待补充</p>
+      <p>工作与项目经历还在整理。</p>
+    </div>
+  </section>
+  <Contact />
+</Base>

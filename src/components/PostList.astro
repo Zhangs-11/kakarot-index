@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  empty: string;
+}
+
+const { posts, empty } = Astro.props;
+---
+{posts.length === 0 ? (
+  <p class="empty-state">{empty}</p>
+) : (
+  <ol class="post-list">
+    {posts.map(post => (
+      <li>
+        <a class="post-row spot" href={`/blog/${post.id}/`}>
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          <span class="post-main">
+            <span class="post-kind">文章{post.data.draft && ' · 草稿'}</span>
+            <strong>{post.data.title}</strong>
+            <small>{post.data.description}</small>
+          </span>
+          <b aria-hidden="true">↗</b>
+        </a>
+      </li>
+    ))}
+  </ol>
+)}

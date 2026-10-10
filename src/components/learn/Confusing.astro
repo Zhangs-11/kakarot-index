@@ -1,0 +1,13 @@
+---
+// 「容易困惑」：点出读者常卡住的地方，q 是困惑本身，中间写解释
+interface Props {
+  q: string;
+}
+
+const { q } = Astro.props;
+---
+<aside class="confusing">
+  <p class="confusing-label">容易困惑</p>
+  <p class="confusing-q">{q}</p>
+  <div class="confusing-a"><slot /></div>
+</aside>

@@ -71,6 +71,12 @@ terms:
 
 </Think>
 
+<Confusing q="读者容易卡住的疑问">
+
+对这个疑问的解释。
+
+</Confusing>
+
 <Quiz q="题目" options={['选项 A', '选项 B', '选项 C']} answer={1}>
 
 选完后显示的解析。answer 是正确选项的序号，从 0 开始。
@@ -80,7 +86,7 @@ terms:
 <AttentionLab />
 ```
 
-`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
+`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变；`<HeadsLab />` 是多头实验台，读者切换一个头和三个头，看能不能分清谁借给谁。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
 
 ## AI 日报
 

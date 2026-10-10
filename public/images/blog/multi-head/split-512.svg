@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 430" width="440" height="430" role="img" aria-labelledby="t">
+  <title id="t">一个头用 512 个数；8 个头每个用 64 个数，拼接起来还是 512 个数，总计算量差不多</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .seg { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #06060a; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .big { font-size: 14px; font-weight: 700; text-anchor: middle; fill: #06060a; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+  </style>
+  <rect width="440" height="430" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">头多了，计算量没变</text>
+
+  <text class="label" x="24" y="86">一个头：Q、K、V 各 512 个数</text>
+  <rect x="24" y="100" width="392" height="40" rx="10" fill="#ff5b2e" />
+  <text class="big" x="220" y="125">512</text>
+
+  <!-- 8 段，每段宽 46，间隔 3.7 -->
+  <text class="label" x="24" y="186">8 个头：每个头各 64 个数</text>
+  <g>
+    <rect x="24" y="200" width="46" height="40" rx="8" fill="#d7ff3a" /><text class="seg" x="47" y="225">64</text>
+    <rect x="73.7" y="200" width="46" height="40" rx="8" fill="#d7ff3a" fill-opacity=".9" /><text class="seg" x="96.7" y="225">64</text>
+    <rect x="123.4" y="200" width="46" height="40" rx="8" fill="#d7ff3a" fill-opacity=".8" /><text class="seg" x="146.4" y="225">64</text>
+    <rect x="173.1" y="200" width="46" height="40" rx="8" fill="#ffb547" /><text class="seg" x="196.1" y="225">64</text>
+    <rect x="222.8" y="200" width="46" height="40" rx="8" fill="#ffb547" fill-opacity=".85" /><text class="seg" x="245.8" y="225">64</text>
+    <rect x="272.5" y="200" width="46" height="40" rx="8" fill="#8d7bff" /><text class="seg" x="295.5" y="225">64</text>
+    <rect x="322.2" y="200" width="46" height="40" rx="8" fill="#8d7bff" fill-opacity=".85" /><text class="seg" x="345.2" y="225">64</text>
+    <rect x="371.9" y="200" width="46" height="40" rx="8" fill="#8d7bff" fill-opacity=".7" /><text class="seg" x="394.9" y="225">64</text>
+  </g>
+
+  <text class="muted" x="24" y="282">拼接回来：8 × 64 = 512</text>
+  <text class="muted" x="24" y="306">每个头只管一种关系，64 个数够用。</text>
+  <text class="muted" x="24" y="330">√64 = 8，就是第二篇里「除以 8」的来历。</text>
+
+  <path d="M24 356 H416" stroke="rgba(255,255,255,.12)" />
+  <text class="muted" x="24" y="388">GPT-3：12288 个数 = 96 个头 × 128</text>
+  <text class="note" x="24" y="414">每个头的长度 × 头数 = 词向量的长度</text>
+</svg>

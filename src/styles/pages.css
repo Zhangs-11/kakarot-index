@@ -403,7 +403,35 @@ a.next-post:hover b { color: var(--lime); transform: translate(4px, -50%); }
 /* 文章里的示意图按手机竖屏画（440 宽），电脑上限制宽度并居中，避免字被放得太大 */
 .prose img[src$=".svg"] { display: block; width: 100%; max-width: 480px; margin-inline: auto; }
 
-/* 学习组件：先想一想、小测验、注意力实验台 */
+/* 学习组件：先想一想、容易困惑、小测验、实验台 */
+.confusing { margin-block: 2em; padding: 18px 22px; border-left: 3px solid var(--violet); border-radius: 0 16px 16px 0; background: color-mix(in srgb, var(--violet) 7%, transparent); }
+.confusing-label { margin: 0; color: var(--violet); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
+.confusing-q { margin: 6px 0 0; font-weight: 700; line-height: 1.7; }
+.confusing-a { margin-top: 8px; color: var(--ink-2); }
+.confusing-a > * + * { margin-top: 0.8em; }
+
+.heads-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.heads-switch button {
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.heads-switch button[aria-pressed="true"] { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 12%, transparent); color: var(--ink); }
+.heads-rows { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.heads-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+.heads-row > span { color: var(--ink-2); }
+.heads-bar { display: flex; min-width: 0; height: 26px; border-radius: 6px; overflow: hidden; }
+.heads-bar i { display: grid; place-items: center; flex-basis: 0; overflow: hidden; color: #06060a; font-size: 12px; font-style: normal; white-space: nowrap; transition: flex-grow 0.35s var(--ease); }
+.heads-result { display: flex; gap: 0; margin-top: 8px; }
+.heads-result .heads-bar { flex: 1; }
+.heads-result.split { gap: 4px; }
+
 .think, .quiz, .lab { margin-block: 2em; padding: 22px 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .think { border-left: 3px solid var(--amber); }
 .think-label, .lab-tag { margin: 0; color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
@@ -486,6 +514,8 @@ a.next-post:hover b { color: var(--lime); transform: translate(4px, -50%); }
 
 @media (max-width: 640px) {
   .think, .quiz, .lab { padding: 18px; }
+  .confusing { padding: 16px 18px; }
+  .heads-row { grid-template-columns: 1fr; gap: 4px; }
   .lab-slider { grid-template-columns: 76px minmax(0, 1fr) 36px; gap: 8px; }
   .lab-row { grid-template-columns: 36px 70px 36px minmax(0, 1fr); gap: 6px; }
 }

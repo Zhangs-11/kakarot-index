@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 640" width="440" height="640" role="img" aria-labelledby="t">
+  <title id="t">多头注意力：「借」的 512 个数分别交给三个头，每个头改写出 64 个数的 Q、K、V，各算一遍注意力，结果按顺序拼接，再乘输出矩阵变回 512 个数</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .name { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .center { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.75); }
+    .head { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .seg { font-size: 13px; font-weight: 700; text-anchor: middle; fill: #06060a; }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .box { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .flow { stroke: rgba(243,240,232,.45); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="rgba(243,240,232,.6)" />
+    </marker>
+  </defs>
+  <rect width="440" height="640" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">多头注意力：分头看，再拼起来</text>
+
+  <rect class="box" x="96" y="64" width="248" height="52" rx="12" />
+  <text class="name" x="220" y="88">「借」的词向量</text>
+  <text class="center" x="220" y="106">512 个数</text>
+
+  <!-- 三个头的中心 x = 88 / 220 / 352 -->
+  <path class="flow" d="M180 118 L96 150" /><path class="flow" d="M220 118 V150" /><path class="flow" d="M260 118 L344 150" />
+
+  <g>
+    <rect x="28" y="154" width="120" height="196" rx="12" fill="rgba(255,91,46,.1)" stroke="#ff5b2e" />
+    <text class="head" x="88" y="180" style="fill:#ff5b2e">头 1</text>
+    <text class="center" x="88" y="206">改写出</text>
+    <text class="center" x="88" y="224">64 个数的</text>
+    <text class="center" x="88" y="242">Q、K、V</text>
+    <text class="center" x="88" y="276">算一遍注意力</text>
+    <text class="center" x="88" y="306">看清</text>
+    <text class="head" x="88" y="330">谁借的</text>
+  </g>
+  <g>
+    <rect x="160" y="154" width="120" height="196" rx="12" fill="rgba(215,255,58,.08)" stroke="#d7ff3a" />
+    <text class="head" x="220" y="180" style="fill:#d7ff3a">头 2</text>
+    <text class="center" x="220" y="206">改写出</text>
+    <text class="center" x="220" y="224">64 个数的</text>
+    <text class="center" x="220" y="242">Q、K、V</text>
+    <text class="center" x="220" y="276">算一遍注意力</text>
+    <text class="center" x="220" y="306">看清</text>
+    <text class="head" x="220" y="330">借的什么</text>
+  </g>
+  <g>
+    <rect x="292" y="154" width="120" height="196" rx="12" fill="rgba(141,123,255,.1)" stroke="#8d7bff" />
+    <text class="head" x="352" y="180" style="fill:#8d7bff">头 3</text>
+    <text class="center" x="352" y="206">改写出</text>
+    <text class="center" x="352" y="224">64 个数的</text>
+    <text class="center" x="352" y="242">Q、K、V</text>
+    <text class="center" x="352" y="276">算一遍注意力</text>
+    <text class="center" x="352" y="306">看清</text>
+    <text class="head" x="352" y="330">借给谁</text>
+  </g>
+
+  <path class="flow" d="M88 352 V384" /><path class="flow" d="M220 352 V384" /><path class="flow" d="M352 352 V384" />
+
+  <text class="center" x="220" y="402">按顺序拼接，各占一段，互不混合</text>
+  <g>
+    <rect x="28" y="414" width="128" height="36" rx="8" fill="#ff5b2e" /><text class="seg" x="92" y="437">小明</text>
+    <rect x="156" y="414" width="128" height="36" fill="#d7ff3a" /><text class="seg" x="220" y="437">书</text>
+    <rect x="284" y="414" width="128" height="36" rx="8" fill="#8d7bff" /><text class="seg" x="348" y="437">小红</text>
+    <rect x="148" y="414" width="16" height="36" fill="#d7ff3a" /><rect x="276" y="414" width="16" height="36" fill="#d7ff3a" />
+  </g>
+
+  <path class="flow" d="M220 454 V482" />
+  <rect class="box" x="96" y="486" width="248" height="52" rx="12" />
+  <text class="name" x="220" y="510">乘输出矩阵</text>
+  <text class="center" x="220" y="528">合成一份，变回 512 个数</text>
+  <path class="flow" d="M220 540 V566" />
+  <text class="center" x="220" y="586">送进下一层</text>
+
+  <text class="note" x="24" y="622">原论文是 8 个头，这里画 3 个</text>
+</svg>

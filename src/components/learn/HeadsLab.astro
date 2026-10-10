@@ -1,0 +1,80 @@
+---
+// 多头实验台：切换一个头 / 三个头、切换两句意思相反的话，看「借」最后拿到的内容能不能分清谁借给谁
+const sentences = [
+  { text: '小明把书借给了小红', giver: '小明', taker: '小红' },
+  { text: '小红把书借给了小明', giver: '小红', taker: '小明' },
+];
+const colors = { 小明: 'var(--orange)', 书: 'var(--lime)', 小红: 'var(--violet)' };
+---
+<figure class="lab heads-lab" data-sentences={JSON.stringify(sentences)} data-colors={JSON.stringify(colors)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>「借」用几个头，能分清谁借给谁？</strong>
+  </figcaption>
+
+  <div class="heads-switch" role="group" aria-label="句子">
+    {sentences.map((s, i) => <button type="button" data-sentence={i} aria-pressed={String(i === 0)}>{s.text}</button>)}
+  </div>
+  <div class="heads-switch" role="group" aria-label="头数">
+    <button type="button" data-heads="1" aria-pressed="true">一个头</button>
+    <button type="button" data-heads="3" aria-pressed="false">三个头</button>
+  </div>
+
+  <div class="heads-rows"></div>
+
+  <div class="lab-mix">
+    <span>「借」最后拿到的内容</span>
+    <div class="heads-result"></div>
+    <p class="lab-mix-text"></p>
+  </div>
+  <p class="lab-note">百分比是示意，真实的头由训练自己学出分工。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.heads-lab').forEach(lab => {
+    const sentences: { text: string; giver: string; taker: string }[] = JSON.parse(lab.dataset.sentences!);
+    const colors: Record<string, string> = JSON.parse(lab.dataset.colors!);
+    const rows = lab.querySelector<HTMLElement>('.heads-rows')!;
+    const result = lab.querySelector<HTMLElement>('.heads-result')!;
+    const text = lab.querySelector<HTMLElement>('.lab-mix-text')!;
+    let sentence = 0;
+    let heads = 1;
+
+    // 一段注意力条：按百分比给每个词一截颜色
+    const bar = (weights: Record<string, number>) =>
+      `<span class="heads-bar">${Object.entries(weights).map(([word, w]) =>
+        `<i style="flex-grow:${w};background:${colors[word]}" title="${word} ${Math.round(w * 100)}%">${w >= 0.2 ? `${word} ${Math.round(w * 100)}%` : ''}</i>`).join('')}</span>`;
+
+    const render = () => {
+      const { giver, taker } = sentences[sentence];
+      // 词的顺序固定为 小明、书、小红，只按句子把借出的人和借到的人对上
+      const weigh = (toGiver: number, toBook: number, toTaker: number) =>
+        ({ 小明: giver === '小明' ? toGiver : toTaker, 书: toBook, 小红: giver === '小红' ? toGiver : toTaker });
+      // 一个头只能把注意力平均摊开；三个头各管一件事
+      const plan = heads === 1
+        ? [{ name: '唯一的头', weights: weigh(1 / 3, 1 / 3, 1 / 3) }]
+        : [
+            { name: '头 1 · 谁借的', weights: weigh(0.9, 0.05, 0.05) },
+            { name: '头 2 · 借的什么', weights: weigh(0.05, 0.9, 0.05) },
+            { name: '头 3 · 借给谁', weights: weigh(0.05, 0.05, 0.9) },
+          ];
+      rows.innerHTML = plan.map(head => `<div class="heads-row"><span>${head.name}</span>${bar(head.weights)}</div>`).join('');
+      result.innerHTML = plan.map(head => bar(head.weights)).join('');
+      result.classList.toggle('split', heads === 3);
+      text.textContent = heads === 1
+        ? '两句话混出来的内容一模一样：小明、书、小红各占三分之一，分不清谁借给谁。切换上面的句子试试。'
+        : `三段按顺序拼接，第一段是「${giver}」，最后一段是「${taker}」。换一句话，拼出来的顺序就跟着变，谁借给谁一清二楚。`;
+      lab.querySelectorAll<HTMLButtonElement>('[data-sentence]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.sentence) === sentence)));
+      lab.querySelectorAll<HTMLButtonElement>('[data-heads]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.heads) === heads)));
+    };
+
+    lab.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      if (button.dataset.sentence) sentence = Number(button.dataset.sentence);
+      if (button.dataset.heads) heads = Number(button.dataset.heads);
+      render();
+    });
+    render();
+  });
+</script>

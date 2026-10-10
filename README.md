@@ -54,7 +54,7 @@ AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费
 
 ## 添加作品
 
-编辑 `src/content/works.yaml`，照着已有的条目加一项。`category` 决定放进哪一类：`tools` 是开发工具，`skills` 是 Agent Skills，`services` 是作品与服务。`order` 决定同一类里的先后，越小越靠前。`url` 可以是外部链接，也可以是站内地址（如 `/preschool`）。
+编辑 `src/content/works.yaml`，照着已有的条目加一项。`category` 决定放进哪一类：`tools` 是开发工具，`skills` 是 Agent Skills，`lab` 是互动作品，`services` 是作品与服务。`order` 决定同一类里的先后，越小越靠前。`url` 可以是外部链接，也可以是站内地址（如 `/preschool`）。
 
 ## 其他页面改哪里
 
@@ -62,6 +62,7 @@ AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费
 |---|---|
 | 首页 | `src/pages/index.astro` |
 | AI 日报 | `src/pages/daily.astro`、`src/scripts/daily.js` |
+| 编程风格测试（题目、类型文案） | `src/pages/coder-style.astro`、`src/data/coder-style.js`、`src/scripts/coder-style.js` |
 | 关于 | `src/pages/about.astro` |
 | 商业合作 | `src/pages/collab.astro` |
 | 404 页面 | `src/pages/404.astro` |

@@ -1,5 +1,5 @@
 # 作品列表。每一项以 - id: 开头。
-# category 决定放在哪一类：tools（开发工具）、skills（Agent Skills）、services（作品与服务）
+# category 决定放在哪一类：tools（开发工具）、skills（Agent Skills）、lab（互动作品）、services（作品与服务）
 # order 决定同一类里的先后，越小越靠前。
 - id: codex-draft-inbox
   category: tools
@@ -81,6 +81,15 @@
   url: https://github.com/Zhangs-11/zs-skills/tree/main/storage-analyzer
   tags: [磁盘清理, macOS]
   order: 7
+
+- id: coder-style
+  category: lab
+  name: 编程风格测试
+  kind: 趣味测试
+  description: 20 道题，从起手方式、完成标准、和 AI 的分工、协作习惯四个方面，测出你在 AI 时代写代码的风格，一共 16 种类型。
+  url: /coder-style/
+  tags: [原创, 16 种风格, 可分享结果]
+  order: 1
 
 - id: preschool-lesson-kit
   category: services

@@ -19,7 +19,7 @@ const blog = defineCollection({
 const works = defineCollection({
   loader: file('./src/content/works.yaml'),
   schema: z.object({
-    category: z.enum(['tools', 'skills', 'services']),
+    category: z.enum(['tools', 'skills', 'lab', 'services']),
     name: z.string(),
     kind: z.string(),
     description: z.string(),

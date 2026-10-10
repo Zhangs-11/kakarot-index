@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { axes, questions } from '../data/coder-style.js';
+---
+<Base title="编程风格测试 · Kakarot Index" description={`${questions.length} 道题，测出你在 AI 时代写代码的风格：16 种类型，看看你是钟表匠、黑客，还是一人军团。`}>
+  <section class="section page">
+    <PageHead eyebrow="Coder Style" title="编程风格测试" intro={`${questions.length} 道题，从四个方面看你写代码的习惯，测出你在 AI 时代的编程风格。`} />
+
+    <div class="cs" id="coder-style">
+      <div class="cs-intro" data-step="intro">
+        <ul class="cs-axes">
+          {axes.map(axis => {
+            const [a, b] = Object.values(axis.poles);
+            return (
+              <li>
+                <span>{axis.title}</span>
+                <strong>{a.name}<i>或</i>{b.name}</strong>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="cs-note">大约 3 分钟。每道题选更接近你的那一项，没有对错。答案只在你的浏览器里计算，不会上传。</p>
+        <button class="cta cs-start" type="button">开始测试 <b aria-hidden="true">↗</b></button>
+      </div>
+
+      <div class="cs-quiz" data-step="quiz" hidden>
+        <div class="cs-progress">
+          <span class="cs-count"></span>
+          <span class="cs-bar"><i></i></span>
+        </div>
+        <h2 class="cs-question" aria-live="polite"></h2>
+        <div class="cs-options"></div>
+        <button class="cs-back" type="button">← 上一题</button>
+      </div>
+
+      <div class="cs-result" data-step="result" hidden></div>
+    </div>
+
+    <noscript>
+      <p class="empty-state">这个测试需要开启 JavaScript 才能使用。</p>
+    </noscript>
+    <p class="daily-credit">这是 Kakarot 原创的趣味测试，结果仅供参考和娱乐。</p>
+  </section>
+</Base>
+
+<script src="../scripts/coder-style.js"></script>

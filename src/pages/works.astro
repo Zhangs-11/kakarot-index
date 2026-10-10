@@ -7,6 +7,7 @@ const works = (await getCollection('works')).sort((a, b) => a.data.order - b.dat
 const groups = [
   { category: 'tools', title: '开发工具', eyebrow: 'Tools', intro: '给 Codex、Claude Code 这类编程 Agent 配的小工具，解决我自己每天遇到的麻烦。' },
   { category: 'skills', title: 'Agent Skills', eyebrow: 'Skills', intro: '我写给 Agent 的工作方法，装上以后它会按这些方式思考、审查和写作。完整合集见 zs-skills。', more: { href: 'https://github.com/Zhangs-11/zs-skills', label: '查看全部 Skill ↗' } },
+  { category: 'lab', title: '互动作品', eyebrow: 'Lab', intro: '可以直接在网页上玩的小东西。' },
   { category: 'services', title: '作品与服务', eyebrow: 'Services', intro: '可以直接帮你做的东西。' },
 ].map(group => ({ ...group, items: works.filter(work => work.data.category === group.category) }));
 ---

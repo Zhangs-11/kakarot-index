@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 470" width="440" height="470" role="img" aria-labelledby="t">
+  <title id="t">串行和并行：RNN 处理 6 个词要 6 步，Transformer 一步同时算完</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .cell { font-size: 13px; text-anchor: middle; fill: #06060a; font-weight: 700; }
+    .tick { font-size: 12px; text-anchor: middle; fill: rgba(243,240,232,.55); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .guide { stroke: rgba(255,255,255,.1); stroke-dasharray: 3 5; }
+  </style>
+  <rect width="440" height="470" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">串行和并行：处理 6 个词</text>
+
+  <!-- 第 n 步的中心 x = 52 + (n - 1) × 68 -->
+  <g>
+    <path class="guide" d="M52 96 V384" /><path class="guide" d="M120 96 V384" /><path class="guide" d="M188 96 V384" />
+    <path class="guide" d="M256 96 V384" /><path class="guide" d="M324 96 V384" /><path class="guide" d="M392 96 V384" />
+    <text class="tick" x="52" y="404">第1步</text><text class="tick" x="120" y="404">第2步</text><text class="tick" x="188" y="404">第3步</text>
+    <text class="tick" x="256" y="404">第4步</text><text class="tick" x="324" y="404">第5步</text><text class="tick" x="392" y="404">第6步</text>
+  </g>
+
+  <!-- RNN：每步只能算一个词 -->
+  <text class="label" x="24" y="84">RNN：一步等一步</text>
+  <g fill="#ff5b2e">
+    <rect x="26" y="100" width="52" height="30" rx="8" /><rect x="94" y="100" width="52" height="30" rx="8" fill-opacity=".9" />
+    <rect x="162" y="100" width="52" height="30" rx="8" fill-opacity=".8" /><rect x="230" y="100" width="52" height="30" rx="8" fill-opacity=".7" />
+    <rect x="298" y="100" width="52" height="30" rx="8" fill-opacity=".6" /><rect x="366" y="100" width="52" height="30" rx="8" fill-opacity=".5" />
+  </g>
+  <g>
+    <text class="cell" x="52" y="120">词1</text><text class="cell" x="120" y="120">词2</text><text class="cell" x="188" y="120">词3</text>
+    <text class="cell" x="256" y="120">词4</text><text class="cell" x="324" y="120">词5</text><text class="cell" x="392" y="120">词6</text>
+  </g>
+
+  <!-- Transformer：6 个词都在第 1 步算完 -->
+  <text class="label" x="24" y="176">Transformer：同时算</text>
+  <g fill="#d7ff3a">
+    <rect x="26" y="190" width="52" height="26" rx="7" /><rect x="26" y="222" width="52" height="26" rx="7" />
+    <rect x="26" y="254" width="52" height="26" rx="7" /><rect x="26" y="286" width="52" height="26" rx="7" />
+    <rect x="26" y="318" width="52" height="26" rx="7" /><rect x="26" y="350" width="52" height="26" rx="7" />
+  </g>
+  <g>
+    <text class="cell" x="52" y="208">词1</text><text class="cell" x="52" y="240">词2</text><text class="cell" x="52" y="272">词3</text>
+    <text class="cell" x="52" y="304">词4</text><text class="cell" x="52" y="336">词5</text><text class="cell" x="52" y="368">词6</text>
+  </g>
+  <text class="muted" x="100" y="276">第 1 步就全部算完</text>
+
+  <text class="muted" x="24" y="438">模型读一段已有的文字时（比如训练），</text>
+  <text class="muted" x="24" y="460">Transformer 能同时算完，显卡的能力才用得上。</text>
+</svg>

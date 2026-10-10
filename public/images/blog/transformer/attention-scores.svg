@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 548" width="440" height="548" role="img" aria-labelledby="t">
+  <title id="t">注意力机制：读到空格时，回头给每个词打一个相关度分数，「法国」分数最高</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .word { font-size: 15px; text-anchor: end; }
+    .score { font-size: 13px; fill: rgba(243,240,232,.6); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .hit { fill: #d7ff3a; font-weight: 700; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .bar { fill: rgba(243,240,232,.35); }
+  </style>
+  <rect width="440" height="548" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">注意力：回头给每个词打分</text>
+
+  <rect x="24" y="66" width="72" height="34" rx="9" fill="none" stroke="#d7ff3a" stroke-width="2" stroke-dasharray="5 4" />
+  <text x="60" y="88" font-size="15" text-anchor="middle">____</text>
+  <text class="muted" x="108" y="88">读到要填的空，回头看前面每个词：</text>
+
+  <!-- 每行：y = 128 + i × 36；条长 = 分数 × 300（举例，9 个分数合计 1.00） -->
+  <g>
+    <text class="word" x="88" y="143">我</text><rect class="bar" x="100" y="131" width="15" height="16" rx="5" /><text class="score" x="123" y="144">0.05</text>
+    <text class="word" x="88" y="179">在</text><rect class="bar" x="100" y="167" width="9" height="16" rx="5" /><text class="score" x="117" y="180">0.03</text>
+    <text class="word hit" x="88" y="215">法国</text><rect x="100" y="203" width="186" height="16" rx="5" fill="#d7ff3a" /><text class="score hit" x="294" y="216">0.62</text>
+    <text class="word" x="88" y="251">长大</text><rect class="bar" x="100" y="239" width="24" height="16" rx="5" /><text class="score" x="132" y="252">0.08</text>
+    <text class="word" x="88" y="287">……</text><rect class="bar" x="100" y="275" width="6" height="16" rx="3" /><text class="score" x="114" y="288">0.02</text>
+    <text class="word" x="88" y="323">现在</text><rect class="bar" x="100" y="311" width="12" height="16" rx="5" /><text class="score" x="120" y="324">0.04</text>
+    <text class="word" x="88" y="359">住在</text><rect class="bar" x="100" y="347" width="9" height="16" rx="5" /><text class="score" x="117" y="360">0.03</text>
+    <text class="word" x="88" y="395">北京</text><rect class="bar" x="100" y="383" width="18" height="16" rx="5" /><text class="score" x="126" y="396">0.06</text>
+    <text class="word" x="88" y="431">流利的</text><rect class="bar" x="100" y="419" width="21" height="16" rx="5" /><text class="score" x="129" y="432">0.07</text>
+  </g>
+
+  <text class="muted" x="24" y="474">每个词的信息都留着，用的时候再挑。</text>
+  <text class="muted" x="24" y="496">分数越高，模型就越关注那个词。</text>
+  <text class="note" x="24" y="526">分数是举例示意，实际由模型算出来</text>
+</svg>

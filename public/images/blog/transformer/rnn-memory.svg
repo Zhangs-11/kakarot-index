@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 548" width="440" height="548" role="img" aria-labelledby="t">
+  <title id="t">RNN 一个词一个词地读，关于「法国」的记忆越传越淡</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .head { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .word { font-size: 15px; text-anchor: middle; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.7); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .box { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.18); }
+    .flow { stroke: rgba(243,240,232,.45); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    .track { fill: rgba(255,255,255,.07); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="rgba(243,240,232,.6)" />
+    </marker>
+  </defs>
+  <rect width="440" height="548" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">RNN：一个词一个词地读</text>
+  <text class="head" x="24" y="80">读进来的词</text>
+  <text class="head" x="150" y="80">记忆</text>
+  <text class="head" x="206" y="80">记忆里还剩多少「法国」</text>
+
+  <!-- 每行：y = 96 + i × 50；词 → 记忆，记忆往下传给下一步 -->
+  <g>
+    <rect class="box" x="24" y="96" width="96" height="34" rx="9" /><text class="word" x="72" y="118">我在</text>
+    <rect x="24" y="146" width="96" height="34" rx="9" fill="rgba(255,91,46,.16)" stroke="#ff5b2e" stroke-width="2" /><text class="word" x="72" y="168">法国</text>
+    <rect class="box" x="24" y="196" width="96" height="34" rx="9" /><text class="word" x="72" y="218">长大</text>
+    <rect class="box" x="24" y="246" width="96" height="34" rx="9" /><text class="word" x="72" y="268">……</text>
+    <rect class="box" x="24" y="296" width="96" height="34" rx="9" /><text class="word" x="72" y="318">住在北京</text>
+    <rect class="box" x="24" y="346" width="96" height="34" rx="9" /><text class="word" x="72" y="368">流利的</text>
+    <rect x="24" y="396" width="96" height="34" rx="9" fill="none" stroke="#d7ff3a" stroke-width="2" stroke-dasharray="5 4" /><text class="word" x="72" y="418">____</text>
+  </g>
+  <g>
+    <path class="flow" d="M122 113 H144" /><path class="flow" d="M122 163 H144" /><path class="flow" d="M122 213 H144" />
+    <path class="flow" d="M122 263 H144" /><path class="flow" d="M122 313 H144" /><path class="flow" d="M122 363 H144" />
+    <path class="flow" d="M122 413 H144" />
+  </g>
+  <g stroke="rgba(255,255,255,.22)">
+    <circle cx="164" cy="113" r="15" fill="rgba(255,255,255,.06)" />
+    <circle cx="164" cy="163" r="15" fill="#ff5b2e" />
+    <circle cx="164" cy="213" r="15" fill="#ff5b2e" fill-opacity=".72" />
+    <circle cx="164" cy="263" r="15" fill="#ff5b2e" fill-opacity=".5" />
+    <circle cx="164" cy="313" r="15" fill="#ff5b2e" fill-opacity=".3" />
+    <circle cx="164" cy="363" r="15" fill="#ff5b2e" fill-opacity=".19" />
+    <circle cx="164" cy="413" r="15" fill="#ff5b2e" fill-opacity=".12" />
+  </g>
+  <g>
+    <path class="flow" d="M164 130 V146" /><path class="flow" d="M164 180 V196" /><path class="flow" d="M164 230 V246" />
+    <path class="flow" d="M164 280 V296" /><path class="flow" d="M164 330 V346" /><path class="flow" d="M164 380 V396" />
+  </g>
+
+  <!-- 条的长度 = 剩下的「法国」信息（示意） -->
+  <g>
+    <rect class="track" x="206" y="106" width="160" height="14" rx="7" />
+    <rect class="track" x="206" y="156" width="160" height="14" rx="7" /><rect x="206" y="156" width="160" height="14" rx="7" fill="#ff5b2e" />
+    <rect class="track" x="206" y="206" width="160" height="14" rx="7" /><rect x="206" y="206" width="115" height="14" rx="7" fill="#ff5b2e" fill-opacity=".85" />
+    <rect class="track" x="206" y="256" width="160" height="14" rx="7" /><rect x="206" y="256" width="80" height="14" rx="7" fill="#ff5b2e" fill-opacity=".7" />
+    <rect class="track" x="206" y="306" width="160" height="14" rx="7" /><rect x="206" y="306" width="48" height="14" rx="7" fill="#ff5b2e" fill-opacity=".55" />
+    <rect class="track" x="206" y="356" width="160" height="14" rx="7" /><rect x="206" y="356" width="30" height="14" rx="7" fill="#ff5b2e" fill-opacity=".45" />
+    <rect class="track" x="206" y="406" width="160" height="14" rx="7" /><rect x="206" y="406" width="19" height="14" rx="7" fill="#ff5b2e" fill-opacity=".4" />
+    <text class="pct" x="374" y="118">0%</text><text class="pct" x="374" y="168">100%</text><text class="pct" x="374" y="218">72%</text>
+    <text class="pct" x="374" y="268">50%</text><text class="pct" x="374" y="318">30%</text><text class="pct" x="374" y="368">19%</text>
+    <text class="pct" x="374" y="418">12%</text>
+  </g>
+
+  <text class="muted" x="24" y="466">每一步都要等上一步算完，所以慢；</text>
+  <text class="muted" x="24" y="490">读到要填的空时，「法国」只剩一点，所以记不住。</text>
+  <text class="head" x="24" y="526">百分比是示意</text>
+</svg>

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { columns } from './data/columns.js';
 
 // 文章：src/content/blog 下每个 .md 文件是一篇
 const blog = defineCollection({
@@ -12,8 +13,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // 系列文章：series 是系列名，order 是在系列里的序号；下一篇还没发布时，next 写它的标题，文末显示「撰写中」
-    series: z.string().optional(),
+    // column 是栏目 id（见 src/data/columns.js），order 是在栏目里的序号；下一篇还没发布时，next 写它的标题，文末显示「撰写中」
+    column: z.enum(columns.map(column => column.id) as [string, ...string[]]),
     order: z.number().optional(),
     next: z.string().optional(),
   }),

@@ -1,0 +1,25 @@
+// 文章页按栏目筛选；选中的栏目写在网址 # 后面，文章页顶部的栏目名可以直接链接过来
+const root = document.querySelector('#blog-columns');
+const tabs = root.querySelectorAll('.tl-tab');
+const intros = root.querySelectorAll('.column-intro');
+const rows = document.querySelectorAll('.post-list > li');
+const empty = document.querySelector('.column-empty');
+const hasPosts = Boolean(document.querySelector('.post-list'));
+
+function pick(column) {
+  tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.column === column)));
+  intros.forEach(intro => { intro.hidden = intro.dataset.column !== column; });
+  let visible = 0;
+  rows.forEach(row => {
+    row.hidden = Boolean(column) && row.dataset.column !== column;
+    if (!row.hidden) visible += 1;
+  });
+  // 全部文章为空时，列表组件自己会显示空状态
+  empty.hidden = !hasPosts || visible > 0;
+  history.replaceState(null, '', column ? `#${column}` : location.pathname);
+}
+
+tabs.forEach(tab => tab.addEventListener('click', () => pick(tab.dataset.column)));
+
+const initial = location.hash.slice(1);
+if ([...tabs].some(tab => tab.dataset.column === initial && initial)) pick(initial);

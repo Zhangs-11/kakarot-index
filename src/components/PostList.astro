@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/content';
+import { columnName } from '../data/columns.js';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -14,11 +15,11 @@ const { posts, empty } = Astro.props;
 ) : (
   <ol class="post-list">
     {posts.map(post => (
-      <li>
+      <li data-column={post.data.column}>
         <a class="post-row spot" href={`/blog/${post.id}/`}>
           <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
           <span class="post-main">
-            <span class="post-kind">文章{post.data.draft && ' · 草稿'}</span>
+            <span class="post-kind">{columnName(post.data.column)}{post.data.order && ` · 第 ${post.data.order} 篇`}{post.data.draft && ' · 草稿'}</span>
             <strong>{post.data.title}</strong>
             <small>{post.data.description}</small>
           </span>

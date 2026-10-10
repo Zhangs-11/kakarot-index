@@ -2,15 +2,17 @@
 import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
 import { formatDate, getPublishedPosts } from '../lib/content';
+import { columnName } from '../data/columns.js';
 
 interface Props {
   post: CollectionEntry<'blog'>;
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, series, order, next } = post.data;
-// 系列里的下一篇：已发布就链接过去，还没发布就显示 next 预告的标题
-const nextPost = series && order ? (await getPublishedPosts()).find(p => p.data.series === series && p.data.order === order + 1) : undefined;
+const { title, description, pubDate, updatedDate, tags, column, order, next } = post.data;
+const columnLabel = columnName(column);
+// 栏目里的下一篇：已发布就链接过去，还没发布就显示 next 预告的标题
+const nextPost = order ? (await getPublishedPosts()).find(p => p.data.column === column && p.data.order === order + 1) : undefined;
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article">
   <article class="article">
@@ -19,7 +21,7 @@ const nextPost = series && order ? (await getPublishedPosts()).find(p => p.data.
       <p class="article-meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
-        {series && order && <span>{series} · 第 {order} 篇</span>}
+        <a class="article-column" href={`/blog/#${column}`}>{columnLabel}{order &&` · 第 ${order} 篇`}</a>
         {post.data.draft && <span class="draft-badge">草稿</span>}
       </p>
       <h1>{title}</h1>
@@ -31,11 +33,11 @@ const nextPost = series && order ? (await getPublishedPosts()).find(p => p.data.
     </div>
     {nextPost ? (
       <a class="next-post spot" href={`/blog/${nextPost.id}/`}>
-        <span>下一篇 · {series} 第 {order! + 1} 篇</span>
+        <span>下一篇 · {columnLabel} 第 {order! + 1} 篇</span>
         <strong>{nextPost.data.title}</strong>
         <b aria-hidden="true">→</b>
       </a>
-    ) : series && next && (
+    ) : next && (
       <div class="next-post upcoming">
         <span>下一篇 · 撰写中</span>
         <strong>{next}</strong>

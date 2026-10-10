@@ -206,6 +206,12 @@ a.tl-title:hover { color: var(--lime); }
 .daily-credit { margin-top: 48px; color: var(--ink-3); font-size: 13px; line-height: 1.8; }
 .daily-credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
+/* 文章栏目：按钮沿用 AI 日报的分类按钮样式 */
+.blog-columns { display: grid; gap: 16px; margin-bottom: 24px; }
+.column-intro { color: var(--ink-2); font-size: 15px; line-height: 1.8; }
+.article-column { color: var(--lime); transition: opacity 0.25s; }
+.article-column:hover { opacity: 0.75; }
+
 /* 文章列表 */
 .post-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 

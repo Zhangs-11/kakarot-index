@@ -3,12 +3,27 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import PostList from '../../components/PostList.astro';
 import { getPublishedPosts } from '../../lib/content';
+import { columns } from '../../data/columns.js';
 
 const posts = await getPublishedPosts();
 ---
-<Base title="文章 · Kakarot Index" description="Kakarot 关于 AI Agent 开发、工具与实践的文章。">
+<Base title="文章 · Kakarot Index" description="Kakarot 的 AI 技术文章：AI 发展史、Agent 原理、源码拆解和新技术速览。">
   <section class="section page">
-    <PageHead eyebrow="Notes" title="文章" intro="AI Agent 开发、工具和实践里踩过的坑与想清楚的事。" />
+    <PageHead eyebrow="Notes" title="文章" intro="从 Transformer 讲到 Agent：技术怎么来的，原理怎么工作，代码怎么实现。" />
+
+    <div class="blog-columns" id="blog-columns">
+      <div class="tl-tabs" role="tablist" aria-label="文章栏目">
+        <button class="tl-tab" type="button" role="tab" aria-selected="true" data-column="">全部<small>{posts.length}</small></button>
+        {columns.map(column => (
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" data-column={column.id}>{column.name}<small>{posts.filter(post => post.data.column === column.id).length}</small></button>
+        ))}
+      </div>
+      {columns.map(column => <p class="column-intro" data-column={column.id} hidden>{column.intro}</p>)}
+    </div>
+
     <PostList posts={posts} empty="第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。" />
+    <p class="empty-state column-empty" hidden>这个栏目的第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。</p>
   </section>
 </Base>
+
+<script src="../../scripts/blog.js"></script>

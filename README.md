@@ -38,15 +38,17 @@ title: 文章标题
 description: 一句话介绍，会显示在列表和分享卡片里
 pubDate: 2026-10-10
 tags: [Agent, MCP]
+column: agent
+order: 1
 draft: false
 ---
 
 正文从这里开始，直接写 Markdown。
 ```
 
-`draft: true` 表示草稿，只在 `npm run dev` 时能看到，部署后不会出现。`src/content/blog/example-post.md` 是一篇示例，里面演示了标题、列表、引用、代码块、图片和链接的写法。
+`column` 是文章所属的栏目，必须填，可以填的值有四个：`history`（AI 发展史）、`agent`（Agent 原理）、`source`（源码拆解）、`brief`（新技术速览）。栏目的名称和介绍在 `src/data/columns.js` 里改。`order` 是文章在栏目里的序号，可以不填。填了序号的文章，文末会自动显示同一栏目下一篇的链接；下一篇还没发布时，可以加一行 `next: 下一篇的标题`，文末显示「下一篇 · 撰写中」。
 
-系列文章在开头多写两行：`series: AI 发展史` 是系列名，`order: 1` 是在系列里的序号。文末会自动显示同一系列下一篇的链接。下一篇还没发布时，可以加一行 `next: 下一篇的标题`，文末显示「下一篇 · 撰写中」。
+`draft: true` 表示草稿，只在 `npm run dev` 时能看到，部署后不会出现。`src/content/blog/example-post.md` 是一篇示例，里面演示了标题、列表、引用、代码块、图片和链接的写法。
 
 文章里的图片放到 `public/images/`，正文里用 `![图片说明](/images/文件名.png)` 引用。
 

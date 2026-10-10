@@ -1,5 +1,6 @@
 import rss from '@astrojs/rss';
 import { getPublishedPosts } from '../lib/content';
+import { columnName } from '../data/columns.js';
 
 export async function GET(context) {
   const posts = await getPublishedPosts();
@@ -12,6 +13,7 @@ export async function GET(context) {
       description: post.data.description,
       pubDate: post.data.pubDate,
       link: `/blog/${post.id}/`,
+      categories: [columnName(post.data.column)],
     })),
     customData: '<language>zh-cn</language>',
   });

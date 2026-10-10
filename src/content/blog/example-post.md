@@ -3,6 +3,7 @@ title: 示例文章：这里写标题
 description: 一句话说明这篇文章讲什么，会显示在文章列表和分享卡片里。
 pubDate: 2026-10-09
 tags: [Agent, 示例]
+column: agent
 draft: true
 ---
 

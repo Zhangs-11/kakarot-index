@@ -12,6 +12,10 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    // 系列文章：series 是系列名，order 是在系列里的序号；下一篇还没发布时，next 写它的标题，文末显示「撰写中」
+    series: z.string().optional(),
+    order: z.number().optional(),
+    next: z.string().optional(),
   }),
 });
 

@@ -46,6 +46,8 @@ draft: false
 
 `draft: true` 表示草稿，只在 `npm run dev` 时能看到，部署后不会出现。`src/content/blog/example-post.md` 是一篇示例，里面演示了标题、列表、引用、代码块、图片和链接的写法。
 
+系列文章在开头多写两行：`series: AI 发展史` 是系列名，`order: 1` 是在系列里的序号。文末会自动显示同一系列下一篇的链接。下一篇还没发布时，可以加一行 `next: 下一篇的标题`，文末显示「下一篇 · 撰写中」。
+
 文章里的图片放到 `public/images/`，正文里用 `![图片说明](/images/文件名.png)` 引用。
 
 ## AI 日报

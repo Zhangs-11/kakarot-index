@@ -264,6 +264,27 @@ a.tl-title:hover { color: var(--lime); }
 .article .offering-tags { margin-top: 20px; }
 .article > .back-link:last-child { margin-top: 56px; }
 
+.next-post {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 56px;
+  padding: 24px 56px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: transform 0.5s var(--ease), border-color 0.3s;
+}
+
+.next-post span { color: var(--lime); font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
+.next-post strong { font-family: var(--cn); font-size: clamp(18px, 1.8vw, 22px); font-weight: 700; letter-spacing: -0.02em; }
+.next-post b { position: absolute; top: 50%; right: 24px; color: var(--ink-3); font-weight: 400; transform: translateY(-50%); transition: transform 0.4s var(--ease), color 0.3s; }
+a.next-post:hover { transform: translateY(-3px); border-color: transparent; }
+a.next-post:hover b { color: var(--lime); transform: translate(4px, -50%); }
+.next-post.upcoming { border-style: dashed; background: none; }
+.next-post.upcoming span, .next-post.upcoming strong { color: var(--ink-3); }
+.article > .next-post + .back-link { margin-top: 32px; }
+
 .draft-badge { padding: 0 8px; border-radius: 6px; background: var(--amber); color: #06060a; }
 
 /* Markdown 正文排版 */

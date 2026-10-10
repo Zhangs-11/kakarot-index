@@ -1,4 +1,14 @@
 ---
+// 字体放在本站，不依赖 Google Fonts；中文字体按 unicode-range 分片，浏览器只下载页面用到的字
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/noto-sans-sc/400.css';
+import '@fontsource/noto-sans-sc/500.css';
+import '@fontsource/noto-sans-sc/700.css';
+import '@fontsource/noto-sans-sc/900.css';
 import '../styles/site.css';
 import '../styles/pages.css';
 import Header from '../components/Header.astro';
@@ -53,11 +63,7 @@ const imageUrl = new URL(image, Astro.site);
     <meta property="og:image:height" content={String(imageHeight)} />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={imageUrl} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  </head>
+    <meta name="twitter:image" content={imageUrl} />  </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
     <div class="cursor-glow" aria-hidden="true"></div>

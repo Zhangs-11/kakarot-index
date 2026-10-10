@@ -74,7 +74,7 @@ AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费
 
 ## 分享预览图
 
-首页分享卡片用的是 `public/og.png`，由 `work/og-card.html` 生成。改了模板后运行 `python3 work/render-og.py` 重新生成（需要安装 Python 版 Playwright）。
+首页和大多数页面的分享卡片用的是 `public/og.png`，由 `work/og-card.html` 生成。编程风格测试页用的是 `public/og-coder-style.png`，由 `work/og-coder-style.html` 生成。改了模板后运行 `python3 work/render-og.py` 重新生成（需要安装 Python 版 Playwright）。
 
 ## 换域名
 

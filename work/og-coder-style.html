@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@500;700;900&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background: #06060a;
+    color: #f3f0e8;
+    font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .glow-a { left: -160px; top: -220px; width: 520px; height: 520px; background: rgba(141, 123, 255, 0.28); }
+  .glow-b { right: 80px; bottom: -280px; width: 600px; height: 600px; background: rgba(255, 91, 46, 0.2); }
+  .copy { position: absolute; left: 72px; top: 76px; width: 520px; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    letter-spacing: .16em;
+    color: rgba(243,240,232,.66);
+  }
+  .eyebrow i { width: 12px; height: 12px; border-radius: 50%; background: #d7ff3a; box-shadow: 0 0 18px #d7ff3a; }
+  h1 {
+    margin-top: 36px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 80px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, #ff5b2e 0%, #ffb547 35%, #d7ff3a 62%, #8d7bff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { margin-top: 24px; font-family: "Noto Sans SC", sans-serif; font-size: 26px; font-weight: 500; line-height: 1.5; color: rgba(243,240,232,.72); }
+  .axes { display: grid; grid-template-columns: repeat(2, max-content); gap: 12px; margin-top: 36px; }
+  .axes span {
+    padding: 9px 20px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 20px;
+    color: rgba(243,240,232,.82);
+  }
+  .axes i { margin: 0 8px; font-style: normal; color: rgba(243,240,232,.4); font-size: 16px; }
+  .url { position: absolute; left: 72px; bottom: 56px; font-family: "JetBrains Mono", monospace; font-size: 20px; color: rgba(243,240,232,.5); }
+  .url b { color: #d7ff3a; font-weight: 500; }
+  .board {
+    position: absolute;
+    right: 64px;
+    top: 50%;
+    display: grid;
+    grid-template-columns: repeat(4, 124px);
+    gap: 10px;
+    transform: translateY(-50%) rotate(-4deg);
+  }
+  .board div {
+    display: grid;
+    gap: 6px;
+    padding: 16px 14px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px;
+    background: rgba(255,255,255,.035);
+  }
+  .board b { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 500; letter-spacing: .06em; color: rgba(243,240,232,.42); }
+  .board span { font-family: "Noto Sans SC", sans-serif; font-size: 18px; font-weight: 700; color: rgba(243,240,232,.78); white-space: nowrap; }
+  .board .hit {
+    border-color: transparent;
+    background:
+      linear-gradient(#111018, #111018) padding-box,
+      linear-gradient(120deg, #ff5b2e, #ffb547, #d7ff3a, #8d7bff) border-box;
+    border: 2px solid transparent;
+    box-shadow: 0 20px 60px -20px rgba(215, 255, 58, .55);
+    transform: scale(1.12);
+  }
+  .board .hit b { color: #d7ff3a; }
+  .board .hit span { color: #fff; }
+</style>
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="copy">
+    <p class="eyebrow"><i></i>KAKAROT · CODER STYLE</p>
+    <h1>编程风格<em>测试</em></h1>
+    <p class="sub">20 道题，测出你在 AI 时代<br />写代码的风格</p>
+    <div class="axes">
+      <span>蓝图<i>或</i>试验</span>
+      <span>打磨<i>或</i>交付</span>
+      <span>亲手<i>或</i>委托</span>
+      <span>独行<i>或</i>结伴</span>
+    </div>
+  </div>
+  <p class="url"><b>↗</b> kakarot-index.kakarot-space.workers.dev/coder-style</p>
+  <div class="board">
+    <div><b>BPML</b><span>钟表匠</span></div>
+    <div><b>BPMC</b><span>总设计师</span></div>
+    <div><b>BPDL</b><span>规格作者</span></div>
+    <div><b>BPDC</b><span>技术负责人</span></div>
+    <div><b>BSML</b><span>长跑选手</span></div>
+    <div><b>BSMC</b><span>领航员</span></div>
+    <div class="hit"><b>BSDL</b><span>一人军团</span></div>
+    <div><b>BSDC</b><span>调度台</span></div>
+    <div><b>EPML</b><span>雕刻家</span></div>
+    <div><b>EPMC</b><span>结对搭档</span></div>
+    <div><b>EPDL</b><span>炼金术士</span></div>
+    <div><b>EPDC</b><span>策展人</span></div>
+    <div><b>ESML</b><span>黑客</span></div>
+    <div><b>ESMC</b><span>救火队长</span></div>
+    <div><b>ESDL</b><span>冲浪手</span></div>
+    <div><b>ESDC</b><span>黑客松选手</span></div>
+  </div>
+</body>
+</html>

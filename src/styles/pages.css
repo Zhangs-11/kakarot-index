@@ -597,6 +597,25 @@ a.tl-title:hover { color: var(--lime); }
 .cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 36px; }
 .cs-actions .cta { margin-top: 0; }
 .cs-copied { color: var(--lime); font-size: 14px; }
+.cs-again:disabled { cursor: progress; opacity: 0.6; }
+
+.cs-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 6, 10, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cs-sheet-panel { display: grid; justify-items: center; gap: 14px; max-height: 100%; }
+.cs-sheet-panel img { width: auto; max-width: min(100%, 420px); max-height: calc(100dvh - 170px); border-radius: 16px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8); }
+.cs-sheet-hint { color: rgba(243, 240, 232, 0.72); font-size: 14px; text-align: center; }
+.cs-sheet .cs-actions { justify-content: center; margin-top: 0; }
+.cs-sheet .cs-again { color: rgba(243, 240, 232, 0.72); }
 
 .cs-all-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 

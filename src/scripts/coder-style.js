@@ -113,13 +113,24 @@ function renderResult(scores, shared) {
     await navigator.clipboard.writeText(location.href);
     status.textContent = '已复制，发给朋友看看吧';
   });
+  const save = el('button', 'cs-again', '生成结果图片');
+  save.type = 'button';
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    save.textContent = '正在生成…';
+    const { drawResultCard } = await import('./coder-style-card.js');
+    const canvas = await drawResultCard({ code, type, axes, scores, perAxis: PER_AXIS, url: `${location.origin}${location.pathname}#r=${scores.join('')}` });
+    openSheet(canvas.toDataURL('image/png'), `coder-style-${code}.png`);
+    save.disabled = false;
+    save.textContent = '生成结果图片';
+  });
   const again = el('button', 'cs-again', shared ? '我也来测一下' : '重新测试');
   again.type = 'button';
   again.addEventListener('click', () => {
     history.replaceState(null, '', location.pathname);
     start();
   });
-  actions.append(copy, again, status);
+  actions.append(copy, save, again, status);
 
   const all = el('section', 'cs-all');
   all.append(el('h3', 'sub-heading', '全部 16 种风格'));
@@ -133,6 +144,39 @@ function renderResult(scores, shared) {
 
   result.replaceChildren(hero, el('p', 'cs-desc', type.desc), meters, cards, partnerLine, actions, all);
   show('result');
+}
+
+// 结果图片弹层：微信里的浏览器不支持下载，所以直接显示图片，手机上长按保存，电脑上点按钮下载
+function openSheet(src, filename) {
+  const sheet = el('div', 'cs-sheet');
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', '结果图片');
+  const panel = el('div', 'cs-sheet-panel');
+  const image = el('img');
+  image.src = src;
+  image.alt = '编程风格测试结果图片';
+  const download = el('a', 'cta', '下载图片 ');
+  download.href = src;
+  download.download = filename;
+  download.append(el('b', null, '↓'));
+  const close = el('button', 'cs-again', '关闭');
+  close.type = 'button';
+  const buttons = el('div', 'cs-actions');
+  buttons.append(download, close);
+  panel.append(image, el('p', 'cs-sheet-hint', '手机上长按图片，可以保存到相册或发给朋友。'), buttons);
+  sheet.append(panel);
+
+  const dismiss = () => {
+    sheet.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = e => { if (e.key === 'Escape') dismiss(); };
+  close.addEventListener('click', dismiss);
+  sheet.addEventListener('click', e => { if (e.target === sheet) dismiss(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(sheet);
+  close.focus();
 }
 
 function start() {

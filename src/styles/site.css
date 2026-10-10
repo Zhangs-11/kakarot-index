@@ -490,7 +490,7 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 .hero-aura.charging .aura-ring { opacity: 1; animation-duration: 1.2s; }
 .hero-aura.over .aura-ring { background: conic-gradient(from var(--angle, 0deg), #ffd84a, #fff3b0, #ffb547, #ff5b2e, #ffd84a); }
 .hero-aura .aura-core img { transform: scale(calc(1 + 0.05 * var(--charge, 0))); transition: none; }
-.aura-core { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.aura-core { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .aura-core img { -webkit-user-drag: none; pointer-events: none; }
 
 .power-readout {

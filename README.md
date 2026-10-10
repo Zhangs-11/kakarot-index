@@ -68,6 +68,7 @@ AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费
 | 404 页面 | `src/pages/404.astro` |
 | 联系方式（邮箱、公众号、微信二维码） | `src/components/Contact.astro` |
 | 顶部导航 | `src/components/Header.astro` |
+| 页脚（含不蒜子访问统计） | `src/components/Footer.astro` |
 | 幼儿园教案案例页 | `public/preschool.html` |
 
 首页和联系区的样式在 `src/styles/site.css`，子页面和文章排版在 `src/styles/pages.css`。

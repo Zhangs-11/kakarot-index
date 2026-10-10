@@ -58,20 +58,7 @@
 /* AI 日报 */
 .daily-status { color: var(--ink-3); font-family: var(--mono); font-size: 13px; }
 
-.daily-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-}
-
-.daily-date { color: var(--ink-2); font-family: var(--mono); font-size: 13px; }
-
 .daily-lead {
-  margin-top: 32px;
   padding: clamp(24px, 4vw, 40px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -90,25 +77,107 @@
 }
 
 .daily-lead > p:last-child { margin-top: 14px; color: var(--ink-2); line-height: 1.85; }
+.daily-lead-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
 
-.daily-section .sub-heading { margin-top: clamp(40px, 6vw, 64px); }
+/* AI 日报时间线：左边时间，中间圆点和竖线，右边卡片 */
+.tl-head .sub-heading { margin-top: clamp(48px, 7vw, 80px); }
 
-.daily-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
 
-.daily-item {
+.tl-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+}
+
+.tl-tab small { color: var(--ink-3); font-family: var(--mono); font-size: 11px; }
+.tl-tab:hover { color: var(--ink); }
+.tl-tab[aria-selected="true"] { background: var(--surface-2); color: var(--ink); font-weight: 700; }
+.tl-tab[aria-selected="true"] small { color: var(--lime); }
+
+.tl { --time: 64px; --rail: 96px; }
+.tl-day { margin-top: 40px; }
+
+.tl-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 16px;
+  font-weight: 400;
+}
+
+.tl-day-head strong { font-family: var(--cn); font-size: clamp(22px, 2.4vw, 28px); font-weight: 900; letter-spacing: -0.02em; }
+.tl-day-meta { color: var(--ink-3); font-size: 14px; }
+
+.tl-list { position: relative; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.tl-list::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(var(--rail) - 1px);
+  width: 1px;
+  background: linear-gradient(var(--line-strong), var(--line) 85%, transparent);
+}
+
+.tl-item {
+  position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: var(--time) minmax(0, 1fr);
+  gap: calc((var(--rail) - var(--time)) * 2);
+  align-items: start;
+}
+
+.tl-item::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  left: calc(var(--rail) - 5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 14px color-mix(in srgb, var(--lime) 60%, transparent);
+}
+
+.tl-time { padding-top: 20px; color: var(--ink-2); font-family: var(--mono); font-size: 14px; }
+
+.tl-card {
+  min-width: 0;
   padding: 20px 24px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--surface);
+  transition: border-color 0.3s, transform 0.4s var(--ease);
 }
 
-.daily-index { padding-top: 3px; color: var(--ink-3); font-family: var(--mono); font-size: 13px; }
-.daily-body { min-width: 0; }
+.tl-card:hover { border-color: var(--line-strong); transform: translateX(4px); }
+.tl-source { color: var(--ink-3); font-size: 13px; }
 
-.daily-title {
+.tl-title {
+  display: block;
+  margin-top: 8px;
   font-family: var(--cn);
   font-size: 18px;
   font-weight: 700;
@@ -117,27 +186,22 @@
   transition: color 0.25s;
 }
 
-a.daily-title:hover { color: var(--lime); }
-.daily-summary { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.8; }
-.daily-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--ink-3); font-size: 13px; }
-.daily-original { color: var(--lime); font-family: var(--mono); }
+a.tl-title:hover { color: var(--lime); }
 
-.daily-flashes { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-
-.daily-flashes li {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 16px;
-  padding: 14px 4px;
-  border-bottom: 1px solid var(--line);
+.tl-summary {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--ink-2);
   font-size: 15px;
+  line-height: 1.8;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-.daily-flashes time { color: var(--ink-3); font-family: var(--mono); font-size: 13px; }
-.daily-flashes a { transition: color 0.25s; }
-.daily-flashes a:hover { color: var(--lime); }
-.daily-flashes small { color: var(--ink-3); font-size: 12px; text-align: right; }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.tl-tag { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
+.tl-original { color: var(--lime); font-family: var(--mono); }
 
 .daily-credit { margin-top: 48px; color: var(--ink-3); font-size: 13px; line-height: 1.8; }
 .daily-credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
@@ -580,9 +644,16 @@ a.daily-title:hover { color: var(--lime); }
   .post-row .post-main { grid-column: 1; }
   .post-row b { grid-column: 2; grid-row: 1; }
   .site-header nav { gap: 0; }
-  .daily-item { grid-template-columns: 1fr; gap: 6px; padding: 18px; }
-  .daily-flashes li { grid-template-columns: 1fr; gap: 4px; }
-  .daily-flashes small { text-align: left; }
+  .tl { --rail: 6px; }
+  .tl-tabs { border-radius: 20px; }
+  .tl-tab { padding: 7px 12px; font-size: 14px; }
+  .tl-list::before { top: 8px; }
+  .tl-item { grid-template-columns: 1fr; gap: 8px; padding-left: 26px; }
+  .tl-item::before { top: 5px; }
+  .tl-time { padding-top: 0; font-size: 13px; line-height: 20px; }
+  .tl-card { padding: 18px; }
+  .tl-card:hover { transform: none; }
+  .tl-title { font-size: 17px; }
   .heading-links { gap: 10px; }
   .footer-links { flex-wrap: wrap; justify-content: center; }
 }

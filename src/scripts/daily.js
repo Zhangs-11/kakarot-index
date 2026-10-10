@@ -1,5 +1,7 @@
-// 打开页面时从 AIHOT 读取最新一期日报，只在浏览器里显示，不保存
-const API = 'https://aihot.news/api/v1/dailies/latest';
+// 打开页面时从 AIHOT 读取最新一期日报的导读和最近 7 天的精选动态，只在浏览器里显示，不保存
+const BASE = 'https://aihot.news/api/v1';
+const ITEMS = `${BASE}/items?mode=selected&window=7d&by=published&limit=100`;
+const CATEGORIES = { 'ai-models': '模型', 'ai-products': '产品', industry: '行业', paper: '论文', tip: '教程', opinion: '观点' };
 const root = document.querySelector('#daily');
 
 // 外部内容一律用 textContent 写入；链接只接受 http(s)
@@ -20,79 +22,134 @@ function link(href, text, className) {
   return a;
 }
 
-const beijing = iso => new Date(iso).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+function getJson(url) {
+  return fetch(url, { headers: { Accept: 'application/json' } }).then(resp => {
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return resp.json();
+  });
+}
 
-function itemNode(item, index) {
-  const li = el('li', 'daily-item');
+const zone = { timeZone: 'Asia/Shanghai' };
+const dayKey = iso => new Date(iso).toLocaleDateString('sv-SE', zone);
+const clock = iso => new Date(iso).toLocaleTimeString('zh-CN', { ...zone, hour: '2-digit', minute: '2-digit', hour12: false });
+const dayTitle = iso => new Date(iso).toLocaleDateString('zh-CN', { ...zone, month: 'long', day: 'numeric' });
+const weekday = iso => new Date(iso).toLocaleDateString('zh-CN', { ...zone, weekday: 'long' });
+
+function leadNode(report) {
+  const lead = el('section', 'daily-lead');
+  const head = el('p', 'daily-lead-head');
+  head.append(el('span', 'offering-kind', `今日导读 · ${report.date}`));
+  const page = safeUrl(report.links?.aihot);
+  if (page) head.append(link(page, '看完整日报 ↗', 'text-link'));
+  lead.append(head, el('h2', null, report.lead.title));
+  if (report.lead.leadParagraph) lead.append(el('p', null, report.lead.leadParagraph));
+  return lead;
+}
+
+function itemNode(item) {
+  const li = el('li', 'tl-item');
+  li.dataset.category = item.category ?? '';
+  li.append(el('time', 'tl-time', clock(item.publishedAt)));
+  const card = el('article', 'tl-card');
+  if (item.source?.name) card.append(el('p', 'tl-source', item.source.name));
   const aihot = safeUrl(item.links?.aihot);
+  card.append(aihot ? link(aihot, item.title, 'tl-title') : el('h3', 'tl-title', item.title));
+  if (item.summary) card.append(el('p', 'tl-summary', item.summary));
+  const meta = el('p', 'tl-meta');
+  if (CATEGORIES[item.category]) meta.append(el('span', 'tl-tag', CATEGORIES[item.category]));
   const original = safeUrl(item.links?.original);
-  const title = aihot ? link(aihot, item.title, 'daily-title') : el('strong', 'daily-title', item.title);
-  li.append(el('span', 'daily-index', String(index).padStart(2, '0')));
-  const body = el('div', 'daily-body');
-  body.append(title);
-  if (item.summary) body.append(el('p', 'daily-summary', item.summary));
-  const meta = el('p', 'daily-meta');
-  if (item.source?.name) meta.append(el('span', null, item.source.name));
-  if (original) meta.append(link(original, '原文 ↗', 'daily-original'));
-  body.append(meta);
-  li.append(body);
+  if (original) meta.append(link(original, '原文 ↗', 'tl-original'));
+  card.append(meta);
+  li.append(card);
   return li;
 }
 
-function render(report) {
-  root.replaceChildren();
-  const head = el('div', 'daily-head');
-  head.append(el('p', 'daily-date', `${report.date} · 收录 ${beijing(report.windowStart)} 至 ${beijing(report.windowEnd)}`));
-  const page = safeUrl(report.links?.aihot);
-  if (page) head.append(link(page, '在 AIHOT 查看本期 ↗', 'text-link'));
-  root.append(head);
-
-  if (report.lead?.title) {
-    const lead = el('div', 'daily-lead');
-    lead.append(el('p', 'offering-kind', '今日头条'), el('h2', null, report.lead.title));
-    if (report.lead.leadParagraph) lead.append(el('p', null, report.lead.leadParagraph));
-    root.append(lead);
+// 按北京时间的日期分组，接口已按发布时间倒序返回
+function timelineNode(items) {
+  const wrap = el('div', 'tl');
+  const today = dayKey(new Date().toISOString());
+  const groups = new Map();
+  for (const item of items) {
+    const key = dayKey(item.publishedAt);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
   }
-
-  let index = 0;
-  for (const section of report.sections ?? []) {
-    if (!section.items?.length) continue;
-    const block = el('section', 'daily-section');
-    block.append(el('h2', 'sub-heading', section.label));
-    const list = el('ol', 'daily-list');
-    for (const item of section.items) list.append(itemNode(item, ++index));
-    block.append(list);
-    root.append(block);
+  for (const [key, list] of groups) {
+    const day = el('section', 'tl-day');
+    const head = el('h2', 'tl-day-head');
+    head.append(el('strong', null, dayTitle(list[0].publishedAt)), el('span', 'tl-day-meta', `${key === today ? '今天 · ' : ''}${weekday(list[0].publishedAt)} · `));
+    const count = el('span', 'tl-day-count');
+    head.lastChild.append(count);
+    const ol = el('ol', 'tl-list');
+    list.forEach(item => ol.append(itemNode(item)));
+    day.append(head, ol);
+    wrap.append(day);
   }
+  return wrap;
+}
 
-  if (report.flashes?.length) {
-    const block = el('section', 'daily-section');
-    block.append(el('h2', 'sub-heading', '快讯'));
-    const list = el('ul', 'daily-flashes');
-    for (const flash of report.flashes) {
-      const li = el('li');
-      if (flash.publishedAt) li.append(el('time', null, beijing(flash.publishedAt)));
-      const href = safeUrl(flash.links?.aihot);
-      li.append(href ? link(href, flash.title) : el('span', null, flash.title));
-      if (flash.source?.name) li.append(el('small', null, flash.source.name));
-      list.append(li);
+function tabsNode(items, onPick) {
+  const tabs = el('div', 'tl-tabs');
+  tabs.setAttribute('role', 'tablist');
+  const entries = [['', '全部', items.length], ...Object.entries(CATEGORIES).map(([key, label]) => [key, label, items.filter(item => item.category === key).length])];
+  for (const [key, label, total] of entries) {
+    if (!total) continue;
+    const button = el('button', 'tl-tab');
+    button.type = 'button';
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', String(key === ''));
+    button.append(label, el('small', null, String(total)));
+    button.addEventListener('click', () => {
+      tabs.querySelectorAll('.tl-tab').forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
+      onPick(key);
+    });
+    tabs.append(button);
+  }
+  return tabs;
+}
+
+// 切换分类时隐藏不属于该分类的条目，并更新每天的条数；某天没有条目时整天隐藏
+function applyFilter(timeline, key) {
+  for (const day of timeline.querySelectorAll('.tl-day')) {
+    let shown = 0;
+    for (const item of day.querySelectorAll('.tl-item')) {
+      item.hidden = Boolean(key) && item.dataset.category !== key;
+      if (!item.hidden) shown += 1;
     }
-    block.append(list);
-    root.append(block);
+    day.querySelector('.tl-day-count').textContent = `${shown} 条`;
+    day.hidden = shown === 0;
   }
+}
+
+function render(report, items) {
+  root.replaceChildren();
+  if (report?.lead?.title) root.append(leadNode(report));
+  const timeline = timelineNode(items);
+  const head = el('div', 'tl-head');
+  head.append(el('h2', 'sub-heading', '最近 7 天 · 编辑精选'), tabsNode(items, key => applyFilter(timeline, key)));
+  root.append(head, timeline);
+  applyFilter(timeline, '');
 }
 
 function fail() {
   root.replaceChildren();
-  const box = el('p', 'empty-state', 'AIHOT 暂时没有返回日报，稍后刷新试试，或者直接去 ');
+  const box = el('p', 'empty-state', 'AIHOT 暂时没有返回内容，稍后刷新试试，或者直接去 ');
   box.append(link('https://aihot.news/daily', 'AIHOT 看今天的日报 ↗', 'text-link'));
   root.append(box);
 }
 
-fetch(API, { headers: { Accept: 'application/json' } })
-  .then(resp => {
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    return resp.json();
-  })
-  .then(data => render(data.report))
+// 一次最多返回 100 条，还有更多时按 cursor 继续读，直到读完 7 天
+async function getAllItems() {
+  const items = [];
+  let url = ITEMS;
+  for (;;) {
+    const data = await getJson(url);
+    items.push(...data.items);
+    if (!data.page?.hasMore) return items;
+    url = `${ITEMS}&cursor=${encodeURIComponent(data.page.nextCursor)}`;
+  }
+}
+
+Promise.all([getJson(`${BASE}/dailies/latest`), getAllItems()])
+  .then(([daily, items]) => render(daily.report, items))
   .catch(fail);

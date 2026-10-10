@@ -48,7 +48,7 @@ draft: false
 
 ## AI 日报
 
-`/daily/` 页面不用维护：访客打开时，浏览器直接从 [AIHOT](https://aihot.news) 读取最新一期日报并显示，本站不保存任何一期。AIHOT 每天北京时间 08:00 发布新一期。页面在 `src/pages/daily.astro`，读取和显示的逻辑在 `src/scripts/daily.js`。
+`/daily/` 页面不用维护：访客打开时，浏览器直接从 [AIHOT](https://aihot.news) 读取最新一期日报的导读和最近 7 天的编辑精选，按发布时间排成时间线，可以按分类筛选，本站不保存任何内容。AIHOT 每天北京时间 08:00 发布新一期日报。页面在 `src/pages/daily.astro`，读取和显示的逻辑在 `src/scripts/daily.js`。
 
 AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费，对外商业用途或公开镜像需要书面授权。AIHOT 会拦截无头浏览器，用 Playwright 测这个页面时要在虚拟显示器里开有界面的浏览器（`xvfb-run`），不能改 User-Agent。
 

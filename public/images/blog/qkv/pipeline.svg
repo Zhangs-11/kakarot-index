@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 640" width="440" height="640" role="img" aria-labelledby="t">
+  <title id="t">注意力的完整计算：Q 和 K 做点积打分，除以根号 d 缩小，softmax 变成百分比，再按百分比把各个词的 V 加起来</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .step { font-size: 13px; font-weight: 800; fill: #06060a; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .name { font-size: 15px; font-weight: 700; }
+    .line { font-size: 14px; fill: rgba(243,240,232,.75); }
+    .mono { font-size: 14px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; fill: rgba(243,240,232,.85); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .box { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .flow { stroke: rgba(243,240,232,.45); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="rgba(243,240,232,.6)" />
+    </marker>
+  </defs>
+  <rect width="440" height="640" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">注意力的四个动作</text>
+
+  <!-- 每一步：y = 64 + i × 100，高 78，步骤之间画向下的箭头 -->
+  <g>
+    <rect class="box" x="24" y="64" width="392" height="78" rx="12" />
+    <circle cx="50" cy="90" r="12" fill="#ff5b2e" /><text class="step" x="50" y="95">1</text>
+    <text class="name" x="72" y="96">打分：Q 和每个 K 做点积</text>
+    <text class="mono" x="72" y="124">法国 2 · 北京 1 · 长大 0 · 我 -3</text>
+  </g>
+  <path class="flow" d="M220 144 V162" />
+  <g>
+    <rect class="box" x="24" y="164" width="392" height="78" rx="12" />
+    <circle cx="50" cy="190" r="12" fill="#ffb547" /><text class="step" x="50" y="195">2</text>
+    <text class="name" x="72" y="196">缩小：除以 √d</text>
+    <text class="line" x="72" y="224">d 是 Q 的长度，有 64 个数就除以 8</text>
+  </g>
+  <path class="flow" d="M220 244 V262" />
+  <g>
+    <rect class="box" x="24" y="264" width="392" height="78" rx="12" />
+    <circle cx="50" cy="290" r="12" fill="#d7ff3a" /><text class="step" x="50" y="295">3</text>
+    <text class="name" x="72" y="296">变百分比：softmax</text>
+    <text class="mono" x="72" y="324">66% · 24% · 9% · 0.4%</text>
+  </g>
+  <path class="flow" d="M220 344 V362" />
+  <g>
+    <rect class="box" x="24" y="364" width="392" height="78" rx="12" />
+    <circle cx="50" cy="390" r="12" fill="#8d7bff" /><text class="step" x="50" y="395">4</text>
+    <text class="name" x="72" y="396">加权求和：百分比乘 V，再加起来</text>
+    <text class="mono" x="72" y="424">66%×V法国 + 24%×V北京 + …</text>
+  </g>
+  <path class="flow" d="M220 444 V462" />
+
+  <!-- 结果：一根按比例分段的条，条长 392 -->
+  <text class="name" x="24" y="490">空格拿到的内容</text>
+  <g>
+    <rect x="24" y="504" width="259" height="30" rx="8" fill="#d7ff3a" />
+    <rect x="285" y="504" width="94" height="30" fill="rgba(243,240,232,.5)" />
+    <rect x="381" y="504" width="35" height="30" rx="0" fill="rgba(243,240,232,.25)" />
+    <text x="40" y="524" font-size="14" font-weight="700" style="fill:#06060a">法国 66%</text>
+    <text x="294" y="524" font-size="13" style="fill:#06060a">北京 24%</text>
+  </g>
+  <text class="muted" x="24" y="570">大部分是「法国」交出的信息。</text>
+  <text class="note" x="24" y="604">为了好算，例子里的百分比跳过了第 2 步</text>
+</svg>

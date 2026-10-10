@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 560" width="440" height="560" role="img" aria-labelledby="t">
+  <title id="t">把分数 2、1、0、-3 变成百分比：每个都加 3 再算占比，注意力是散的；用 softmax，「法国」拿到 66%</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.55); }
+    .word { font-size: 15px; text-anchor: end; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.7); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .hit { fill: #d7ff3a; font-weight: 700; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .bar { fill: rgba(243,240,232,.35); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="560" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">把分数变成百分比</text>
+  <text class="sub" x="24" y="68">分数：法国 2 · 北京 1 · 长大 0 · 我 -3</text>
+
+  <!-- 条长 = 百分比 × 2.6，100% 对应 260px；每行 y 间隔 34 -->
+  <text class="label" x="24" y="108">每个都加 3，再算占比</text>
+  <g>
+    <rect class="track" x="96" y="124" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="137">法国</text><rect class="bar" x="96" y="124" width="109" height="16" rx="5" /><text class="pct" x="364" y="137">42%</text>
+    <rect class="track" x="96" y="158" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="171">北京</text><rect class="bar" x="96" y="158" width="87" height="16" rx="5" /><text class="pct" x="364" y="171">33%</text>
+    <rect class="track" x="96" y="192" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="205">长大</text><rect class="bar" x="96" y="192" width="65" height="16" rx="5" /><text class="pct" x="364" y="205">25%</text>
+    <rect class="track" x="96" y="226" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="239">我</text><text class="pct" x="364" y="239">0%</text>
+  </g>
+  <text class="muted" x="24" y="272">加几没有标准；差距被压平，注意力是散的。</text>
+
+  <path d="M24 296 H416" stroke="rgba(255,255,255,.12)" />
+
+  <text class="label" x="24" y="332" style="fill:#d7ff3a">softmax：先算 e 的分数次方</text>
+  <g>
+    <rect class="track" x="96" y="348" width="260" height="16" rx="5" />
+    <text class="word hit" x="84" y="361">法国</text><rect x="96" y="348" width="172" height="16" rx="5" fill="#d7ff3a" /><text class="pct hit" x="364" y="361">66%</text>
+    <rect class="track" x="96" y="382" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="395">北京</text><rect class="bar" x="96" y="382" width="63" height="16" rx="5" /><text class="pct" x="364" y="395">24%</text>
+    <rect class="track" x="96" y="416" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="429">长大</text><rect class="bar" x="96" y="416" width="23" height="16" rx="5" /><text class="pct" x="364" y="429">9%</text>
+    <rect class="track" x="96" y="450" width="260" height="16" rx="5" />
+    <text class="word" x="84" y="463">我</text><rect class="bar" x="96" y="450" width="3" height="16" rx="1.5" /><text class="pct" x="364" y="463">0.4%</text>
+  </g>
+  <text class="muted" x="24" y="500">e 的次方都是正数，不用挑加几；</text>
+  <text class="muted" x="24" y="524">分数每多 1 就乘约 2.7 倍，差距被拉开。</text>
+</svg>

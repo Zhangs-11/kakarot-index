@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 540" width="440" height="540" role="img" aria-labelledby="t">
+  <title id="t">Q、K、V 三个角色，和搜索引擎里的查询词、网页标题、网页正文一一对应</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .role { font-size: 22px; font-weight: 800; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .name { font-size: 15px; font-weight: 700; }
+    .tag { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .line { font-size: 14px; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+  </style>
+  <rect width="440" height="540" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">Q、K、V：和搜索一样</text>
+
+  <!-- 每张卡片：y = 64 + i × 130，高 116 -->
+  <g>
+    <rect x="24" y="64" width="392" height="116" rx="14" fill="rgba(255,91,46,.1)" stroke="#ff5b2e" stroke-width="1.5" />
+    <text class="role" x="42" y="98" fill="#ff5b2e" style="fill:#ff5b2e">Q</text>
+    <text class="name" x="72" y="97">查询 · 我要找什么</text>
+    <text class="tag" x="42" y="128">搜索</text><text class="line" x="80" y="128">你输入的「法国 语言」</text>
+    <text class="tag" x="42" y="156">句子</text><text class="line" x="80" y="156">空格问：我要填一种语言，是哪国的？</text>
+  </g>
+  <g>
+    <rect x="24" y="194" width="392" height="116" rx="14" fill="rgba(141,123,255,.1)" stroke="#8d7bff" stroke-width="1.5" />
+    <text class="role" x="42" y="228" style="fill:#8d7bff">K</text>
+    <text class="name" x="72" y="227">键 · 我这里有什么</text>
+    <text class="tag" x="42" y="258">搜索</text><text class="line" x="80" y="258">每个网页的标题和标签</text>
+    <text class="tag" x="42" y="286">句子</text><text class="line" x="80" y="286">「法国」的标签：我是他长大的国家</text>
+  </g>
+  <g>
+    <rect x="24" y="324" width="392" height="116" rx="14" fill="rgba(215,255,58,.08)" stroke="#d7ff3a" stroke-width="1.5" />
+    <text class="role" x="42" y="358" style="fill:#d7ff3a">V</text>
+    <text class="name" x="72" y="357">值 · 被选中以后交出什么</text>
+    <text class="tag" x="42" y="388">搜索</text><text class="line" x="80" y="388">网页的正文</text>
+    <text class="tag" x="42" y="416">句子</text><text class="line" x="80" y="416">「法国」交出的信息，比如「法语」</text>
+  </g>
+
+  <text class="muted" x="24" y="476">Q 和每个 K 比，比得上的，就多拿它的 V。</text>
+  <text class="note" x="24" y="514">引号里的话是比喻，模型里只有数字</text>
+</svg>

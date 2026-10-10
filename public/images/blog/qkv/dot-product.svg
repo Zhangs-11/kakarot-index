@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 500" width="440" height="500" role="img" aria-labelledby="t">
+  <title id="t">点积：空格的 Q 和每个词的 K 对应相乘再相加，「法国」得 2 分，「北京」1 分，「长大」0 分</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .head { font-size: 13px; fill: rgba(243,240,232,.55); text-anchor: middle; }
+    .label { font-size: 15px; text-anchor: end; }
+    .num { font-size: 16px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .on { fill: #06060a; }
+    .off { fill: rgba(243,240,232,.45); }
+    .calc { font-size: 13px; fill: rgba(243,240,232,.6); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .sum { font-size: 22px; font-weight: 800; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .note { font-size: 13px; fill: rgba(243,240,232,.5); }
+    .zero { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.15); }
+  </style>
+  <rect width="440" height="500" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">点积：对应相乘，再加起来</text>
+
+  <!-- 三列中心 x = 155 / 237 / 319，格子宽 72；右侧是分数 -->
+  <text class="head" x="155" y="80">语言有关</text>
+  <text class="head" x="237" y="80">长大的地方</text>
+  <text class="head" x="319" y="80">是动作</text>
+  <text class="head" x="392" y="80">分数</text>
+
+  <g>
+    <text class="label" x="110" y="117" style="fill:#ff5b2e">空格 Q</text>
+    <rect x="119" y="94" width="72" height="34" rx="8" fill="#ff5b2e" /><text class="num on" x="155" y="117">1</text>
+    <rect x="201" y="94" width="72" height="34" rx="8" fill="#ff5b2e" /><text class="num on" x="237" y="117">1</text>
+    <rect class="zero" x="283" y="94" width="72" height="34" rx="8" /><text class="num off" x="319" y="117">0</text>
+  </g>
+  <path d="M24 148 H416" stroke="rgba(255,255,255,.12)" />
+
+  <g>
+    <text class="label" x="110" y="189">法国 K</text>
+    <rect x="119" y="166" width="72" height="34" rx="8" fill="#8d7bff" /><text class="num on" x="155" y="189">1</text>
+    <rect x="201" y="166" width="72" height="34" rx="8" fill="#8d7bff" /><text class="num on" x="237" y="189">1</text>
+    <rect class="zero" x="283" y="166" width="72" height="34" rx="8" /><text class="num off" x="319" y="189">0</text>
+    <text class="sum" x="392" y="191" style="fill:#d7ff3a">2</text>
+    <text class="calc" x="119" y="224">1×1 + 1×1 + 0×0 = 2</text>
+  </g>
+  <g>
+    <text class="label" x="110" y="273">北京 K</text>
+    <rect x="119" y="250" width="72" height="34" rx="8" fill="#8d7bff" /><text class="num on" x="155" y="273">1</text>
+    <rect class="zero" x="201" y="250" width="72" height="34" rx="8" /><text class="num off" x="237" y="273">0</text>
+    <rect class="zero" x="283" y="250" width="72" height="34" rx="8" /><text class="num off" x="319" y="273">0</text>
+    <text class="sum" x="392" y="275">1</text>
+    <text class="calc" x="119" y="308">1×1 + 1×0 + 0×0 = 1</text>
+  </g>
+  <g>
+    <text class="label" x="110" y="357">长大 K</text>
+    <rect class="zero" x="119" y="334" width="72" height="34" rx="8" /><text class="num off" x="155" y="357">0</text>
+    <rect class="zero" x="201" y="334" width="72" height="34" rx="8" /><text class="num off" x="237" y="357">0</text>
+    <rect x="283" y="334" width="72" height="34" rx="8" fill="#8d7bff" /><text class="num on" x="319" y="357">1</text>
+    <text class="sum" x="392" y="359" style="fill:rgba(243,240,232,.45)">0</text>
+    <text class="calc" x="119" y="392">1×0 + 1×0 + 0×1 = 0</text>
+  </g>
+
+  <text class="muted" x="24" y="436">两边在同一个特征上都有，乘出来才不是 0，</text>
+  <text class="muted" x="24" y="458">所以越多特征对得上，分数越高。</text>
+  <text class="note" x="24" y="486">真实的 Q 和 K 有几十到上百个数，这里只画 3 个</text>
+</svg>

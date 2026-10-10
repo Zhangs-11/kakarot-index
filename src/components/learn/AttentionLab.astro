@@ -1,0 +1,95 @@
+---
+// 注意力实验台：拖动滑块改空格的 Q，实时看点积分数、softmax 百分比和加权求和的结果
+const features = ['语言有关', '长大的地方', '是动作'];
+const words = [
+  { word: '法国', k: [1, 1, 0], color: 'var(--lime)' },
+  { word: '北京', k: [1, 0, 0], color: 'var(--violet)' },
+  { word: '长大', k: [0, 0, 1], color: 'var(--amber)' },
+  { word: '我', k: [-2, -1, 0], color: 'var(--orange)' },
+];
+const q = [1, 1, 0];
+---
+<figure class="lab" data-words={JSON.stringify(words)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>拖动滑块，改变空格的 Q</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    {features.map((name, i) => (
+      <label class="lab-slider">
+        <span>{name}</span>
+        <input type="range" min="-2" max="2" step="0.5" value={q[i]} data-q={i} />
+        <output>{q[i]}</output>
+      </label>
+    ))}
+    <label class="lab-slider">
+      <span>分数放大</span>
+      <input type="range" min="1" max="8" step="1" value="1" data-scale />
+      <output>×1</output>
+    </label>
+    <label class="lab-check"><input type="checkbox" data-divide /> 先除以 √d，把分数缩小回来</label>
+  </div>
+
+  <div class="lab-table">
+    <div class="lab-row lab-row-head"><span>词</span><span>K</span><span>分数</span><span>注意力</span></div>
+    {words.map(item => (
+      <div class="lab-row" data-word={item.word}>
+        <span class="lab-word" style={`color:${item.color}`}>{item.word}</span>
+        <code>[{item.k.join(', ')}]</code>
+        <span class="lab-score">0</span>
+        <span class="lab-bar"><i style={`background:${item.color}`}></i><em>0%</em></span>
+      </div>
+    ))}
+  </div>
+
+  <div class="lab-mix">
+    <span>空格拿到的内容</span>
+    <div class="lab-mix-bar">
+      {words.map(item => <i data-word={item.word} style={`background:${item.color}`}></i>)}
+    </div>
+    <p class="lab-mix-text"></p>
+  </div>
+  <p class="lab-note">分数 = Q 和 K 的点积 × 放大倍数；示意里假设除以 √d 正好抵消放大。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.lab').forEach(lab => {
+    const words: { word: string; k: number[] }[] = JSON.parse(lab.dataset.words!);
+    const qInputs = [...lab.querySelectorAll<HTMLInputElement>('[data-q]')];
+    const scaleInput = lab.querySelector<HTMLInputElement>('[data-scale]')!;
+    const divideInput = lab.querySelector<HTMLInputElement>('[data-divide]')!;
+    const mixText = lab.querySelector<HTMLElement>('.lab-mix-text')!;
+    const percent = (p: number) => (p >= 0.995 ? '100' : p < 0.001 ? '0' : (p * 100).toFixed(p < 0.01 ? 1 : 0)) + '%';
+
+    const update = () => {
+      const q = qInputs.map(input => Number(input.value));
+      const scale = Number(scaleInput.value);
+      qInputs.forEach(input => { input.nextElementSibling!.textContent = input.value; });
+      scaleInput.nextElementSibling!.textContent = `×${scale}`;
+
+      // 点积 → 放大（模拟维度变多）→ 可选除以 √d → softmax
+      const scores = words.map(({ k }) => k.reduce((sum, v, i) => sum + v * q[i], 0) * (divideInput.checked ? 1 : scale));
+      const max = Math.max(...scores);
+      const exps = scores.map(s => Math.exp(s - max));
+      const total = exps.reduce((a, b) => a + b, 0);
+      const weights = exps.map(e => e / total);
+
+      words.forEach(({ word }, i) => {
+        const row = lab.querySelector<HTMLElement>(`.lab-row[data-word="${word}"]`)!;
+        row.querySelector('.lab-score')!.textContent = String(Math.round(scores[i] * 10) / 10);
+        row.querySelector<HTMLElement>('.lab-bar i')!.style.width = `${weights[i] * 100}%`;
+        row.querySelector('.lab-bar em')!.textContent = percent(weights[i]);
+        lab.querySelector<HTMLElement>(`.lab-mix-bar i[data-word="${word}"]`)!.style.flexGrow = String(weights[i]);
+      });
+
+      const top = weights.indexOf(Math.max(...weights));
+      mixText.textContent = weights[top] > 0.9
+        ? `几乎全是「${words[top].word}」的 V，其他词的信息都分不到。`
+        : `大部分来自「${words[top].word}」的 V，也混进了其他词的信息。`;
+    };
+
+    lab.addEventListener('input', update);
+    update();
+  });
+</script>

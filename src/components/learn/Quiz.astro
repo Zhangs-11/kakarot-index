@@ -1,0 +1,45 @@
+---
+// 小测验：一道选择题，answer 是正确选项的序号（从 0 开始）；解析写在组件中间，选完后显示
+interface Props {
+  q: string;
+  options: string[];
+  answer: number;
+}
+
+const { q, options, answer } = Astro.props;
+---
+<div class="quiz" data-answer={answer}>
+  <p class="quiz-q">{q}</p>
+  <div class="quiz-options">
+    {options.map((option, i) => (
+      <button type="button" class="quiz-option" data-index={i}>
+        <b>{'ABCD'[i]}</b><span>{option}</span>
+      </button>
+    ))}
+  </div>
+  <div class="quiz-result" hidden>
+    <p class="quiz-verdict"></p>
+    <div class="quiz-explain"><slot /></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.quiz').forEach(quiz => {
+    const answer = Number(quiz.dataset.answer);
+    const options = [...quiz.querySelectorAll<HTMLButtonElement>('.quiz-option')];
+    const result = quiz.querySelector<HTMLElement>('.quiz-result')!;
+    const verdict = quiz.querySelector<HTMLElement>('.quiz-verdict')!;
+    options.forEach(option => option.addEventListener('click', () => {
+      const picked = Number(option.dataset.index);
+      // 选过以后锁定，标出读者选的和正确的那一项
+      options.forEach((item, i) => {
+        item.disabled = true;
+        item.classList.toggle('correct', i === answer);
+        item.classList.toggle('wrong', i === picked && picked !== answer);
+      });
+      verdict.textContent = picked === answer ? '答对了' : `正确答案是 ${'ABCD'[answer]}`;
+      verdict.classList.toggle('ok', picked === answer);
+      result.hidden = false;
+    }));
+  });
+</script>

@@ -52,6 +52,36 @@ draft: false
 
 文章里的图片放到 `public/images/`，正文里用 `![图片说明](/images/文件名.png)` 引用。
 
+文章页在宽屏上分三栏：左边是按二级标题生成的目录，中间是正文，右边是要点和术语；手机上目录收成底部的按钮。右栏的内容写在文章开头：
+
+```yaml
+takeaways:
+  - 读完能知道的一件事
+terms:
+  - term: 术语
+    desc: 一句话解释
+```
+
+要用交互组件时，把文章写成 `.mdx`，正文里直接写组件，不用 import。组件在 `src/components/learn/`：
+
+```mdx
+<Think q="先抛给读者的问题">
+
+点开后显示的答案。
+
+</Think>
+
+<Quiz q="题目" options={['选项 A', '选项 B', '选项 C']} answer={1}>
+
+选完后显示的解析。answer 是正确选项的序号，从 0 开始。
+
+</Quiz>
+
+<AttentionLab />
+```
+
+`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
+
 ## AI 日报
 
 `/daily/` 页面不用维护：访客打开时，浏览器直接从 [AIHOT](https://aihot.news) 读取最新一期日报的导读和最近 7 天的编辑精选，按发布时间排成时间线，可以按分类筛选，本站不保存任何内容。AIHOT 每天北京时间 08:00 发布新一期日报。页面在 `src/pages/daily.astro`，读取和显示的逻辑在 `src/scripts/daily.js`。

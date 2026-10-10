@@ -1,6 +1,9 @@
 ---
 import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
+import Think from '../../components/learn/Think.astro';
+import Quiz from '../../components/learn/Quiz.astro';
+import AttentionLab from '../../components/learn/AttentionLab.astro';
 import { getPublishedPosts } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -9,8 +12,9 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 ---
-<Article post={post}>
-  <Content />
+<Article post={post} headings={headings}>
+  <!-- .mdx 文章里可以直接写这些组件，不用在文章里 import -->
+  <Content components={{ Think, Quiz, AttentionLab }} />
 </Article>

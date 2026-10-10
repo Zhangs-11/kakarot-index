@@ -1,0 +1,16 @@
+---
+// 「先想一想」：先抛出问题，读者想过以后再点开答案；答案写在组件中间
+interface Props {
+  q: string;
+}
+
+const { q } = Astro.props;
+---
+<aside class="think">
+  <p class="think-label">先想一想</p>
+  <p class="think-q">{q}</p>
+  <details>
+    <summary>想好了，看答案</summary>
+    <div class="think-a"><slot /></div>
+  </details>
+</aside>

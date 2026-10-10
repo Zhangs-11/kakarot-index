@@ -3,9 +3,9 @@ import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { columns } from './data/columns.js';
 
-// 文章：src/content/blog 下每个 .md 文件是一篇
+// 文章：src/content/blog 下每个 .md 或 .mdx 文件是一篇；要用交互组件的文章写成 .mdx
 const blog = defineCollection({
-  loader: glob({ base: './src/content/blog', pattern: '**/*.md' }),
+  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -17,6 +17,9 @@ const blog = defineCollection({
     column: z.enum(columns.map(column => column.id) as [string, ...string[]]),
     order: z.number().optional(),
     next: z.string().optional(),
+    // takeaways 是「读完你会知道」的几条要点，terms 是本篇术语和一句话解释，两者显示在文章侧栏
+    takeaways: z.array(z.string()).default([]),
+    terms: z.array(z.object({ term: z.string(), desc: z.string() })).default([]),
   }),
 });
 

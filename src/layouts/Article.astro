@@ -1,23 +1,27 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import { formatDate, getPublishedPosts } from '../lib/content';
 import { columnName } from '../data/columns.js';
 
 interface Props {
   post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
 }
 
-const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, column, order, next } = post.data;
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, column, order, next, takeaways, terms } = post.data;
 const columnLabel = columnName(column);
 // 栏目里的下一篇：已发布就链接过去，还没发布就显示 next 预告的标题
 const nextPost = order ? (await getPublishedPosts()).find(p => p.data.column === column && p.data.order === order + 1) : undefined;
+// 目录只列二级标题
+const sections = headings.filter(heading => heading.depth === 2);
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article">
   <article class="article">
-    <a class="back-link" href="/blog/">← 全部文章</a>
     <header class="article-head">
+      <a class="back-link" href="/blog/">← 全部文章</a>
       <p class="article-meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
@@ -28,21 +32,99 @@ const nextPost = order ? (await getPublishedPosts()).find(p => p.data.column ===
       <p class="article-desc">{description}</p>
       {tags.length > 0 && <div class="offering-tags">{tags.map(tag => <span>{tag}</span>)}</div>}
     </header>
-    <div class="prose">
-      <slot />
-    </div>
-    {nextPost ? (
-      <a class="next-post spot" href={`/blog/${nextPost.id}/`}>
-        <span>下一篇 · {columnLabel} 第 {order! + 1} 篇</span>
-        <strong>{nextPost.data.title}</strong>
-        <b aria-hidden="true">→</b>
-      </a>
-    ) : next && (
-      <div class="next-post upcoming">
-        <span>下一篇 · 撰写中</span>
-        <strong>{next}</strong>
-      </div>
+
+    {sections.length > 0 && (
+      <nav class="toc" aria-label="目录">
+        <button type="button" class="toc-toggle" aria-expanded="false">
+          <span>目录</span><strong class="toc-current">{sections[0].text}</strong>
+        </button>
+        <div class="toc-panel">
+          <p class="toc-title">目录</p>
+          <ol>
+            {sections.map(section => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}
+          </ol>
+          <p class="toc-progress">已读 <span>0</span>%</p>
+        </div>
+      </nav>
     )}
-    <a class="back-link" href="/blog/">← 全部文章</a>
+
+    {(takeaways.length > 0 || terms.length > 0) && (
+      <aside class="article-notes">
+        {takeaways.length > 0 && (
+          <section class="notes-card">
+            <p class="notes-title">读完你会知道</p>
+            <ul>{takeaways.map(item => <li>{item}</li>)}</ul>
+          </section>
+        )}
+        {terms.length > 0 && (
+          <details class="notes-card notes-terms">
+            <summary class="notes-title">本篇术语 · {terms.length}</summary>
+            <dl>{terms.map(item => <div><dt>{item.term}</dt><dd>{item.desc}</dd></div>)}</dl>
+          </details>
+        )}
+      </aside>
+    )}
+
+    <div class="article-body">
+      <div class="prose">
+        <slot />
+      </div>
+      {nextPost ? (
+        <a class="next-post spot" href={`/blog/${nextPost.id}/`}>
+          <span>下一篇 · {columnLabel} 第 {order! + 1} 篇</span>
+          <strong>{nextPost.data.title}</strong>
+          <b aria-hidden="true">→</b>
+        </a>
+      ) : next && (
+        <div class="next-post upcoming">
+          <span>下一篇 · 撰写中</span>
+          <strong>{next}</strong>
+        </div>
+      )}
+      <a class="back-link article-back" href="/blog/">← 全部文章</a>
+    </div>
   </article>
 </Base>
+
+<script>
+  const toc = document.querySelector<HTMLElement>('.toc');
+  if (toc) {
+    const toggle = toc.querySelector<HTMLButtonElement>('.toc-toggle')!;
+    const current = toc.querySelector<HTMLElement>('.toc-current')!;
+    const progress = toc.querySelector<HTMLElement>('.toc-progress span')!;
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('ol a')];
+    const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+    const body = document.querySelector<HTMLElement>('.article-body')!;
+    const head = document.querySelector<HTMLElement>('.article-head')!;
+
+    // 手机上目录收在底部，点开后再点任意小节就收起
+    const setOpen = (open: boolean) => {
+      toc.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setOpen(!toc.classList.contains('open')));
+    links.forEach(link => link.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', event => { if (!toc.contains(event.target as Node)) setOpen(false); });
+
+    // 当前小节 = 最后一个顶部已经滚过屏幕上方 30% 的标题
+    const update = () => {
+      const line = innerHeight * 0.3;
+      let active = 0;
+      targets.forEach((target, i) => { if (target.getBoundingClientRect().top < line) active = i; });
+      links.forEach((link, i) => link.classList.toggle('active', i === active));
+      current.textContent = links[active].textContent;
+      const rect = body.getBoundingClientRect();
+      const read = Math.min(1, Math.max(0, (innerHeight - rect.top) / rect.height));
+      progress.textContent = String(Math.round(read * 100));
+      // 手机上标题区滚出屏幕后才显示底部的目录按钮
+      toc.classList.toggle('shown', head.getBoundingClientRect().bottom < 0);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
+  // 宽屏上术语在侧栏里默认展开，手机上默认收起
+  const terms = document.querySelector<HTMLDetailsElement>('.notes-terms');
+  if (terms && matchMedia('(min-width: 1280px)').matches) terms.open = true;
+</script>

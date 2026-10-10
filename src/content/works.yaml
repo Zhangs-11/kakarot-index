@@ -82,6 +82,15 @@
   tags: [磁盘清理, macOS]
   order: 7
 
+- id: coder-style-test-skill
+  category: skills
+  name: coder-style-test
+  kind: 趣味测试
+  description: 在对话里出 20 道情景题，测出你在 AI 时代写代码的风格。题目和计分与本站的编程风格测试一致，最后附上可以分享的网页版结果链接。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/coder-style-test
+  tags: [16 种风格, 对话出题]
+  order: 8
+
 - id: coder-style
   category: lab
   name: 编程风格测试

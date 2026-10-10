@@ -6,7 +6,7 @@ tags: [Transformer, 注意力机制]
 column: history
 order: 1
 next: 注意力分数是怎么算出来的：Q、K、V
-draft: true
+draft: false
 ---
 
 现在的大模型几乎都建立在 Transformer 上。它到底解决了什么问题，为什么能成为大模型的地基？「AI 发展史」这个栏目按时间顺序，讲清楚从 Transformer 到今天的 Agent，每一步技术为什么出现、解决了什么问题。第一篇先从 Transformer 出现之前讲起。

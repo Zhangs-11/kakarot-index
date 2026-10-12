@@ -1,0 +1,80 @@
+---
+// 钟面实验台：拖动座位号，看四个走速不同的钟各自转到哪，读数（sin, cos）就是这个座位的位置向量
+const clocks = [
+  { name: '快钟', period: 8, color: 'var(--orange)' },
+  { name: '中钟', period: 32, color: 'var(--amber)' },
+  { name: '慢钟', period: 128, color: 'var(--violet)' },
+  { name: '最慢', period: 512, color: 'var(--lime)' },
+];
+const start = 5;
+---
+<figure class="lab clock-lab" data-periods={JSON.stringify(clocks.map(c => c.period))}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>拖动座位号，看每个钟转到哪</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    <label class="lab-slider">
+      <span>座位号</span>
+      <input type="range" min="0" max="200" step="1" value={start} data-pos />
+      <output>{start}</output>
+    </label>
+  </div>
+
+  <div class="clock-row">
+    {clocks.map(clock => (
+      <div class="clock">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="36" fill="rgba(255,255,255,.04)" stroke="var(--line-strong)" stroke-width="1.5" />
+          <path d="M40 4 V10" stroke="var(--ink-3)" stroke-width="2" />
+          <line x1="40" y1="40" x2="40" y2="10" stroke={clock.color} stroke-width="3.5" stroke-linecap="round" data-hand />
+        </svg>
+        <b>{clock.name}</b>
+        <span>{clock.period} 格一圈</span>
+        <code>(0.00, 1.00)</code>
+      </div>
+    ))}
+  </div>
+
+  <div class="lab-mix">
+    <span>这个座位的位置向量（前 8 个数）</span>
+    <p class="lab-mix-text"></p>
+    <p class="lab-mix-text clock-hint"></p>
+  </div>
+  <p class="lab-note">原论文有 256 个钟，最快的 2π ≈ 6.3 格一圈，最慢的约 62832 格一圈；这里只画 4 个，圈数取整方便看。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.clock-lab').forEach(lab => {
+    const periods: number[] = JSON.parse(lab.dataset.periods!);
+    const input = lab.querySelector<HTMLInputElement>('[data-pos]')!;
+    const output = lab.querySelector<HTMLOutputElement>('output')!;
+    const hands = [...lab.querySelectorAll<SVGLineElement>('[data-hand]')];
+    const reads = [...lab.querySelectorAll<HTMLElement>('.clock code')];
+    const text = lab.querySelector<HTMLElement>('.lab-mix-text')!;
+    const hint = lab.querySelector<HTMLElement>('.clock-hint')!;
+    const fmt = (n: number) => (n < 0 ? '-' : '') + Math.abs(n).toFixed(2);
+
+    const render = () => {
+      const pos = Number(input.value);
+      output.value = String(pos);
+      const vector: string[] = [];
+      periods.forEach((period, i) => {
+        // 针的角度：从 12 点起顺时针，每走一圈 = period 个座位
+        const angle = (2 * Math.PI * pos) / period;
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        hands[i].setAttribute('x2', String(40 + 30 * sin));
+        hands[i].setAttribute('y2', String(40 - 30 * cos));
+        reads[i].textContent = `(${fmt(sin)}, ${fmt(cos)})`;
+        vector.push(fmt(sin), fmt(cos));
+      });
+      text.textContent = `p${pos} = [${vector.join(', ')}, …]`;
+      hint.textContent = `快钟 ${periods[0]} 格一圈，所以座位 ${pos} 和座位 ${pos + periods[0]} 在快钟上读数相同，靠后面三个钟分开。`;
+    };
+
+    input.addEventListener('input', render);
+    render();
+  });
+</script>

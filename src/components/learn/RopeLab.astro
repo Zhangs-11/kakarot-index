@@ -1,0 +1,123 @@
+---
+// RoPE 实验台：拖动 q 和 k 的座位号，看两支箭头各转多少、夹角多大；把两个都往后挪一格，夹角不变
+const theta = 30;
+const start = { q: 1, k: 3 };
+const max = 20;
+---
+<figure class="lab rope-lab" data-theta={theta}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>按座位转箭头，看夹角跟什么有关</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    <label class="lab-slider">
+      <span>q 的座位 i</span>
+      <input type="range" min="0" max={max} step="1" value={start.q} data-i />
+      <output>{start.q}</output>
+    </label>
+    <label class="lab-slider">
+      <span>k 的座位 j</span>
+      <input type="range" min="0" max={max} step="1" value={start.k} data-j />
+      <output>{start.k}</output>
+    </label>
+  </div>
+  <div class="lab-buttons">
+    <button type="button" data-shift="1">两个都往后挪一格</button>
+    <button type="button" data-shift="-1">两个都往前挪一格</button>
+  </div>
+
+  <div class="rope-figure">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="70" fill="rgba(255,255,255,.03)" stroke="var(--line)" stroke-dasharray="3 4" />
+      <path d="M20 100 H180 M100 20 V180" stroke="var(--line)" />
+      <path data-arc fill="none" stroke="var(--amber)" stroke-width="2" />
+      <text data-deg x="100" y="100" fill="var(--amber)" font-size="13" font-weight="700" text-anchor="middle"></text>
+      <g data-q transform="rotate(0 100 100)">
+        <line x1="100" y1="100" x2="162" y2="100" stroke="var(--orange)" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M170 100 L158 93 V107 Z" fill="var(--orange)" />
+      </g>
+      <g data-k transform="rotate(0 100 100)">
+        <line x1="100" y1="100" x2="162" y2="100" stroke="var(--lime)" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M170 100 L158 93 V107 Z" fill="var(--lime)" />
+      </g>
+    </svg>
+    <div class="rope-stats">
+      <p><i style="background:var(--orange)"></i>q 转 <code data-q-deg></code></p>
+      <p><i style="background:var(--lime)"></i>k 转 <code data-k-deg></code></p>
+      <p>夹角 <code data-gap></code></p>
+      <p>分数 cos(夹角) = <code data-score></code></p>
+    </div>
+  </div>
+  <p class="lab-mix-text rope-text"></p>
+  <p class="lab-note">θ 取 30° 方便看。真实模型里 512 维分成 256 个平面，每个平面各有自己的 θ，从快到慢。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.rope-lab').forEach(lab => {
+    const theta = Number(lab.dataset.theta);
+    const inputI = lab.querySelector<HTMLInputElement>('[data-i]')!;
+    const inputJ = lab.querySelector<HTMLInputElement>('[data-j]')!;
+    const [outI, outJ] = [...lab.querySelectorAll<HTMLOutputElement>('output')];
+    const groupQ = lab.querySelector<SVGGElement>('[data-q]')!;
+    const groupK = lab.querySelector<SVGGElement>('[data-k]')!;
+    const arc = lab.querySelector<SVGPathElement>('[data-arc]')!;
+    const degText = lab.querySelector<SVGTextElement>('[data-deg]')!;
+    const text = lab.querySelector<HTMLElement>('.rope-text')!;
+    const field = (name: string) => lab.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const point = (deg: number, r: number) => {
+      const rad = (deg * Math.PI) / 180;
+      return [100 + r * Math.cos(rad), 100 - r * Math.sin(rad)];
+    };
+
+    const render = () => {
+      const i = Number(inputI.value);
+      const j = Number(inputJ.value);
+      outI.value = String(i);
+      outJ.value = String(j);
+      const degQ = i * theta;
+      const degK = j * theta;
+      // 两支箭头的夹角取不超过 180° 的那一边；分数只由夹角决定
+      const raw = Math.abs(degK - degQ) % 360;
+      const gap = raw > 180 ? 360 - raw : raw;
+      // SVG 的 rotate 顺时针为正，这里角度从正右方逆时针量，所以取负
+      groupQ.setAttribute('transform', `rotate(${-degQ} 100 100)`);
+      groupK.setAttribute('transform', `rotate(${-degK} 100 100)`);
+      // 弧线：从较小的角度画到较大的角度，超过 180° 就反着画另一边
+      let from = Math.min(degQ, degK) % 360;
+      let to = Math.max(degQ, degK) % 360;
+      if (to < from) [from, to] = [to, from];
+      if (to - from > 180) [from, to] = [to, from + 360];
+      const [x1, y1] = point(from, 34);
+      const [x2, y2] = point(to, 34);
+      arc.setAttribute('d', gap === 0 ? '' : `M${x1} ${y1} A34 34 0 0 0 ${x2} ${y2}`);
+      const [tx, ty] = point((from + to) / 2, 48);
+      degText.setAttribute('x', String(tx));
+      degText.setAttribute('y', String(ty + 4));
+      degText.textContent = `${gap}°`;
+      field('q-deg').textContent = `${i} × ${theta}° = ${degQ}°`;
+      field('k-deg').textContent = `${j} × ${theta}° = ${degK}°`;
+      field('gap').textContent = `${gap}°`;
+      field('score').textContent = Math.cos((gap * Math.PI) / 180).toFixed(2);
+      const distance = Math.abs(j - i);
+      text.textContent = `两个词隔 ${distance} 个座位，夹角就是 ${distance} × ${theta}°。点「两个都往后挪一格」，两支箭头一起转，夹角和分数都不变。`;
+      lab.querySelectorAll<HTMLButtonElement>('[data-shift]').forEach(button => {
+        const step = Number(button.dataset.shift);
+        const next = [i + step, j + step];
+        button.disabled = next.some(n => n < Number(inputI.min) || n > Number(inputI.max));
+      });
+    };
+
+    inputI.addEventListener('input', render);
+    inputJ.addEventListener('input', render);
+    lab.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-shift]');
+      if (!button) return;
+      const step = Number(button.dataset.shift);
+      inputI.value = String(Number(inputI.value) + step);
+      inputJ.value = String(Number(inputJ.value) + step);
+      render();
+    });
+    render();
+  });
+</script>

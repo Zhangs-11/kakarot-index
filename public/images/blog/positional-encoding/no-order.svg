@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440" role="img" aria-labelledby="t">
+  <title id="t">注意力看不见顺序：两句话的词一样、顺序不同，「借」算出的分数和输出完全一样</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 13px; fill: rgba(243,240,232,.55); }
+    .word { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .seg { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #06060a; }
+    .formula { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; fill: rgba(243,240,232,.8); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .box { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .focus { fill: rgba(255,91,46,.14); stroke: #ff5b2e; }
+  </style>
+  <rect width="440" height="440" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">注意力看不见顺序</text>
+
+  <!-- 句子 A：6 个词，格宽 58，间隔 8.8，第 i 格 x = 24 + i × 66.8 -->
+  <text class="label" x="24" y="78">句子 A</text>
+  <g>
+    <rect class="box" x="24" y="88" width="58" height="36" rx="9" /><text class="word" x="53" y="112" fill="#ff5b2e">小明</text>
+    <rect class="box" x="90.8" y="88" width="58" height="36" rx="9" /><text class="word" x="119.8" y="112">把</text>
+    <rect class="box" x="157.6" y="88" width="58" height="36" rx="9" /><text class="word" x="186.6" y="112" fill="#d7ff3a">书</text>
+    <rect class="focus" x="224.4" y="88" width="58" height="36" rx="9" /><text class="word" x="253.4" y="112">借</text>
+    <rect class="box" x="291.2" y="88" width="58" height="36" rx="9" /><text class="word" x="320.2" y="112">给了</text>
+    <rect class="box" x="358" y="88" width="58" height="36" rx="9" /><text class="word" x="387" y="112" fill="#8d7bff">小红</text>
+  </g>
+  <!-- 「借」的注意力：30% / 30% / 30% / 10%，总宽 392 -->
+  <g>
+    <rect x="24" y="136" width="117.6" height="22" rx="5" fill="#ff5b2e" /><text class="seg" x="82.8" y="151">小明 30%</text>
+    <rect x="141.6" y="136" width="117.6" height="22" fill="#d7ff3a" /><text class="seg" x="200.4" y="151">书 30%</text>
+    <rect x="259.2" y="136" width="117.6" height="22" fill="#8d7bff" /><text class="seg" x="318" y="151">小红 30%</text>
+    <rect x="376.8" y="136" width="39.2" height="22" rx="5" fill="rgba(243,240,232,.3)" />
+  </g>
+  <text class="formula" x="24" y="184">0.3 V小明 + 0.3 V书 + 0.3 V小红 + …</text>
+
+  <text class="label" x="24" y="228">句子 B（只换了顺序）</text>
+  <g>
+    <rect class="box" x="24" y="238" width="58" height="36" rx="9" /><text class="word" x="53" y="262" fill="#8d7bff">小红</text>
+    <rect class="box" x="90.8" y="238" width="58" height="36" rx="9" /><text class="word" x="119.8" y="262">把</text>
+    <rect class="box" x="157.6" y="238" width="58" height="36" rx="9" /><text class="word" x="186.6" y="262" fill="#d7ff3a">书</text>
+    <rect class="focus" x="224.4" y="238" width="58" height="36" rx="9" /><text class="word" x="253.4" y="262">借</text>
+    <rect class="box" x="291.2" y="238" width="58" height="36" rx="9" /><text class="word" x="320.2" y="262">给了</text>
+    <rect class="box" x="358" y="238" width="58" height="36" rx="9" /><text class="word" x="387" y="262" fill="#ff5b2e">小明</text>
+  </g>
+  <g>
+    <rect x="24" y="286" width="117.6" height="22" rx="5" fill="#8d7bff" /><text class="seg" x="82.8" y="301">小红 30%</text>
+    <rect x="141.6" y="286" width="117.6" height="22" fill="#d7ff3a" /><text class="seg" x="200.4" y="301">书 30%</text>
+    <rect x="259.2" y="286" width="117.6" height="22" fill="#ff5b2e" /><text class="seg" x="318" y="301">小明 30%</text>
+    <rect x="376.8" y="286" width="39.2" height="22" rx="5" fill="rgba(243,240,232,.3)" />
+  </g>
+  <text class="formula" x="24" y="334">0.3 V小红 + 0.3 V书 + 0.3 V小明 + …</text>
+
+  <path d="M24 358 H416" stroke="rgba(255,255,255,.12)" />
+  <text class="muted" x="24" y="388">两个式子只是加数换了位置，和不变。</text>
+  <text class="muted" x="24" y="412">对注意力来说，这两句是同一袋词。</text>
+</svg>

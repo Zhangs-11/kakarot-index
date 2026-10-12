@@ -86,7 +86,7 @@ terms:
 <AttentionLab />
 ```
 
-`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变；`<HeadsLab />` 是多头实验台，读者切换一个头和三个头，看能不能分清谁借给谁。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
+`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变；`<HeadsLab />` 是多头实验台，读者切换一个头和三个头，看能不能分清谁借给谁；`<ClockLab />` 是位置编码的钟面实验台，拖动座位号看四个钟的读数；`<RopeLab />` 是 RoPE 实验台，拖动两个座位号看箭头的夹角。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
 
 ## AI 日报
 

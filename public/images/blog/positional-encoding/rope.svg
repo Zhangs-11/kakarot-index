@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 420" width="440" height="420" role="img" aria-labelledby="t">
+  <title id="t">RoPE：按座位旋转 q 和 k。座位 1 和 3、座位 5 和 7 都隔两格，两支箭头的夹角都是 60°，分数一样</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .cap { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .tag { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .deg { font-size: 14px; font-weight: 700; fill: #ffb547; }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .face { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.14); stroke-dasharray: 3 4; }
+    .axis { stroke: rgba(255,255,255,.14); }
+    .arrow { stroke-width: 3.5; stroke-linecap: round; fill: none; }
+    .arc { fill: none; stroke: #ffb547; stroke-width: 2; }
+  </style>
+  <defs>
+    <marker id="q-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ff5b2e" /></marker>
+    <marker id="k-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d7ff3a" /></marker>
+  </defs>
+  <rect width="440" height="420" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">RoPE：按座位转箭头</text>
+
+  <!-- 左图圆心 (120, 190)，右图圆心 (320, 190)，半径 60；角度从正右方逆时针量，θ = 30° -->
+  <text class="cap" x="120" y="86">座位 1 的 q，座位 3 的 k</text>
+  <g>
+    <circle class="face" cx="120" cy="190" r="60" />
+    <path class="axis" d="M50 190 H190" /><path class="axis" d="M120 120 V260" />
+    <path class="arc" d="M140.8 178 A24 24 0 0 0 120 166" />
+    <text class="deg" x="142" y="162">60°</text>
+    <path class="arrow" stroke="#ff5b2e" marker-end="url(#q-head)" d="M120 190 L172 160" />
+    <path class="arrow" stroke="#d7ff3a" marker-end="url(#k-head)" d="M120 190 L120 130" />
+    <text class="tag" x="176" y="150" fill="#ff5b2e">q 转 30°</text>
+    <text class="tag" x="60" y="122" fill="#d7ff3a">k 转 90°</text>
+  </g>
+
+  <text class="cap" x="320" y="86">座位 5 的 q，座位 7 的 k</text>
+  <g>
+    <circle class="face" cx="320" cy="190" r="60" />
+    <path class="axis" d="M250 190 H390" /><path class="axis" d="M320 120 V260" />
+    <path class="arc" d="M299.2 178 A24 24 0 0 0 299.2 202" />
+    <text class="deg" x="262" y="195">60°</text>
+    <path class="arrow" stroke="#ff5b2e" marker-end="url(#q-head)" d="M320 190 L268 160" />
+    <path class="arrow" stroke="#d7ff3a" marker-end="url(#k-head)" d="M320 190 L268 220" />
+    <text class="tag" x="252" y="150" fill="#ff5b2e">q 转 150°</text>
+    <text class="tag" x="252" y="246" fill="#d7ff3a">k 转 210°</text>
+  </g>
+
+  <path d="M24 282 H416" stroke="rgba(255,255,255,.12)" />
+  <text class="muted" x="24" y="312">都隔 2 个座位，夹角都是 60°，分数一样。</text>
+  <text class="muted" x="24" y="336">夹角 = (j − i) × θ，只看两个词隔了几格。</text>
+  <text class="muted" x="24" y="360">512 维分成 256 个平面，每个平面一个 θ。</text>
+  <text class="muted" x="24" y="384">只转 q 和 k，V 不转。</text>
+</svg>

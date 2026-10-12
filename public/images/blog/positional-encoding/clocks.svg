@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 450" width="440" height="450" role="img" aria-labelledby="t">
+  <title id="t">用一排走速不同的钟记座位号：第 5 个和第 13 个座位在快钟上读数相同，中钟和慢钟把它们分开</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .name { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.6); }
+    .read { font-size: 13px; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; fill: rgba(243,240,232,.8); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.65); }
+    .face { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.22); stroke-width: 1.5; }
+    .tick { stroke: rgba(255,255,255,.35); stroke-width: 2; }
+    .hand { stroke-width: 3.5; stroke-linecap: round; }
+  </style>
+  <rect width="440" height="450" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">用一排钟记座位号</text>
+
+  <!-- 三个钟的中心 x = 100 / 220 / 340，半径 36，针长 34；针的角度 = 座位 ÷ 一圈格数 × 360° -->
+  <text class="name" x="100" y="78">快钟 · 8 格一圈</text>
+  <text class="name" x="220" y="78">中钟 · 64 格一圈</text>
+  <text class="name" x="340" y="78">慢钟 · 512 格一圈</text>
+
+  <text class="label" x="24" y="110">第 5 个座位</text>
+  <g>
+    <circle class="face" cx="100" cy="160" r="36" /><path class="tick" d="M100 124 V130" />
+    <path class="hand" stroke="#ff5b2e" d="M100 160 L76 184" />
+    <circle class="face" cx="220" cy="160" r="36" /><path class="tick" d="M220 124 V130" />
+    <path class="hand" stroke="#ffb547" d="M220 160 L236 130" />
+    <circle class="face" cx="340" cy="160" r="36" /><path class="tick" d="M340 124 V130" />
+    <path class="hand" stroke="#8d7bff" d="M340 160 L342.1 126.1" />
+  </g>
+  <text class="read" x="100" y="216">(-0.71, -0.71)</text>
+  <text class="read" x="220" y="216">(0.47, 0.88)</text>
+  <text class="read" x="340" y="216">(0.06, 1.00)</text>
+
+  <text class="label" x="24" y="254">第 13 个座位</text>
+  <g>
+    <circle class="face" cx="100" cy="304" r="36" /><path class="tick" d="M100 268 V274" />
+    <path class="hand" stroke="#ff5b2e" d="M100 304 L76 328" />
+    <circle class="face" cx="220" cy="304" r="36" /><path class="tick" d="M220 268 V274" />
+    <path class="hand" stroke="#ffb547" d="M220 304 L252.5 294.1" />
+    <circle class="face" cx="340" cy="304" r="36" /><path class="tick" d="M340 268 V274" />
+    <path class="hand" stroke="#8d7bff" d="M340 304 L345.4 270.4" />
+  </g>
+  <text class="read" x="100" y="360">(-0.71, -0.71)</text>
+  <text class="read" x="220" y="360">(0.96, 0.29)</text>
+  <text class="read" x="340" y="360">(0.16, 0.99)</text>
+
+  <path d="M24 382 H416" stroke="rgba(255,255,255,.12)" />
+  <text class="muted" x="24" y="410">快钟走了 8 格回到原处，两个座位读数相同。</text>
+  <text class="muted" x="24" y="434">中钟和慢钟没回去，合起来仍能分开。</text>
+</svg>

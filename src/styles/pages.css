@@ -616,6 +616,8 @@ a.prev-post:hover b { transform: translate(-4px, -50%); }
 .ex-stage .draw { stroke-dasharray: 600; animation: ex-draw 0.8s var(--ease) var(--d, 0s) both; }
 .ex-stage .turn { animation: ex-turn var(--t, 1s) var(--ease) var(--d, 0s) both; }
 .ex-stage .fly { animation: ex-fly 0.9s var(--ease) var(--d, 0s) both; }
+.ex-stage .fade { animation: ex-fade 0.8s var(--ease) var(--d, 0s) both; }
+@keyframes ex-fade { to { opacity: 0.12; } }
 @keyframes ex-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ex-pop { from { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.12); } to { opacity: 1; transform: scale(1); } }
 @keyframes ex-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

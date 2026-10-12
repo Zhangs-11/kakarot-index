@@ -9,7 +9,7 @@ const words = [
 ];
 const q = [1, 1, 0];
 ---
-<figure class="lab" data-words={JSON.stringify(words)}>
+<figure class="lab attention-lab" data-words={JSON.stringify(words)}>
   <figcaption class="lab-head">
     <span class="lab-tag">动手试一试</span>
     <strong>拖动滑块，改变空格的 Q</strong>
@@ -54,7 +54,7 @@ const q = [1, 1, 0];
 </figure>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.lab').forEach(lab => {
+  document.querySelectorAll<HTMLElement>('.attention-lab').forEach(lab => {
     const words: { word: string; k: number[] }[] = JSON.parse(lab.dataset.words!);
     const qInputs = [...lab.querySelectorAll<HTMLInputElement>('[data-q]')];
     const scaleInput = lab.querySelector<HTMLInputElement>('[data-scale]')!;

@@ -92,7 +92,7 @@ terms:
 
 `AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变；`<HeadsLab />` 是多头实验台，读者切换一个头和三个头，看能不能分清谁借给谁；`<ClockLab />` 是位置编码的钟面实验台，拖动座位号看四个钟的读数；`<RopeLab />` 是 RoPE 实验台，拖动两个座位号看箭头的夹角。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。
 
-`<Explainer name="positional-encoding" />` 是动画讲解播放器：一步一段 SVG 动画加一句旁白，读者可以播放、暂停、前后跳步、点章节重看，还能打开浏览器自带的朗读。每篇文章的讲解脚本放在 `src/data/explainers/<文章文件名>.js`，写好后在 `src/data/explainers/index.js` 里登记一行，文章里就能用 `name` 引用。脚本里每一步有 `title`（章节名）、`duration`（毫秒）、`caption`（旁白）和 `svg`（舞台 480 × 300 的 SVG 内容），动画用 `in`（淡入）、`pop`（弹出）、`grow`（从左长出）、`draw`（描线）、`turn`（旋转，配合 `--from`、`--to`）、`fly`（移动，配合 `--dx`、`--dy`）几个类，`--d` 是延迟秒数。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
+`<Explainer name="positional-encoding" />` 是动画讲解播放器：一步一段 SVG 动画加一句旁白，读者可以播放、暂停、前后跳步、点章节重看，还能打开浏览器自带的朗读。每篇文章的讲解脚本放在 `src/data/explainers/<文章文件名>.js`，写好后在 `src/data/explainers/index.js` 里登记一行，文章里就能用 `name` 引用。脚本里每一步有 `title`（章节名）、`duration`（毫秒）、`caption`（旁白）和 `svg`（舞台 480 × 300 的 SVG 内容），动画用 `in`（淡入）、`pop`（弹出）、`grow`（从左长出）、`draw`（描线）、`turn`（旋转，配合 `--from`、`--to`）、`fly`（移动，配合 `--dx`、`--dy`）、`fade`（变暗）几个类，`--d` 是延迟秒数。常用的画法（词块、注意力条、数字格、钟面、箭头、卡片、✓ ✕ 行）在 `src/data/explainers/draw.js` 里，新脚本照已有的四个文件写。四篇文章都已配了讲解。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
 
 ## AI 日报
 

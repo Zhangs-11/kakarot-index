@@ -1,44 +1,10 @@
-// 位置编码这篇的动画讲解：每一步是一段 SVG（舞台 480 × 300）加一句旁白，动画用 Explainer 里定义的 CSS 类
-const C = { orange: '#ff5b2e', amber: '#ffb547', lime: '#d7ff3a', violet: '#8d7bff', ink: '#f3f0e8', dim: 'rgba(243,240,232,.6)', line: 'rgba(255,255,255,.16)' };
+// 位置编码这篇的动画讲解：每一步是一段 SVG（舞台 480 × 300）加一句旁白，画图函数在 draw.js
+import { C, text, title, note, box, word, sentence, bar, shares, clock, arrow, dial, arc, mark } from './draw.js';
 
-const text = (x, y, s, { size = 16, fill = C.ink, weight = 700, anchor = 'middle', mono = false, cls = '', d = 0 } = {}) =>
-  `<text class="${cls}" style="--d:${d}s" x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${mono ? ' font-family="var(--mono)"' : ''}>${s}</text>`;
-const title = s => text(24, 38, s, { size: 19, anchor: 'start', cls: 'in' });
-const note = (y, s, { d = 0, fill = C.dim, size = 15 } = {}) => text(240, y, s, { size, fill, weight: 500, cls: 'in', d });
-const box = (x, y, w, h, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="rgba(255,255,255,.05)" stroke="${C.line}" ${extra}/>`;
-const word = (x, y, s, { color = C.ink, w = 58, d = 0, focus = false, cls = 'in', vars = '' } = {}) =>
-  `<g class="${cls}" style="--d:${d}s;${vars}">${box(x, y, w, 36, focus ? `stroke="${C.orange}" fill="rgba(255,91,46,.14)"` : '')}${text(x + w / 2, y + 24, s, { color, fill: color })}</g>`;
-// 一句话六个词，第 i 个词的左边 x = 40 + i × 68
-const sentence = (y, words, { d0 = 0, step = 0.15 } = {}) => words.map((w, i) => word(40 + i * 68, y, w.t, { color: w.c, d: d0 + i * step, focus: w.f })).join('');
 const A = [{ t: '小明', c: C.orange }, { t: '把' }, { t: '书', c: C.lime }, { t: '借', f: true }, { t: '给了' }, { t: '小红', c: C.violet }];
 const B = [{ t: '小红', c: C.violet }, { t: '把' }, { t: '书', c: C.lime }, { t: '借', f: true }, { t: '给了' }, { t: '小明', c: C.orange }];
-// 注意力条：按比例切成几段，从左往右长出来
-const bar = (x, y, w, segs, { d0 = 0, h = 24 } = {}) => {
-  let left = x;
-  return segs.map((seg, i) => {
-    const sw = w * seg.p;
-    const out = `<g class="grow" style="--d:${d0 + i * 0.25}s"><rect x="${left}" y="${y}" width="${sw}" height="${h}" fill="${seg.c}" rx="${i === 0 || i === segs.length - 1 ? 5 : 0}"/>${seg.t ? text(left + sw / 2, y + h / 2 + 5, seg.t, { size: 14, fill: '#06060a' }) : ''}</g>`;
-    left += sw;
-    return out;
-  }).join('');
-};
-const share = (a, b, c) => [{ p: 0.3, c: a.c, t: a.t }, { p: 0.3, c: b.c, t: b.t }, { p: 0.3, c: c.c, t: c.t }, { p: 0.1, c: 'rgba(243,240,232,.3)' }];
-// 钟面：针从 from 度转到 to 度（0 度指向 12 点，顺时针）
-const clock = (cx, cy, r, color, { from = 0, to = 0, t = 1, d = 0 } = {}) =>
-  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
-   <path d="M${cx} ${cy - r} v6" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
-   <g class="turn" style="transform-origin:${cx}px ${cy}px;--from:${from}deg;--to:${to}deg;--t:${t}s;--d:${d}s"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r + 10}" stroke="${color}" stroke-width="4" stroke-linecap="round"/></g>`;
-// RoPE 的箭头：从正右方起，逆时针转 to 度
-const arrow = (cx, cy, len, color, { from = 0, to = 0, t = 1, d = 0 } = {}) =>
-  `<g class="turn" style="transform-origin:${cx}px ${cy}px;--from:${-from}deg;--to:${-to}deg;--t:${t}s;--d:${d}s"><line x1="${cx}" y1="${cy}" x2="${cx + len - 10}" y2="${cy}" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M${cx + len} ${cy} L${cx + len - 13} ${cy - 7} V${cy + 7} Z" fill="${color}"/></g>`;
-const dial = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.03)" stroke="${C.line}" stroke-dasharray="3 4"/><path d="M${cx - r - 8} ${cy} H${cx + r + 8} M${cx} ${cy - r - 8} V${cy + r + 8}" stroke="${C.line}"/>`;
-const arc = (cx, cy, r, a1, a2, { d = 0 } = {}) => {
-  const p = a => [cx + r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)].map(n => n.toFixed(1));
-  const [x1, y1] = p(a1);
-  const [x2, y2] = p(a2);
-  return `<path class="draw" style="--d:${d}s" d="M${x1} ${y1} A${r} ${r} 0 0 0 ${x2} ${y2}" fill="none" stroke="${C.amber}" stroke-width="2.5"/>`;
-};
-const check = (y, s, d) => `<g class="pop" style="--d:${d}s"><circle cx="48" cy="${y - 6}" r="12" fill="${C.lime}"/>${text(48, y - 1, '✓', { size: 14, fill: '#06060a' })}</g>${text(72, y, s, { size: 17, anchor: 'start', weight: 600, cls: 'in', d: d + 0.1 })}`;
+const share = shares;
+const check = (y, s, d) => mark(y, s, d);
 
 export default {
   title: '位置编码，两分钟看一遍',

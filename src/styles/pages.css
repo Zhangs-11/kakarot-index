@@ -274,8 +274,8 @@ a.tl-title:hover { color: var(--lime); }
 
 /* 目录：宽屏固定在左栏；手机上收成底部的一个按钮，点开后向上展开 */
 .toc-title, .notes-title { margin: 0 0 12px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
-.toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
-.toc li a {
+.toc-sections { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+.toc-sections a {
   display: block;
   margin-left: -1px;
   padding: 7px 0 7px 14px;
@@ -286,10 +286,33 @@ a.tl-title:hover { color: var(--lime); }
   line-height: 1.5;
   transition: color 0.25s, border-color 0.25s;
 }
-.toc li a:hover { color: var(--ink); }
-.toc li a.active { border-left-color: var(--lime); color: var(--ink); font-weight: 500; }
+.toc-sections a:hover { color: var(--ink); }
+.toc-sections a.active { border-left-color: var(--lime); color: var(--ink); font-weight: 500; }
 .toc-progress { margin: 16px 0 0; color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
 .toc-progress span { color: var(--lime); }
+
+/* 本栏目文章：列在目录下面，当前这篇高亮，点别的直接切换 */
+.toc-series { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.toc-progress + .toc-series { margin-top: 20px; }
+.series-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.series-list a {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  color: var(--ink-3);
+  font-family: var(--cn);
+  font-size: 13px;
+  line-height: 1.5;
+  transition: color 0.25s, background-color 0.25s;
+}
+.series-list a:hover { color: var(--ink); background: var(--surface); }
+.series-list a[aria-current] { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--lime) 8%, transparent); }
+.series-list b { padding-top: 2px; color: var(--ink-3); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.series-list a[aria-current] b { color: var(--lime); }
+.series-all { display: inline-block; margin-top: 12px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; transition: color 0.25s; }
+.series-all:hover { color: var(--ink); }
 
 @media (max-width: 1279px) {
   .article { padding-bottom: 72px; }
@@ -366,11 +389,17 @@ a.tl-title:hover { color: var(--lime); }
 .article .offering-tags { margin-top: 20px; }
 .article-back { margin-top: 56px; }
 
+/* 文末的上一篇、下一篇：宽屏并排，手机上下排；只有一张时占满整行 */
+.post-nav { display: grid; gap: 16px; margin-top: 56px; }
+@media (min-width: 720px) {
+  .post-nav { grid-template-columns: 1fr 1fr; }
+  .post-nav > :only-child { grid-column: 1 / -1; }
+}
 .next-post {
   position: relative;
   display: grid;
   gap: 8px;
-  margin-top: 56px;
+  align-content: start;
   padding: 24px 56px 24px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -385,7 +414,10 @@ a.next-post:hover { transform: translateY(-3px); border-color: transparent; }
 a.next-post:hover b { color: var(--lime); transform: translate(4px, -50%); }
 .next-post.upcoming { border-style: dashed; background: none; }
 .next-post.upcoming span, .next-post.upcoming strong { color: var(--ink-3); }
-.next-post + .article-back { margin-top: 32px; }
+.prev-post { padding: 24px 24px 24px 56px; }
+.prev-post b { right: auto; left: 24px; }
+a.prev-post:hover b { transform: translate(-4px, -50%); }
+.post-nav + .article-back { margin-top: 32px; }
 
 .draft-badge { padding: 0 8px; border-radius: 6px; background: var(--amber); color: #06060a; }
 

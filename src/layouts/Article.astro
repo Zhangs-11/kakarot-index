@@ -13,10 +13,16 @@ interface Props {
 const { post, headings } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, column, order, next, takeaways, terms } = post.data;
 const columnLabel = columnName(column);
-// 栏目里的下一篇：已发布就链接过去，还没发布就显示 next 预告的标题
-const nextPost = order ? (await getPublishedPosts()).find(p => p.data.column === column && p.data.order === order + 1) : undefined;
+// 同一栏目的文章按序号排成一个系列，目录下方列出来，方便在文章之间切换
+const series = (await getPublishedPosts())
+  .filter(p => p.data.column === column)
+  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+// 栏目里的上一篇和下一篇：下一篇还没发布就显示 next 预告的标题
+const prevPost = order ? series.find(p => p.data.order === order - 1) : undefined;
+const nextPost = order ? series.find(p => p.data.order === order + 1) : undefined;
 // 目录只列二级标题
 const sections = headings.filter(heading => heading.depth === 2);
+const showNav = sections.length > 0 || series.length > 1;
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article">
   <article class="article">
@@ -33,17 +39,37 @@ const sections = headings.filter(heading => heading.depth === 2);
       {tags.length > 0 && <div class="offering-tags">{tags.map(tag => <span>{tag}</span>)}</div>}
     </header>
 
-    {sections.length > 0 && (
-      <nav class="toc" aria-label="目录">
+    {showNav && (
+      <nav class="toc" aria-label="目录和本栏目文章">
         <button type="button" class="toc-toggle" aria-expanded="false">
-          <span>目录</span><strong class="toc-current">{sections[0].text}</strong>
+          <span>目录</span><strong class="toc-current">{sections[0]?.text ?? columnLabel}</strong>
         </button>
         <div class="toc-panel">
-          <p class="toc-title">目录</p>
-          <ol>
-            {sections.map(section => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}
-          </ol>
-          <p class="toc-progress">已读 <span>0</span>%</p>
+          {sections.length > 0 && (
+            <>
+              <p class="toc-title">目录</p>
+              <ol class="toc-sections">
+                {sections.map(section => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}
+              </ol>
+              <p class="toc-progress">已读 <span>0</span>%</p>
+            </>
+          )}
+          {series.length > 1 && (
+            <div class="toc-series">
+              <p class="toc-title">{columnLabel} · {series.length} 篇</p>
+              <ol class="series-list">
+                {series.map(p => (
+                  <li>
+                    <a href={`/blog/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}>
+                      <b>{p.data.order ? String(p.data.order).padStart(2, '0') : '··'}</b>
+                      <span>{p.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <a class="series-all" href={`/blog/#${column}`}>全部文章 →</a>
+            </div>
+          )}
         </div>
       </nav>
     )}
@@ -69,16 +95,27 @@ const sections = headings.filter(heading => heading.depth === 2);
       <div class="prose">
         <slot />
       </div>
-      {nextPost ? (
-        <a class="next-post spot" href={`/blog/${nextPost.id}/`}>
-          <span>下一篇 · {columnLabel} 第 {order! + 1} 篇</span>
-          <strong>{nextPost.data.title}</strong>
-          <b aria-hidden="true">→</b>
-        </a>
-      ) : next && (
-        <div class="next-post upcoming">
-          <span>下一篇 · 撰写中</span>
-          <strong>{next}</strong>
+      {(prevPost || nextPost || next) && (
+        <div class="post-nav">
+          {prevPost && (
+            <a class="next-post prev-post spot" href={`/blog/${prevPost.id}/`}>
+              <span>上一篇 · {columnLabel} 第 {order! - 1} 篇</span>
+              <strong>{prevPost.data.title}</strong>
+              <b aria-hidden="true">←</b>
+            </a>
+          )}
+          {nextPost ? (
+            <a class="next-post spot" href={`/blog/${nextPost.id}/`}>
+              <span>下一篇 · {columnLabel} 第 {order! + 1} 篇</span>
+              <strong>{nextPost.data.title}</strong>
+              <b aria-hidden="true">→</b>
+            </a>
+          ) : next && (
+            <div class="next-post upcoming">
+              <span>下一篇 · 撰写中</span>
+              <strong>{next}</strong>
+            </div>
+          )}
         </div>
       )}
       <a class="back-link article-back" href="/blog/">← 全部文章</a>
@@ -91,8 +128,8 @@ const sections = headings.filter(heading => heading.depth === 2);
   if (toc) {
     const toggle = toc.querySelector<HTMLButtonElement>('.toc-toggle')!;
     const current = toc.querySelector<HTMLElement>('.toc-current')!;
-    const progress = toc.querySelector<HTMLElement>('.toc-progress span')!;
-    const links = [...toc.querySelectorAll<HTMLAnchorElement>('ol a')];
+    const progress = toc.querySelector<HTMLElement>('.toc-progress span');
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('.toc-sections a')];
     const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
     const body = document.querySelector<HTMLElement>('.article-body')!;
     const head = document.querySelector<HTMLElement>('.article-head')!;
@@ -108,14 +145,16 @@ const sections = headings.filter(heading => heading.depth === 2);
 
     // 当前小节 = 最后一个顶部已经滚过屏幕上方 30% 的标题
     const update = () => {
-      const line = innerHeight * 0.3;
-      let active = 0;
-      targets.forEach((target, i) => { if (target.getBoundingClientRect().top < line) active = i; });
-      links.forEach((link, i) => link.classList.toggle('active', i === active));
-      current.textContent = links[active].textContent;
-      const rect = body.getBoundingClientRect();
-      const read = Math.min(1, Math.max(0, (innerHeight - rect.top) / rect.height));
-      progress.textContent = String(Math.round(read * 100));
+      if (links.length > 0) {
+        const line = innerHeight * 0.3;
+        let active = 0;
+        targets.forEach((target, i) => { if (target.getBoundingClientRect().top < line) active = i; });
+        links.forEach((link, i) => link.classList.toggle('active', i === active));
+        current.textContent = links[active].textContent;
+        const rect = body.getBoundingClientRect();
+        const read = Math.min(1, Math.max(0, (innerHeight - rect.top) / rect.height));
+        progress!.textContent = String(Math.round(read * 100));
+      }
       // 手机上标题区滚出屏幕后才显示底部的目录按钮
       toc.classList.toggle('shown', head.getBoundingClientRect().bottom < 0);
     };

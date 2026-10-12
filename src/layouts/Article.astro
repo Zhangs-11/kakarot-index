@@ -1,8 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
+import { existsSync } from 'node:fs';
 import Base from './Base.astro';
-import { formatDate, getPublishedPosts } from '../lib/content';
+import { formatDate, getPublishedPosts, readingStats } from '../lib/content';
 import { columnName } from '../data/columns.js';
 
 interface Props {
@@ -23,8 +24,12 @@ const nextPost = order ? series.find(p => p.data.order === order + 1) : undefine
 // 目录只列二级标题
 const sections = headings.filter(heading => heading.depth === 2);
 const showNav = sections.length > 0 || series.length > 1;
+const stats = readingStats(post.body);
+// 每篇文章自己的分享卡片由 work/render-og-posts.py 生成到 public/og/blog/，没生成的用全站默认图
+const ogPath = `/og/blog/${post.id}.png`;
+const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
 ---
-<Base title={`${title} · Kakarot Index`} description={description} type="article">
+<Base title={`${title} · Kakarot Index`} description={description} type="article" image={image} imageAlt={image ? title : undefined}>
   <article class="article">
     <header class="article-head">
       <a class="back-link" href="/blog/">← 全部文章</a>
@@ -32,6 +37,7 @@ const showNav = sections.length > 0 || series.length > 1;
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
         <a class="article-column" href={`/blog/#${column}`}>{columnLabel}{order &&` · 第 ${order} 篇`}</a>
+        <span class="article-stats">{stats.chars} 字 · 约 {stats.minutes} 分钟</span>
         {post.data.draft && <span class="draft-badge">草稿</span>}
       </p>
       <h1>{title}</h1>
@@ -67,7 +73,7 @@ const showNav = sections.length > 0 || series.length > 1;
                   </li>
                 ))}
               </ol>
-              <a class="series-all" href={`/blog/#${column}`}>全部文章 →</a>
+              <a class="series-all" href={`/map/#${column}`}>学习地图 →</a>
             </div>
           )}
         </div>
@@ -118,6 +124,16 @@ const showNav = sections.length > 0 || series.length > 1;
           )}
         </div>
       )}
+      <aside class="article-feedback">
+        <div>
+          <p class="notes-title">读完有话说</p>
+          <p>哪里没讲清楚、哪里讲错了，或者想接着聊，直接在微信上找我。文章更新也会发在公众号，微信里搜 <strong>卡卡罗特学AI</strong>。</p>
+        </div>
+        <figure>
+          <img src="/assets/wechat-qr.jpg" alt="Kakarot 的个人微信二维码" width="724" height="675" loading="lazy" />
+          <figcaption>扫码加微信</figcaption>
+        </figure>
+      </aside>
       <a class="back-link article-back" href="/blog/">← 全部文章</a>
     </div>
   </article>
@@ -133,6 +149,7 @@ const showNav = sections.length > 0 || series.length > 1;
     const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
     const body = document.querySelector<HTMLElement>('.article-body')!;
     const head = document.querySelector<HTMLElement>('.article-head')!;
+    const foot = document.querySelector<HTMLElement>('.article-feedback')!;
 
     // 手机上目录收在底部，点开后再点任意小节就收起
     const setOpen = (open: boolean) => {
@@ -155,8 +172,8 @@ const showNav = sections.length > 0 || series.length > 1;
         const read = Math.min(1, Math.max(0, (innerHeight - rect.top) / rect.height));
         progress!.textContent = String(Math.round(read * 100));
       }
-      // 手机上标题区滚出屏幕后才显示底部的目录按钮
-      toc.classList.toggle('shown', head.getBoundingClientRect().bottom < 0);
+      // 手机上标题区滚出屏幕后才显示底部的目录按钮，读到文末的反馈区时再收起
+      toc.classList.toggle('shown', head.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight);
     };
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);

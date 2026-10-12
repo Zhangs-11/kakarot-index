@@ -10,13 +10,21 @@ document.querySelector('.theme-toggle').addEventListener('click', () => {
 // 滚动进度与导航栏随滚动收起
 const progress = document.querySelector('.scroll-progress');
 const header = document.querySelector('.site-header');
+const toTop = document.querySelector('.to-top');
 let lastY = scrollY;
-addEventListener('scroll', () => {
+const onScroll = () => {
   const max = root.scrollHeight - innerHeight;
-  progress.style.setProperty('--progress', max > 0 ? scrollY / max : 0);
+  const ratio = max > 0 ? scrollY / max : 0;
+  progress.style.setProperty('--progress', ratio);
+  toTop.style.setProperty('--progress', ratio);
   header.classList.toggle('hidden', scrollY > lastY && scrollY > 240);
+  // 回到顶部按钮：滚过一屏才出现
+  toTop.classList.toggle('shown', scrollY > innerHeight);
   lastY = scrollY;
-}, { passive: true });
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }));
 
 // 进入视口时出现
 const revealObserver = new IntersectionObserver(entries => {

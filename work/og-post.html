@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@500;900&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; background: #06060a; color: #f3f0e8; font-family: "Noto Sans SC", "Space Grotesk", sans-serif; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .glow-a { left: -160px; top: -200px; width: 520px; height: 520px; background: rgba(141, 123, 255, 0.26); }
+  .glow-b { right: -120px; bottom: -260px; width: 560px; height: 560px; background: rgba(255, 91, 46, 0.2); }
+  .grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 60% 70% at 80% 50%, #000 10%, transparent 75%);
+  }
+  /* 右侧的大序号，和首页的 KAKAROT 描边字同一种做法 */
+  .num {
+    position: absolute; right: 56px; bottom: -40px;
+    font-family: "Space Grotesk", sans-serif; font-size: 360px; font-weight: 700; line-height: 1; letter-spacing: -0.06em;
+    color: transparent; -webkit-text-stroke: 2px rgba(215,255,58,.28);
+  }
+  .copy { position: absolute; left: 72px; top: 72px; width: 820px; }
+  .eyebrow { display: flex; align-items: center; gap: 14px; font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .12em; color: rgba(243,240,232,.66); }
+  .eyebrow i { width: 12px; height: 12px; border-radius: 50%; background: #d7ff3a; box-shadow: 0 0 18px #d7ff3a; }
+  .eyebrow b { color: #d7ff3a; font-weight: 500; }
+  h1 {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin-top: 36px; font-size: 68px; font-weight: 900; line-height: 1.22; letter-spacing: -0.04em;
+  }
+  .desc {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    width: 760px; margin-top: 28px; font-size: 26px; font-weight: 500; line-height: 1.6; color: rgba(243,240,232,.68);
+  }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 56px; display: flex; align-items: center; gap: 18px; font-family: "JetBrains Mono", monospace; font-size: 20px; color: rgba(243,240,232,.5); }
+  .foot img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); object-fit: cover; }
+  .foot strong { color: #f3f0e8; font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 700; }
+  .foot span { color: rgba(243,240,232,.35); }
+</style>
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="grid"></div>
+  <div class="num">{{num}}</div>
+  <div class="copy">
+    <p class="eyebrow"><i></i>KAKAROT INDEX<span>·</span><b>{{column}}</b></p>
+    <h1>{{title}}</h1>
+    <p class="desc">{{description}}</p>
+  </div>
+  <p class="foot"><img src="../public/assets/avatar.jpg" alt="" /><strong>Kakarot</strong><span>·</span>kakarot-index.kakarot-space.workers.dev<span>·</span>{{date}}</p>
+</body>
+</html>

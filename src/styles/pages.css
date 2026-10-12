@@ -208,6 +208,57 @@ a.tl-title:hover { color: var(--lime); }
 
 /* 文章栏目：按钮沿用 AI 日报的分类按钮样式 */
 .blog-columns { display: grid; gap: 16px; margin-bottom: 24px; }
+.map-link { justify-self: start; color: var(--ink-3); font-family: var(--mono); font-size: 13px; transition: color 0.25s; }
+.map-link:hover { color: var(--lime); }
+
+/* 学习地图：每个栏目一条线，文章是线上的节点 */
+.map { display: grid; gap: clamp(48px, 7vw, 88px); }
+.map-lane-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: start; margin-bottom: 28px; }
+.map-index { color: var(--lime); font-family: var(--mono); font-size: 13px; padding-top: 6px; }
+.map-lane-head h2 { margin: 0; font-family: var(--cn); font-size: clamp(24px, 3vw, 32px); font-weight: 900; letter-spacing: -0.03em; }
+.map-lane-head p { margin: 8px 0 0; max-width: 60ch; color: var(--ink-2); font-size: 15px; line-height: 1.8; }
+.map-count { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.map-steps { position: relative; display: grid; gap: 14px; margin: 0; padding: 0 0 0 44px; list-style: none; }
+.map-steps::before { content: ""; position: absolute; top: 24px; bottom: 24px; left: 15px; border-left: 2px solid var(--line); }
+.map-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: transform 0.5s var(--ease), border-color 0.3s;
+}
+a.map-step:hover { transform: translateX(4px); border-color: transparent; }
+.map-step b {
+  position: absolute;
+  top: 50%;
+  left: -44px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  transform: translateY(-50%);
+  transition: border-color 0.3s, color 0.3s;
+}
+a.map-step:hover b { border-color: var(--lime); color: var(--lime); }
+.map-step span { display: grid; gap: 4px; min-width: 0; }
+.map-step strong { font-family: var(--cn); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.map-step small { color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
+.map-step.upcoming { border-style: dashed; background: none; }
+.map-step.upcoming strong { color: var(--ink-3); }
+.map-step.upcoming b { border-style: dashed; color: var(--ink-3); }
+.map-empty { margin: 0; padding: 20px 24px; border: 1px dashed var(--line-strong); border-radius: 18px; color: var(--ink-3); font-size: 14px; line-height: 1.7; }
+.map-empty a { color: var(--ink-2); text-decoration: underline; }
 .column-intro { color: var(--ink-2); font-size: 15px; line-height: 1.8; }
 .article-column { color: var(--lime); transition: opacity 0.25s; }
 .article-column:hover { opacity: 0.75; }
@@ -316,7 +367,8 @@ a.tl-title:hover { color: var(--lime); }
 
 @media (max-width: 1279px) {
   .article { padding-bottom: 72px; }
-  .toc { position: fixed; left: 50%; bottom: 16px; z-index: 40; width: min(420px, 100% - 32px); transform: translateX(-50%); }
+  /* 往左让出右下角回到顶部按钮的位置 */
+  .toc { position: fixed; left: 50%; bottom: 16px; z-index: 40; width: min(420px, 100% - 120px); transform: translateX(calc(-50% - 28px)); }
   .toc-toggle {
     display: flex;
     align-items: center;
@@ -333,7 +385,7 @@ a.tl-title:hover { color: var(--lime); }
   }
   /* 标题区还在屏幕上时先藏起来，往下读以后再出现 */
   .toc { transition: opacity 0.3s, transform 0.4s var(--ease), visibility 0.4s; }
-  .toc:not(.shown) { opacity: 0; visibility: hidden; transform: translate(-50%, 16px); }
+  .toc:not(.shown) { opacity: 0; visibility: hidden; transform: translate(calc(-50% - 28px), 16px); }
   .toc-toggle span { flex: none; color: var(--lime); font-family: var(--mono); font-size: 12px; }
   .toc-toggle strong { overflow: hidden; font-family: var(--cn); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   .toc-panel {
@@ -418,6 +470,27 @@ a.next-post:hover b { color: var(--lime); transform: translate(4px, -50%); }
 .prev-post b { right: auto; left: 24px; }
 a.prev-post:hover b { transform: translate(-4px, -50%); }
 .post-nav + .article-back { margin-top: 32px; }
+
+/* 文末反馈：左边一段话，右边微信二维码 */
+.article-feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 24px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--lime) 5%, var(--surface));
+}
+.article-feedback p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.8; }
+.article-feedback p + p { margin-top: 8px; }
+.article-feedback strong { color: var(--ink); }
+.article-feedback figure { margin: 0; text-align: center; }
+.article-feedback img { display: block; width: 128px; height: auto; border-radius: 12px; }
+.article-feedback figcaption { margin-top: 6px; color: var(--ink-3); font-family: var(--mono); font-size: 11px; }
+.article-feedback + .article-back { margin-top: 32px; }
+.article-stats { color: var(--ink-3); }
 
 .draft-badge { padding: 0 8px; border-radius: 6px; background: var(--amber); color: #06060a; }
 
@@ -658,6 +731,14 @@ a.prev-post:hover b { transform: translate(-4px, -50%); }
   .lab-row { grid-template-columns: 36px 70px 36px minmax(0, 1fr); gap: 6px; }
   .clock-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
   .ex-caption { grid-template-columns: 1fr; gap: 4px; min-height: 96px; }
+  .article-feedback { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+  .article-feedback img { width: 120px; margin: 0 auto; }
+  .map-lane-head { grid-template-columns: auto minmax(0, 1fr); }
+  .map-count { grid-column: 2; justify-self: start; }
+  .map-steps { padding-left: 36px; }
+  .map-step { padding: 16px 18px; }
+  .map-step b { left: -36px; width: 28px; height: 28px; }
+  .map-steps::before { left: 13px; }
   .ex-caption p { font-size: 14px; }
   .rope-figure { grid-template-columns: 1fr; justify-items: center; }
   .rope-figure svg { max-width: 220px; }

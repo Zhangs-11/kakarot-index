@@ -19,6 +19,7 @@ const posts = await getPublishedPosts();
         ))}
       </div>
       {columns.map(column => <p class="column-intro" data-column={column.id} hidden>{column.intro}</p>)}
+      <a class="map-link" href="/map/">不知道从哪篇开始？看学习地图 →</a>
     </div>
 
     <PostList posts={posts} empty="第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。" />

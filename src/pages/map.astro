@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getPublishedPosts, formatDate, readingStats } from '../lib/content';
+import { columns } from '../data/columns.js';
+
+// 学习地图：每个栏目一条线，文章按序号排成节点；最后一篇预告的下一篇显示为「撰写中」
+const posts = await getPublishedPosts();
+const lanes = columns.map(column => {
+  const list = posts
+    .filter(post => post.data.column === column.id)
+    .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+  const last = list[list.length - 1];
+  const upcoming = last?.data.next && !list.some(post => post.data.order === (last.data.order ?? 0) + 1) ? { order: (last.data.order ?? 0) + 1, title: last.data.next } : undefined;
+  return { ...column, list, upcoming };
+});
+const total = posts.length;
+const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minutes, 0);
+---
+<Base title="学习地图 · Kakarot Index" description="四个栏目的文章按先后排成一条线：从 Transformer 讲到 Agent，每一篇接着上一篇。">
+  <section class="section page">
+    <PageHead eyebrow="Learning map" title="学习地图" intro={`四个栏目，从 Transformer 讲到 Agent。按顺序读，每一篇都接着上一篇。目前 ${total} 篇，读完大约 ${minutes} 分钟。`} />
+
+    <div class="map">
+      {lanes.map((lane, i) => (
+        <section class="map-lane" id={lane.id} aria-labelledby={`map-${lane.id}`}>
+          <header class="map-lane-head">
+            <span class="map-index">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h2 id={`map-${lane.id}`}>{lane.name}</h2>
+              <p>{lane.intro}</p>
+            </div>
+            <span class="map-count">{lane.list.length} 篇</span>
+          </header>
+          {lane.list.length > 0 ? (
+            <ol class="map-steps">
+              {lane.list.map(post => (
+                <li>
+                  <a class="map-step" href={`/blog/${post.id}/`}>
+                    <b>{post.data.order ? String(post.data.order).padStart(2, '0') : '··'}</b>
+                    <span>
+                      <strong>{post.data.title}</strong>
+                      <small>{formatDate(post.data.pubDate)} · 约 {readingStats(post.body).minutes} 分钟</small>
+                    </span>
+                  </a>
+                </li>
+              ))}
+              {lane.upcoming && (
+                <li>
+                  <div class="map-step upcoming">
+                    <b>{String(lane.upcoming.order).padStart(2, '0')}</b>
+                    <span><strong>{lane.upcoming.title}</strong><small>撰写中</small></span>
+                  </div>
+                </li>
+              )}
+            </ol>
+          ) : (
+            <p class="map-empty">这个栏目还在筹备，第一篇写好会出现在这里。可以先通过 <a href="/rss.xml">RSS</a> 订阅。</p>
+          )}
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>

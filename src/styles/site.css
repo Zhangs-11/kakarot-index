@@ -546,6 +546,37 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 
 .motion-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
 
+/* 回到顶部：右下角的圆按钮，外圈随阅读进度画满，滚过一屏才出现 */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-2);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.3s, transform 0.4s var(--ease), visibility 0.4s, color 0.3s;
+}
+.to-top.shown { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { color: var(--lime); }
+.to-top svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 2; }
+.to-top circle { stroke: var(--line-strong); }
+.to-top .to-top-ring { stroke: var(--lime); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--progress, 0) * 100); }
+.to-top span { position: relative; transition: transform 0.4s var(--ease); }
+.to-top:hover span { transform: translateY(-2px); }
+
 .scroll-hint {
   position: absolute;
   left: var(--gutter);

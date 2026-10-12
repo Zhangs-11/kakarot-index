@@ -464,6 +464,95 @@ a.prev-post:hover b { transform: translate(-4px, -50%); }
 .clock > span { display: block; color: var(--ink-3); font-size: 12px; }
 .lab .clock code { display: block; margin-top: 4px; padding: 0; background: none; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
 
+/* 动画讲解播放器 */
+.ex-meta { display: block; margin-top: 4px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
+.ex-player { margin-top: 18px; outline: none; }
+.ex-player:focus-visible { box-shadow: 0 0 0 2px var(--lime); border-radius: 18px; }
+.ex-progress { display: flex; gap: 4px; height: 3px; margin-bottom: 10px; }
+.ex-progress span { flex: 1; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+.ex-progress i { display: block; width: 0; height: 100%; background: var(--lime); }
+.ex-stage { position: relative; aspect-ratio: 480 / 300; border-radius: 16px; background: #111018; overflow: hidden; }
+.ex-stage svg { display: block; width: 100%; height: 100%; font-family: var(--cn); }
+.ex-stage.paused * { animation-play-state: paused !important; }
+.explainer svg[data-step] { display: none; }
+.ex-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  justify-items: center;
+  border: 0;
+  background: rgba(6, 6, 10, 0.55);
+  color: #f3f0e8;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.ex-start b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--lime); color: #06060a; font-size: 24px; box-shadow: 0 12px 36px rgba(215, 255, 58, 0.3); }
+.ex-start span { font-size: 15px; font-weight: 600; }
+.explainer.started .ex-start { opacity: 0; visibility: hidden; }
+.ex-caption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; min-height: 76px; margin-top: 14px; }
+.ex-caption b { padding-top: 3px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ex-caption p { margin: 0; font-size: 15px; line-height: 1.75; }
+.ex-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.ex-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.ex-controls button:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-3); }
+.ex-controls button:disabled { opacity: 0.4; cursor: default; }
+.ex-controls .ex-play { width: 46px; height: 46px; border-color: var(--lime); background: var(--lime); color: #06060a; font-size: 15px; }
+.ex-controls [data-voice][aria-pressed="true"] { border-color: var(--lime); color: var(--ink); background: color-mix(in srgb, var(--lime) 12%, transparent); }
+.ex-chapters { display: flex; gap: 6px; margin: 14px 0 0; padding: 0 0 4px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.ex-chapters button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s;
+}
+.ex-chapters button b { color: var(--ink-3); font-family: var(--mono); font-weight: 500; }
+.ex-chapters button:hover { color: var(--ink); }
+.ex-chapters button[aria-current] { border-color: var(--lime); color: var(--ink); }
+.ex-chapters button[aria-current] b { color: var(--lime); }
+
+/* 舞台里的动画类：讲解脚本里给元素加这些类，用 --d 定延迟 */
+.ex-stage .in { animation: ex-in 0.6s var(--ease) var(--d, 0s) both; }
+.ex-stage .pop { transform-box: fill-box; transform-origin: center; animation: ex-pop 0.5s var(--ease) var(--d, 0s) both; }
+.ex-stage .grow { transform-box: fill-box; transform-origin: left center; animation: ex-grow var(--t, 0.7s) var(--ease) var(--d, 0s) both; }
+.ex-stage .draw { stroke-dasharray: 600; animation: ex-draw 0.8s var(--ease) var(--d, 0s) both; }
+.ex-stage .turn { animation: ex-turn var(--t, 1s) var(--ease) var(--d, 0s) both; }
+.ex-stage .fly { animation: ex-fly 0.9s var(--ease) var(--d, 0s) both; }
+@keyframes ex-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ex-pop { from { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.12); } to { opacity: 1; transform: scale(1); } }
+@keyframes ex-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ex-draw { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+@keyframes ex-turn { from { transform: rotate(var(--from, 0deg)); } to { transform: rotate(var(--to, 0deg)); } }
+@keyframes ex-fly { to { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .ex-stage * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
+
 /* RoPE 实验台：左边箭头图，右边读数 */
 .rope-figure { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .rope-figure svg { display: block; width: 100%; height: auto; }
@@ -568,6 +657,8 @@ a.prev-post:hover b { transform: translate(-4px, -50%); }
   .lab-slider { grid-template-columns: 76px minmax(0, 1fr) 36px; gap: 8px; }
   .lab-row { grid-template-columns: 36px 70px 36px minmax(0, 1fr); gap: 6px; }
   .clock-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .ex-caption { grid-template-columns: 1fr; gap: 4px; min-height: 96px; }
+  .ex-caption p { font-size: 14px; }
   .rope-figure { grid-template-columns: 1fr; justify-items: center; }
   .rope-figure svg { max-width: 220px; }
   .rope-stats { width: 100%; }

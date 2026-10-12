@@ -1,0 +1,160 @@
+---
+// 动画讲解播放器：一步一段 SVG 动画加一句旁白，可以播放、暂停、前后跳、点章节重看；朗读用浏览器自带的语音
+import { explainers } from '../../data/explainers/index.js';
+
+interface Props {
+  name: keyof typeof explainers;
+}
+
+const { name } = Astro.props;
+const { title, steps } = explainers[name];
+const minutes = Math.max(1, Math.round(steps.reduce((sum, step) => sum + step.duration, 0) / 60000));
+const meta = steps.map(step => ({ caption: step.caption, duration: step.duration }));
+---
+<figure class="lab explainer" data-steps={JSON.stringify(meta)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动画讲解</span>
+    <strong>{title}</strong>
+    <span class="ex-meta">{steps.length} 步 · 约 {minutes} 分钟 · 可以随时暂停、跳步</span>
+  </figcaption>
+
+  <div class="ex-player" tabindex="0">
+    <div class="ex-progress" aria-hidden="true">
+      {steps.map(() => <span><i></i></span>)}
+    </div>
+    <div class="ex-stage">
+      <svg viewBox="0 0 480 300" data-canvas aria-hidden="true"></svg>
+      <button type="button" class="ex-start" data-start><b>▶</b><span>播放讲解</span></button>
+    </div>
+    <div class="ex-caption">
+      <b data-no>1 / {steps.length}</b>
+      <p data-caption aria-live="polite">{steps[0].caption}</p>
+    </div>
+    <div class="ex-controls">
+      <button type="button" data-prev aria-label="上一步" title="上一步">⏮</button>
+      <button type="button" class="ex-play" data-play aria-label="播放" title="播放 / 暂停">▶</button>
+      <button type="button" data-next aria-label="下一步" title="下一步">⏭</button>
+      <button type="button" data-replay>重看这步</button>
+      <button type="button" data-voice aria-pressed="false">朗读</button>
+    </div>
+    <ol class="ex-chapters">
+      {steps.map((step, i) => <li><button type="button" data-go={i} aria-current={i === 0 ? 'step' : undefined}><b>{i + 1}</b>{step.title}</button></li>)}
+    </ol>
+  </div>
+  {/* 每一步的画面先藏在一个 svg 里：放在 template 里会按 HTML 规则解析，<rect/> 这类自闭合标签会吞掉后面的元素 */}
+  {steps.map((step, i) => <svg data-step={i} hidden aria-hidden="true" set:html={step.svg}></svg>)}
+  <p class="lab-note">朗读用的是浏览器自带的语音，不同设备声音不一样；没有语音的浏览器只显示字幕。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.explainer').forEach(root => {
+    const steps: { caption: string; duration: number }[] = JSON.parse(root.dataset.steps!);
+    const templates = [...root.querySelectorAll<SVGSVGElement>('svg[data-step]')];
+    const player = root.querySelector<HTMLElement>('.ex-player')!;
+    const stage = root.querySelector<HTMLElement>('.ex-stage')!;
+    const canvas = root.querySelector<SVGSVGElement>('[data-canvas]')!;
+    const segments = [...root.querySelectorAll<HTMLElement>('.ex-progress i')];
+    const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+    const number = root.querySelector<HTMLElement>('[data-no]')!;
+    const playButton = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const startButton = root.querySelector<HTMLButtonElement>('[data-start]')!;
+    const voiceButton = root.querySelector<HTMLButtonElement>('[data-voice]')!;
+    const chapters = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    if (!synth) voiceButton.disabled = true;
+
+    let index = 0;
+    let playing = false;
+    let elapsed = 0;
+    let last = 0;
+    let frame = 0;
+    let speaking = false;
+    let voice = false;
+
+    const speak = () => {
+      if (!voice || !synth) return;
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(steps[index].caption);
+      utterance.lang = 'zh-CN';
+      utterance.rate = 1;
+      speaking = true;
+      utterance.onend = utterance.onerror = () => { speaking = false; };
+      synth.speak(utterance);
+    };
+    const hush = () => { if (synth) synth.cancel(); speaking = false; };
+
+    // 切到第 i 步：把这一步的 SVG 放上舞台，动画从头播
+    const show = (i: number) => {
+      index = i;
+      elapsed = 0;
+      // 暂停状态下点章节，这一步的动画照样走一遍，只是不自动进下一步
+      stage.classList.remove('paused');
+      canvas.innerHTML = templates[i].innerHTML;
+      caption.textContent = steps[i].caption;
+      number.textContent = `${i + 1} / ${steps.length}`;
+      segments.forEach((seg, k) => { seg.style.width = k < i ? '100%' : '0%'; });
+      chapters.forEach((button, k) => { if (k === i) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current'); });
+      if (playing) speak();
+    };
+
+    const tick = (now: number) => {
+      if (!playing) return;
+      elapsed += now - last;
+      last = now;
+      const duration = steps[index].duration;
+      segments[index].style.width = `${Math.min(100, (elapsed / duration) * 100)}%`;
+      // 这一步的时间到了，并且朗读也念完了，才进下一步
+      if (elapsed >= duration && !speaking) {
+        if (index < steps.length - 1) show(index + 1);
+        else { pause(); segments[index].style.width = '100%'; return; }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    const play = () => {
+      if (playing) return;
+      // 看完以后再按播放，从头开始
+      if (index === steps.length - 1 && elapsed >= steps[index].duration) show(0);
+      playing = true;
+      last = performance.now();
+      stage.classList.remove('paused');
+      root.classList.add('playing', 'started');
+      playButton.textContent = '❚❚';
+      playButton.setAttribute('aria-label', '暂停');
+      if (elapsed === 0) show(index); else speak();
+      frame = requestAnimationFrame(tick);
+    };
+    const pause = () => {
+      playing = false;
+      cancelAnimationFrame(frame);
+      stage.classList.add('paused');
+      root.classList.remove('playing');
+      playButton.textContent = '▶';
+      playButton.setAttribute('aria-label', '播放');
+      hush();
+    };
+
+    startButton.addEventListener('click', play);
+    playButton.addEventListener('click', () => (playing ? pause() : play()));
+    root.querySelector('[data-prev]')!.addEventListener('click', () => show(Math.max(0, index - 1)));
+    root.querySelector('[data-next]')!.addEventListener('click', () => show(Math.min(steps.length - 1, index + 1)));
+    root.querySelector('[data-replay]')!.addEventListener('click', () => show(index));
+    chapters.forEach(button => button.addEventListener('click', () => show(Number(button.dataset.go))));
+    voiceButton.addEventListener('click', () => {
+      voice = !voice;
+      voiceButton.setAttribute('aria-pressed', String(voice));
+      if (voice && playing) speak(); else hush();
+    });
+    player.addEventListener('keydown', event => {
+      if (event.target !== player) return;
+      if (event.key === ' ') { event.preventDefault(); playing ? pause() : play(); }
+      if (event.key === 'ArrowRight') show(Math.min(steps.length - 1, index + 1));
+      if (event.key === 'ArrowLeft') show(Math.max(0, index - 1));
+    });
+    // 滚出屏幕就暂停，省得在看不见的地方一直念
+    new IntersectionObserver(entries => { if (!entries[0].isIntersecting && playing) pause(); }, { threshold: 0.2 }).observe(root);
+
+    // 先把第一步摆上舞台（动画走一遍停在最后），等读者点播放
+    canvas.innerHTML = templates[0].innerHTML;
+  });
+</script>

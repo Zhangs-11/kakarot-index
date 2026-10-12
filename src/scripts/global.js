@@ -1,11 +1,27 @@
-import { root, reducedMotion, finePointer, isPaused, currentTheme } from './env.js';
+import { root, reducedMotion, finePointer, isPaused } from './env.js';
 
-// 主题切换
-document.querySelector('.theme-toggle').addEventListener('click', () => {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch (e) {}
-});
+// 主题：跟随系统 / 浅色 / 深色。跟随系统时不写 data-theme，样式按系统偏好走；选了固定主题才记到 localStorage
+const themeMenu = document.querySelector('.theme-menu');
+const themeToggle = themeMenu.querySelector('.theme-toggle');
+const themeOptions = [...themeMenu.querySelectorAll('[data-theme-pick]')];
+const themeNames = { system: '跟随系统', light: '浅色', dark: '深色' };
+const applyTheme = mode => {
+  if (mode === 'system') delete root.dataset.theme;
+  else root.dataset.theme = mode;
+  try { mode === 'system' ? localStorage.removeItem('theme') : localStorage.setItem('theme', mode); } catch (e) {}
+  themeToggle.dataset.mode = mode;
+  themeToggle.setAttribute('aria-label', `主题：${themeNames[mode]}`);
+  themeOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.themePick === mode)));
+};
+const openThemeMenu = open => {
+  themeMenu.classList.toggle('open', open);
+  themeToggle.setAttribute('aria-expanded', String(open));
+};
+applyTheme(root.dataset.theme || 'system');
+themeToggle.addEventListener('click', () => openThemeMenu(!themeMenu.classList.contains('open')));
+themeOptions.forEach(option => option.addEventListener('click', () => { applyTheme(option.dataset.themePick); openThemeMenu(false); }));
+document.addEventListener('click', e => { if (!themeMenu.contains(e.target)) openThemeMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openThemeMenu(false); });
 
 // 滚动进度与导航栏随滚动收起
 const progress = document.querySelector('.scroll-progress');

@@ -15,5 +15,13 @@ const current = Astro.url.pathname;
       <a href={link.href} aria-current={current.startsWith(link.href) ? 'page' : undefined}>{link.label}</a>
     ))}
   </nav>
-  <button class="theme-toggle" type="button" aria-label="切换深色模式"><span></span></button>
+  <!-- 主题：默认跟随系统，点开后可以固定浅色或深色 -->
+  <div class="theme-menu">
+    <button class="theme-toggle" type="button" aria-label="主题：跟随系统" aria-haspopup="true" aria-expanded="false" data-mode="system"><span></span></button>
+    <div class="theme-options" role="menu" aria-label="主题">
+      <button type="button" role="menuitemradio" aria-checked="true" data-theme-pick="system">跟随系统</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-theme-pick="light">浅色</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-theme-pick="dark">深色</button>
+    </div>
+  </div>
 </header>

@@ -85,6 +85,7 @@ const meta = steps.map(step => ({ caption: step.caption, duration: step.duration
 
     // 切到第 i 步：把这一步的 SVG 放上舞台，动画从头播
     const show = (i: number) => {
+      root.classList.add('started');
       index = i;
       elapsed = 0;
       // 暂停状态下点章节，这一步的动画照样走一遍，只是不自动进下一步

@@ -1282,5 +1282,8 @@ footer {
 }
 
 @media (max-width: 380px) {
+  .site-header { display: grid; grid-template-columns: 1fr auto; padding: 8px 12px; gap: 4px 8px; border-radius: 24px; }
+  .site-header nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .site-header .theme-menu { grid-column: 2; grid-row: 1; }
   .site-header nav a { padding: 6px 5px; }
 }

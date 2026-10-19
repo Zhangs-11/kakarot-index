@@ -120,9 +120,9 @@ function renderResult(scores, shared) {
     save.textContent = '正在生成…';
     const { drawResultCard } = await import('./coder-style-card.js');
     const canvas = await drawResultCard({ code, type, axes, scores, perAxis: PER_AXIS, url: `${location.origin}${location.pathname}#r=${scores.join('')}` });
-    openSheet(canvas.toDataURL('image/png'), `coder-style-${code}.png`);
     save.disabled = false;
     save.textContent = '生成结果图片';
+    openSheet(canvas.toDataURL('image/png'), `coder-style-${code}.png`, save);
   });
   const again = el('button', 'cs-again', shared ? '我也来测一下' : '重新测试');
   again.type = 'button';
@@ -147,8 +147,8 @@ function renderResult(scores, shared) {
 }
 
 // 结果图片弹层：微信里的浏览器不支持下载，所以直接显示图片，手机上长按保存，电脑上点按钮下载
-function openSheet(src, filename) {
-  const sheet = el('div', 'cs-sheet');
+function openSheet(src, filename, trigger) {
+  const sheet = el('dialog', 'cs-sheet');
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
   sheet.setAttribute('aria-label', '结果图片');
@@ -168,14 +168,16 @@ function openSheet(src, filename) {
   sheet.append(panel);
 
   const dismiss = () => {
-    sheet.remove();
-    document.removeEventListener('keydown', onKey);
+    sheet.close();
   };
-  const onKey = e => { if (e.key === 'Escape') dismiss(); };
+  sheet.addEventListener('close', () => {
+    sheet.remove();
+    trigger.focus({ preventScroll: true });
+  });
   close.addEventListener('click', dismiss);
   sheet.addEventListener('click', e => { if (e.target === sheet) dismiss(); });
-  document.addEventListener('keydown', onKey);
   document.body.append(sheet);
+  sheet.showModal();
   close.focus();
 }
 

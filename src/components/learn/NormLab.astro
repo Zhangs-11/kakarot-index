@@ -1,0 +1,107 @@
+---
+// 层归一化实验台：把「借」的向量放大、整体偏移，看送进注意力以后分数和百分比怎么变；勾上层归一化，看它们回到原样
+const base = [0.6, -0.2, 1.0, -0.4];
+const words = [
+  { word: '小明', k: [0.3, 0.2, 0.2, 0.1], color: 'var(--orange)' },
+  { word: '书', k: [0.5, -0.5, 1, -0.5], color: 'var(--lime)' },
+  { word: '小红', k: [0.2, -0.3, 0.5, 0], color: 'var(--violet)' },
+];
+---
+<figure class="lab norm-lab" data-base={JSON.stringify(base)} data-words={JSON.stringify(words)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>把「借」的数字放大、偏移，看注意力怎么变</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    <label class="lab-slider">
+      <span>数字放大</span>
+      <input type="range" min="1" max="40" step="1" value="1" data-scale />
+      <output>×1</output>
+    </label>
+    <label class="lab-slider">
+      <span>整体偏移</span>
+      <input type="range" min="-10" max="10" step="1" value="0" data-shift />
+      <output>0</output>
+    </label>
+    <label class="lab-check"><input type="checkbox" data-norm /> 送进注意力之前，先做层归一化</label>
+  </div>
+
+  <div class="lab-mix norm-vectors">
+    <span>叠了很多层以后的「借」</span>
+    <p class="lab-mix-text" data-raw></p>
+    <span>送进注意力的「借」</span>
+    <p class="lab-mix-text" data-used></p>
+  </div>
+
+  <div class="lab-table">
+    <div class="lab-row lab-row-head"><span>词</span><span>分数</span><span>「借」给它的注意力</span></div>
+    {words.map(item => (
+      <div class="lab-row" data-word={item.word}>
+        <span class="lab-word" style={`color:${item.color}`}>{item.word}</span>
+        <span class="lab-score">0</span>
+        <span class="lab-bar"><i style={`background:${item.color}`}></i><em>0%</em></span>
+      </div>
+    ))}
+  </div>
+  <p class="lab-mix-text norm-hint"></p>
+  <p class="lab-note">示意用 4 维向量，分数 = 「借」和每个词的 K 做点积再除以 √4；层归一化省掉了训练出来的缩放和平移。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.norm-lab').forEach(lab => {
+    const base: number[] = JSON.parse(lab.dataset.base!);
+    const words: { word: string; k: number[] }[] = JSON.parse(lab.dataset.words!);
+    const scaleInput = lab.querySelector<HTMLInputElement>('[data-scale]')!;
+    const shiftInput = lab.querySelector<HTMLInputElement>('[data-shift]')!;
+    const normInput = lab.querySelector<HTMLInputElement>('[data-norm]')!;
+    const rawText = lab.querySelector<HTMLElement>('[data-raw]')!;
+    const usedText = lab.querySelector<HTMLElement>('[data-used]')!;
+    const hint = lab.querySelector<HTMLElement>('.norm-hint')!;
+    const fmt = (n: number) => (n < 0 ? '-' : '') + Math.abs(n).toFixed(2);
+    const list = (v: number[]) => `[${v.map(n => String(Math.round(n * 100) / 100)).join(', ')}]`;
+    const percent = (p: number) => (p >= 0.995 ? '100' : p < 0.001 ? '0' : (p * 100).toFixed(p < 0.01 ? 1 : 0)) + '%';
+
+    const update = () => {
+      const scale = Number(scaleInput.value);
+      const shift = Number(shiftInput.value);
+      scaleInput.nextElementSibling!.textContent = `×${scale}`;
+      shiftInput.nextElementSibling!.textContent = String(shift);
+
+      const raw = base.map(v => v * scale + shift);
+      // 层归一化：减去平均值，再除以标准差
+      const mean = raw.reduce((a, b) => a + b, 0) / raw.length;
+      const std = Math.sqrt(raw.reduce((a, b) => a + (b - mean) ** 2, 0) / raw.length);
+      const used = normInput.checked ? raw.map(v => (v - mean) / std) : raw;
+      rawText.textContent = `${list(raw)}\n平均值 ${fmt(mean)}，标准差 ${fmt(std)}`;
+      usedText.textContent = normInput.checked ? `${list(used)}\n平均值 0，标准差 1` : `${list(used)}\n原样送进去`;
+
+      const scores = words.map(({ k }) => k.reduce((sum, v, i) => sum + v * used[i], 0) / 2);
+      const max = Math.max(...scores);
+      const exps = scores.map(s => Math.exp(s - max));
+      const total = exps.reduce((a, b) => a + b, 0);
+      const weights = exps.map(e => e / total);
+
+      words.forEach(({ word }, i) => {
+        const row = lab.querySelector<HTMLElement>(`.lab-row[data-word="${word}"]`)!;
+        row.querySelector('.lab-score')!.textContent = scores[i].toFixed(1);
+        row.querySelector<HTMLElement>('.lab-bar i')!.style.width = `${weights[i] * 100}%`;
+        row.querySelector('.lab-bar em')!.textContent = percent(weights[i]);
+      });
+
+      const top = weights.indexOf(Math.max(...weights));
+      if (normInput.checked) {
+        hint.textContent = '不管放大多少、偏移多少，归一化后的向量都一样，分数和注意力也不变。';
+      } else if (weights[top] > 0.95) {
+        hint.textContent = `分数差距太大，几乎全部注意力给了「${words[top].word}」，其他词分不到。勾上层归一化试试。`;
+      } else if (shift !== 0) {
+        hint.textContent = `每个数都加了 ${shift}，各维的高低形状没变，注意力却变成最看重「${words[top].word}」。`;
+      } else {
+        hint.textContent = '先把「数字放大」往右拖，看注意力会怎么变。';
+      }
+    };
+
+    [scaleInput, shiftInput, normInput].forEach(input => input.addEventListener('input', update));
+    update();
+  });
+</script>

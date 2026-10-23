@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 432" width="440" height="432" role="img" aria-labelledby="t">
+  <title id="t">分数 1、2、3 经过 softmax，三个词都分到注意力；分数放大到 50、100、150，注意力几乎全给了一个词</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="432" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">分数变大，注意力只剩一个词</text>
+  <rect class="card" x="24" y="62" width="392" height="134" rx="14" />
+  <text class="label" x="40" y="92">分数 [1, 2, 3]</text>
+  <text class="word" x="84" y="122">小明</text>
+  <rect class="track" x="96" y="108" width="260" height="18" rx="5" /><rect x="96" y="108" width="23.4" height="18" rx="5" fill="#ff5b2e" />
+  <text class="pct" x="364" y="122">9%</text>
+  <text class="word" x="84" y="150">小红</text>
+  <rect class="track" x="96" y="136" width="260" height="18" rx="5" /><rect x="96" y="136" width="63.6" height="18" rx="5" fill="#8d7bff" />
+  <text class="pct" x="364" y="150">24%</text>
+  <text class="word" x="84" y="178">书</text>
+  <rect class="track" x="96" y="164" width="260" height="18" rx="5" /><rect x="96" y="164" width="173.0" height="18" rx="5" fill="#d7ff3a" />
+  <text class="pct" x="364" y="178">67%</text>
+  <rect class="card" x="24" y="212" width="392" height="134" rx="14" />
+  <text class="label" x="40" y="242">分数 [50, 100, 150]</text>
+  <text class="word" x="84" y="272">小明</text>
+  <rect class="track" x="96" y="258" width="260" height="18" rx="5" />
+  <text class="pct" x="364" y="272">0%</text>
+  <text class="word" x="84" y="300">小红</text>
+  <rect class="track" x="96" y="286" width="260" height="18" rx="5" />
+  <text class="pct" x="364" y="300">0%</text>
+  <text class="word" x="84" y="328">书</text>
+  <rect class="track" x="96" y="314" width="260" height="18" rx="5" /><rect x="96" y="314" width="260.0" height="18" rx="5" fill="#d7ff3a" />
+  <text class="pct" x="364" y="328">100%</text>
+  <text class="muted" x="24" y="386">softmax 看分数差多少：</text>
+  <text class="muted" x="24" y="410">相邻差 1，权重差 2.7 倍；相邻差 50，权重差 5 × 10²¹ 倍。</text>
+</svg>

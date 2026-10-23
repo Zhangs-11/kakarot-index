@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 526" width="440" height="526" role="img" aria-labelledby="t">
+  <title id="t">层归一化：「借」的向量 30、-8、52 减去平均值，再除以标准差，变成 0.22、-1.32、1.10，各维的高低形状不变</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="526" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">层归一化：减平均值，除标准差</text>
+  <rect class="card" x="24" y="62" width="392" height="118" rx="14" />
+  <text class="label" x="40" y="92">叠了很多层的「借」</text>
+  <text class="mono" x="40" y="116" style="fill:#ff5b2e">[30, -8, 52]</text>
+  <path d="M40 126 H400" stroke="rgba(255,255,255,.2)" />
+  <rect x="214" y="104.1" width="40" height="21.9" rx="4" fill="rgba(255,91,46,0.75)" />
+  <text class="num" x="234" y="98.1" style="fill:#f3f0e8">30</text>
+  <rect x="280" y="126.0" width="40" height="5.8" rx="4" fill="rgba(255,91,46,0.75)" />
+  <text class="num" x="300" y="146.8" style="fill:#f3f0e8">-8</text>
+  <rect x="346" y="88.0" width="40" height="38.0" rx="4" fill="rgba(255,91,46,0.75)" />
+  <text class="num" x="366" y="82.0" style="fill:#f3f0e8">52</text>
+  <rect class="card" x="24" y="194" width="392" height="118" rx="14" />
+  <text class="label" x="40" y="224">第 1 步：减去平均值 24.67</text>
+  <text class="mono" x="40" y="248" style="fill:#ffb547">[5.33, -32.67, 27.33]</text>
+  <path d="M40 258 H400" stroke="rgba(255,255,255,.2)" />
+  <rect x="214" y="251.8" width="40" height="6.2" rx="4" fill="rgba(255,181,71,0.75)" />
+  <text class="num" x="234" y="245.8" style="fill:#f3f0e8">5.33</text>
+  <rect x="280" y="258.0" width="40" height="38.0" rx="4" fill="rgba(255,181,71,0.75)" />
+  <text class="num" x="300" y="311.0" style="fill:#f3f0e8">-32.67</text>
+  <rect x="346" y="226.2" width="40" height="31.8" rx="4" fill="rgba(255,181,71,0.75)" />
+  <text class="num" x="366" y="220.2" style="fill:#f3f0e8">27.33</text>
+  <rect class="card" x="24" y="326" width="392" height="118" rx="14" />
+  <text class="label" x="40" y="356">第 2 步：除以标准差 24.78</text>
+  <text class="mono" x="40" y="380" style="fill:#d7ff3a">[0.22, -1.32, 1.10]</text>
+  <path d="M40 390 H400" stroke="rgba(255,255,255,.2)" />
+  <rect x="214" y="383.7" width="40" height="6.3" rx="4" fill="rgba(215,255,58,0.75)" />
+  <text class="num" x="234" y="377.7" style="fill:#f3f0e8">0.22</text>
+  <rect x="280" y="390.0" width="40" height="38.0" rx="4" fill="rgba(215,255,58,0.75)" />
+  <text class="num" x="300" y="443.0" style="fill:#f3f0e8">-1.32</text>
+  <rect x="346" y="358.3" width="40" height="31.7" rx="4" fill="rgba(215,255,58,0.75)" />
+  <text class="num" x="366" y="352.3" style="fill:#f3f0e8">1.10</text>
+  <text class="muted" x="24" y="480">后两行的高低形状完全一样：哪维大、哪维小、隔多远都没变。</text>
+  <text class="muted" x="24" y="504">丢掉的只有整体偏移和整体大小，这正是一层层加出来的部分。</text>
+</svg>

@@ -636,6 +636,10 @@ a.prev-post:hover b { transform: translate(-4px, -50%); }
 .rope-stats i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .lab .rope-stats code { padding: 0; background: none; color: var(--ink); font-size: 13px; }
 .rope-text { margin-top: 14px; }
+/* 层归一化实验台：两行向量，下面三行注意力 */
+.norm-vectors .lab-mix-text { margin-bottom: 10px; font-family: var(--mono); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.norm-lab .lab-row { grid-template-columns: 44px 56px minmax(0, 1fr); }
+.norm-hint { margin-top: 12px; color: var(--ink-2); }
 .heads-rows { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .heads-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
 .heads-row > span { color: var(--ink-2); }

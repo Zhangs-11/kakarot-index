@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 692" width="440" height="692" role="img" aria-labelledby="t">
+  <title id="t">一层 Transformer：「借」先做层归一化、进多头注意力，结果加回原向量；再做层归一化、进前馈网络，结果再加回；残差流原样往下传</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="692" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">一层 Transformer</text>
+  <path d="M112 96 V506" stroke="#d7ff3a" stroke-width="4" />
+  <rect x="46" y="62" width="132" height="34" rx="17" fill="#d7ff3a" />  <text class="box" x="112" y="84" style="fill:#06060a">「借」进入</text>
+
+  <rect x="46" y="506" width="132" height="34" rx="17" fill="#d7ff3a" />  <text class="box" x="112" y="528" style="fill:#06060a">交给下一层</text>
+
+  <text class="label" x="24" y="170" style="fill:#d7ff3a">残差流</text>
+  <text class="sub" x="24" y="190">原样往下传</text>
+  <path d="M112 116 H310 V130" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <rect x="210" y="130" width="200" height="54" rx="12" fill="rgba(255,181,71,0.12)" stroke="#ffb547" />  <text class="box" x="310" y="154" style="fill:#ffb547">层归一化</text>
+  <text class="boxsub" x="310" y="174">把数字拉回同一个范围</text>
+
+  <path d="M310 184 V200" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <rect x="210" y="200" width="200" height="54" rx="12" fill="rgba(255,91,46,0.12)" stroke="#ff5b2e" />  <text class="box" x="310" y="224" style="fill:#ff5b2e">多头注意力</text>
+  <text class="boxsub" x="310" y="244">从别的词那里拿信息</text>
+
+  <path d="M310 254 V280 H126" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <circle cx="112" cy="280" r="14" fill="#111018" stroke="#d7ff3a" stroke-width="3" />  <text class="box" x="112" y="287" style="fill:#d7ff3a">+</text>
+
+  <path d="M112 306 H310 V320" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <rect x="210" y="320" width="200" height="54" rx="12" fill="rgba(255,181,71,0.12)" stroke="#ffb547" />  <text class="box" x="310" y="344" style="fill:#ffb547">层归一化</text>
+  <text class="boxsub" x="310" y="364">再拉回一次</text>
+
+  <path d="M310 374 V390" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <rect x="210" y="390" width="200" height="54" rx="12" fill="rgba(141,123,255,0.12)" stroke="#8d7bff" />  <text class="box" x="310" y="414" style="fill:#8d7bff">前馈网络</text>
+  <text class="boxsub" x="310" y="434">每个词自己消化</text>
+
+  <path d="M310 444 V470 H126" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" />
+  <circle cx="112" cy="470" r="14" fill="#111018" stroke="#d7ff3a" stroke-width="3" />  <text class="box" x="112" y="477" style="fill:#d7ff3a">+</text>
+
+  <text class="sub" x="88" y="286" text-anchor="end">加回</text>
+  <text class="sub" x="88" y="476" text-anchor="end">加回</text>
+  <path d="M24 564 H416" stroke="rgba(255,255,255,.12)" />
+  <text class="mono" x="24" y="592" style="fill:#f3f0e8">x = x + 注意力(归一化(x))</text>
+  <text class="mono" x="24" y="616" style="fill:#f3f0e8">x = x + 前馈网络(归一化(x))</text>
+  <text class="muted" x="24" y="646">一层的输出和输入一样长，可以一层接一层叠上去：</text>
+  <text class="muted" x="24" y="670">原论文 6 层，GPT-2 最大 48 层，GPT-3 96 层。</text>
+</svg>

@@ -1,0 +1,128 @@
+---
+// 采样实验台：调温度、选只在前 3 个词里抽，看「小明借了一本」后面每个词的概率怎么变，再抽 20 次看写出了什么
+const words = [
+  { word: '书', score: 2.0, color: 'var(--lime)' },
+  { word: '小说', score: 1.0, color: 'var(--violet)' },
+  { word: '杂志', score: 0.0, color: 'var(--amber)' },
+  { word: '漫画', score: -0.3, color: 'var(--orange)' },
+  { word: '词典', score: -0.8, color: 'var(--ink-2)' },
+  { word: '自行车', score: -2.5, color: 'var(--ink-3)' },
+];
+---
+<figure class="lab sample-lab" data-words={JSON.stringify(words)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>「小明借了一本」后面接什么：调温度，再抽签</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    <label class="lab-slider">
+      <span>温度</span>
+      <input type="range" min="1" max="20" step="1" value="10" data-temp />
+      <output>1.0</output>
+    </label>
+  </div>
+  <div class="heads-switch" role="group" aria-label="抽签范围">
+    <button type="button" data-topk="0" aria-pressed="true">所有词都能抽</button>
+    <button type="button" data-topk="3" aria-pressed="false">只在前 3 个词里抽</button>
+  </div>
+
+  <div class="lab-table">
+    <div class="lab-row lab-row-head"><span>词</span><span>分数 ÷ 温度，再 softmax</span><span>抽中</span></div>
+    {words.map(item => (
+      <div class="lab-row" data-word={item.word}>
+        <span class="lab-word" style={`color:${item.color}`}>{item.word}</span>
+        <span class="lab-bar"><i style={`background:${item.color}`}></i><em>0%</em></span>
+        <span class="lab-score">0</span>
+      </div>
+    ))}
+  </div>
+
+  <div class="lab-buttons">
+    <button type="button" data-draw>写 20 次</button>
+  </div>
+  <div class="lab-mix">
+    <span>20 次写出来的下一个词</span>
+    <p class="lab-mix-text sample-draws" data-draws>还没抽，点上面的按钮。</p>
+  </div>
+  <p class="lab-mix-text sample-hint"></p>
+  <p class="lab-note">分数是示意，真实模型要在约 5 万个词里打分。每次点「写 20 次」都会重新抽签。</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.sample-lab').forEach(lab => {
+    const words: { word: string; score: number }[] = JSON.parse(lab.dataset.words!);
+    const tempInput = lab.querySelector<HTMLInputElement>('[data-temp]')!;
+    const draws = lab.querySelector<HTMLElement>('[data-draws]')!;
+    const hint = lab.querySelector<HTMLElement>('.sample-hint')!;
+    const percent = (p: number) => (p === 0 ? '0' : p < 0.001 ? '<0.1' : (p * 100).toFixed(p < 0.1 ? 1 : 0)) + '%';
+    let topk = 0;
+    let counts: number[] | null = null;
+
+    const probs = () => {
+      const temp = Number(tempInput.value) / 10;
+      // 分数已经按从高到低排好，只在前 k 个里抽时，其余的词直接排除
+      const allowed = words.map((_, i) => topk === 0 || i < topk);
+      const scaled = words.map(({ score }) => score / temp);
+      const max = Math.max(...scaled);
+      const exps = scaled.map((s, i) => (allowed[i] ? Math.exp(s - max) : 0));
+      const total = exps.reduce((a, b) => a + b, 0);
+      return exps.map(e => e / total);
+    };
+
+    const render = () => {
+      const temp = Number(tempInput.value) / 10;
+      tempInput.nextElementSibling!.textContent = temp.toFixed(1);
+      const p = probs();
+      words.forEach(({ word }, i) => {
+        const row = lab.querySelector<HTMLElement>(`.lab-row[data-word="${word}"]`)!;
+        row.querySelector<HTMLElement>('.lab-bar i')!.style.width = `${p[i] * 100}%`;
+        row.querySelector('.lab-bar em')!.textContent = percent(p[i]);
+        row.querySelector('.lab-score')!.textContent = counts ? `${counts[i]} 次` : '–';
+        row.classList.toggle('sample-off', p[i] === 0);
+      });
+      lab.querySelectorAll<HTMLButtonElement>('[data-topk]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.topk) === topk)));
+
+      if (temp <= 0.3) {
+        hint.textContent = '温度很低，分数差距被拉得很大，几乎每次都选「书」，和每一步都选概率最大的词差不多。';
+      } else if (topk === 3) {
+        hint.textContent = '只在前 3 个词里抽，「一本自行车」这种不通的写法被排除了，剩下的三个词仍然有变化。';
+      } else if (temp >= 1.5) {
+        hint.textContent = '温度高，分数差距被压小，冷门词也常被抽中，连「一本自行车」都可能写出来。';
+      } else {
+        hint.textContent = '先点「写 20 次」看看，再把温度往左拖到底、往右拖到底各试一次。';
+      }
+    };
+
+    const draw = () => {
+      const p = probs();
+      counts = words.map(() => 0);
+      const picked: string[] = [];
+      for (let n = 0; n < 20; n++) {
+        let r = Math.random();
+        let i = 0;
+        while (i < p.length - 1 && r >= p[i]) r -= p[i++];
+        // 浮点误差可能让 r 落到被排除的词上，往前退到最后一个能抽的词
+        while (p[i] === 0) i--;
+        counts[i]++;
+        picked.push(words[i].word);
+      }
+      draws.innerHTML = picked.map(word => `<span>${word}</span>`).join('');
+      render();
+    };
+
+    tempInput.addEventListener('input', () => { counts = null; draws.textContent = '温度变了，点上面的按钮重新抽。'; render(); });
+    lab.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      if (button.dataset.topk) {
+        topk = Number(button.dataset.topk);
+        counts = null;
+        draws.textContent = '抽签范围变了，点上面的按钮重新抽。';
+        render();
+      }
+      if (button.dataset.draw !== undefined) draw();
+    });
+    render();
+  });
+</script>

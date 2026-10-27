@@ -3,6 +3,7 @@ import attentionQkv from './attention-qkv.js';
 import multiHeadAttention from './multi-head-attention.js';
 import positionalEncoding from './positional-encoding.js';
 import transformerLayer from './transformer-layer.js';
+import gptDecoder from './gpt-decoder.js';
 
 // 动画讲解：文章里写 <Explainer name="..." />，name 对应这里的键
 export const explainers = {
@@ -11,4 +12,5 @@ export const explainers = {
   'multi-head-attention': multiHeadAttention,
   'positional-encoding': positionalEncoding,
   'transformer-layer': transformerLayer,
+  'gpt-decoder': gptDecoder,
 };

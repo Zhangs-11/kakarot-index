@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 526" width="440" height="526" role="img" aria-labelledby="t">
+  <title id="t">最后一个位置的向量 h 和词嵌入表里每个词做点积，「书」方向最接近、分数最高，softmax 以后概率也最大</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .chip { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="526" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">最后的向量怎么变成下一个词</text>
+  <text class="label" x="24" y="76">「本」这个位置最后的向量 h</text>
+  <rect x="244" y="58" width="52" height="28" rx="8" fill="#ff5b2e" fill-opacity=".16" stroke="#ff5b2e" /><text class="num" x="270.0" y="77.0" style="fill:#ff5b2e">0.9</text>
+  <rect x="304" y="58" width="52" height="28" rx="8" fill="#ff5b2e" fill-opacity=".16" stroke="#ff5b2e" /><text class="num" x="330.0" y="77.0" style="fill:#ff5b2e">0.1</text>
+  <rect x="364" y="58" width="52" height="28" rx="8" fill="#ff5b2e" fill-opacity=".16" stroke="#ff5b2e" /><text class="num" x="390.0" y="77.0" style="fill:#ff5b2e">0.8</text>
+  <rect class="card" x="24" y="104" width="392" height="176" rx="14" />
+  <text class="label" x="40" y="132">和词嵌入表里每个词做点积</text>
+  <text class="sub" x="400" y="132" style="text-anchor:end">分数</text>
+  <text class="word" x="84" y="170" style="fill:#d7ff3a;">书</text>
+  <rect x="100" y="150" width="46" height="28" rx="8" fill="#d7ff3a" fill-opacity=".16" stroke="#d7ff3a" /><text class="num" x="123.0" y="169.0" style="fill:#d7ff3a">1</text>
+  <rect x="152" y="150" width="46" height="28" rx="8" fill="#d7ff3a" fill-opacity=".16" stroke="#d7ff3a" /><text class="num" x="175.0" y="169.0" style="fill:#d7ff3a">0</text>
+  <rect x="204" y="150" width="46" height="28" rx="8" fill="#d7ff3a" fill-opacity=".16" stroke="#d7ff3a" /><text class="num" x="227.0" y="169.0" style="fill:#d7ff3a">1</text>
+  <text class="num" x="400" y="169" style="fill:#d7ff3a;text-anchor:end">1.7</text>
+  <text class="word" x="84" y="212" style="fill:#8d7bff;">跑</text>
+  <rect x="100" y="192" width="46" height="28" rx="8" fill="#8d7bff" fill-opacity=".16" stroke="#8d7bff" /><text class="num" x="123.0" y="211.0" style="fill:#8d7bff">0</text>
+  <rect x="152" y="192" width="46" height="28" rx="8" fill="#8d7bff" fill-opacity=".16" stroke="#8d7bff" /><text class="num" x="175.0" y="211.0" style="fill:#8d7bff">1</text>
+  <rect x="204" y="192" width="46" height="28" rx="8" fill="#8d7bff" fill-opacity=".16" stroke="#8d7bff" /><text class="num" x="227.0" y="211.0" style="fill:#8d7bff">0</text>
+  <text class="num" x="400" y="211" style="fill:#8d7bff;text-anchor:end">0.1</text>
+  <text class="word" x="84" y="254" style="fill:#ffb547;">苹果</text>
+  <rect x="100" y="234" width="46" height="28" rx="8" fill="#ffb547" fill-opacity=".16" stroke="#ffb547" /><text class="num" x="123.0" y="253.0" style="fill:#ffb547">0.5</text>
+  <rect x="152" y="234" width="46" height="28" rx="8" fill="#ffb547" fill-opacity=".16" stroke="#ffb547" /><text class="num" x="175.0" y="253.0" style="fill:#ffb547">0</text>
+  <rect x="204" y="234" width="46" height="28" rx="8" fill="#ffb547" fill-opacity=".16" stroke="#ffb547" /><text class="num" x="227.0" y="253.0" style="fill:#ffb547">-1</text>
+  <text class="num" x="400" y="253" style="fill:#ffb547;text-anchor:end">-0.35</text>
+  <rect class="card" x="24" y="296" width="392" height="132" rx="14" />
+  <text class="label" x="40" y="324">softmax 以后：下一个词的概率</text>
+  <text class="word" x="84" y="354" style="fill:#d7ff3a;">书</text>
+  <rect class="track" x="100" y="340" width="250" height="18" rx="5" /><rect x="100" y="340" width="187.9" height="18" rx="5" fill="#d7ff3a" />
+  <text class="pct" x="360" y="354">75%</text>
+  <text class="word" x="84" y="380" style="fill:#8d7bff;">跑</text>
+  <rect class="track" x="100" y="366" width="250" height="18" rx="5" /><rect x="100" y="366" width="37.9" height="18" rx="5" fill="#8d7bff" />
+  <text class="pct" x="360" y="380">15%</text>
+  <text class="word" x="84" y="406" style="fill:#ffb547;">苹果</text>
+  <rect class="track" x="100" y="392" width="250" height="18" rx="5" /><rect x="100" y="392" width="24.2" height="18" rx="5" fill="#ffb547" />
+  <text class="pct" x="360" y="406">10%</text>
+  <text class="muted" x="24" y="456">h 和「书」的方向最接近，点积最大，概率也最大。</text>
+  <text class="muted" x="24" y="480">真实的 GPT-2：768 维的 h 乘 768 × 50257 的表，</text>
+  <text class="muted" x="24" y="504">一次得到 50257 个分数。</text>
+</svg>

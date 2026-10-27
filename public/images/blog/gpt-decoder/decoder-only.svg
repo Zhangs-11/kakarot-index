@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 534" width="440" height="534" role="img" aria-labelledby="t">
+  <title id="t">原版 Transformer 有编码器和解码器，需要成对的原文和译文；GPT 只留带遮罩的解码器，翻译变成把原文放在前面接着写</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .chip { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="534" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">原版 Transformer 和 GPT</text>
+  <rect class="card" x="24" y="62" width="392" height="206" rx="14" />
+  <text class="label" x="40" y="90" style="fill:#ffb547;">原版 Transformer（2017，为翻译设计）</text>
+  <rect x="40" y="106" width="166" height="110" rx="12" fill="rgba(255,181,71,0.1)" stroke="#ffb547" />
+  <text class="box" x="123" y="132" style="fill:#ffb547;">编码器</text>
+  <text class="boxsub" x="123" y="156">读原文</text>
+  <text class="boxsub" x="123" y="178">每个词看前后所有词</text>
+  <text class="mono" x="123" y="200" style="fill:rgba(243,240,232,.6);text-anchor:middle">I borrowed a book.</text>
+  <rect x="234" y="106" width="166" height="110" rx="12" fill="rgba(141,123,255,0.1)" stroke="#8d7bff" />
+  <text class="box" x="317" y="132" style="fill:#8d7bff;">解码器</text>
+  <text class="boxsub" x="317" y="156">写译文</text>
+  <text class="boxsub" x="317" y="178">带遮罩的自注意力</text>
+  <text class="boxsub" x="317" y="200">+ 交叉注意力看原文</text>
+  <path d="M208 161 H225" stroke="#ffb547" stroke-width="2" /><path d="M224 156 L232 161 L224 166 Z" fill="#ffb547" />
+  <text class="sub" x="40" y="248">需要成对的原文和译文才能训练。</text>
+  <rect class="card" x="24" y="284" width="392" height="200" rx="14" />
+  <text class="label" x="40" y="312" style="fill:#d7ff3a;">GPT（2018 起）：只留解码器</text>
+  <rect x="40" y="328" width="360" height="56" rx="12" fill="rgba(215,255,58,0.08)" stroke="#d7ff3a" />
+  <text class="box" x="220" y="352" style="fill:#d7ff3a;">带遮罩的自注意力 × 很多层</text>
+  <text class="boxsub" x="220" y="374">去掉编码器和交叉注意力</text>
+  <text class="sub" x="40" y="414">翻译变成接着写：</text>
+  <text class="mono" x="40" y="438" style="fill:#f3f0e8;">英文：I borrowed a book. 中文：</text>
+  <text class="mono" x="40" y="462" style="fill:#d7ff3a;">→ 我借了一本书</text>
+  <text class="muted" x="24" y="512">任何文字都能直接训练，数据一多，模型就能做大。</text>
+</svg>

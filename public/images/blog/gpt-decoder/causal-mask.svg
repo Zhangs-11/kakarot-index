@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 490" width="440" height="490" role="img" aria-labelledby="t">
+  <title id="t">因果遮罩：六个词两两打分的方阵里，对角线右上方设成负无穷，「借」只看小明和自己，分到 31% 和 69%</title>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif; fill: #f3f0e8; }
+    .title { font-size: 19px; font-weight: 700; }
+    .label { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 13px; fill: rgba(243,240,232,.6); }
+    .muted { font-size: 14px; fill: rgba(243,240,232,.7); }
+    .word { font-size: 15px; text-anchor: end; }
+    .num { font-size: 13px; font-weight: 700; text-anchor: middle; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .mono { font-size: 13px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .pct { font-size: 13px; fill: rgba(243,240,232,.75); font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; }
+    .box { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .chip { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .boxsub { font-size: 13px; text-anchor: middle; fill: rgba(243,240,232,.65); }
+    .card { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.16); }
+    .track { fill: rgba(255,255,255,.06); }
+  </style>
+  <rect width="440" height="490" rx="20" fill="#111018" />
+  <text class="title" x="24" y="42">因果遮罩：每个词只看自己和前面</text>
+  <text class="sub" x="250" y="70" style="text-anchor:middle">被看的词</text>
+  <text class="chip" x="135.0" y="100" style="fill:rgba(243,240,232,.6);">小明</text>
+  <text class="chip" x="181.0" y="100" style="fill:rgba(243,240,232,.6);">借</text>
+  <text class="chip" x="227.0" y="100" style="fill:rgba(243,240,232,.6);">了</text>
+  <text class="chip" x="273.0" y="100" style="fill:rgba(243,240,232,.6);">一</text>
+  <text class="chip" x="319.0" y="100" style="fill:rgba(243,240,232,.6);">本</text>
+  <text class="chip" x="365.0" y="100" style="fill:rgba(243,240,232,.6);">书</text>
+  <text class="word" x="102" y="134.0" style="fill:rgba(243,240,232,.6);">小明</text>
+  <rect x="114" y="108" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="160" y="108" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="181.0" y="134.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="206" y="108" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="227.0" y="134.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="252" y="108" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="273.0" y="134.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="298" y="108" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="319.0" y="134.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="344" y="108" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="365.0" y="134.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <text class="word" x="102" y="180.0" style="fill:#ff5b2e;">借</text>
+  <rect x="114" y="154" width="42" height="42" rx="6" fill="rgba(255,91,46,0.55)" />
+  <text class="num" x="135.0" y="180.0" style="fill:#f3f0e8;">31%</text>
+  <rect x="160" y="154" width="42" height="42" rx="6" fill="rgba(255,91,46,0.55)" />
+  <text class="num" x="181.0" y="180.0" style="fill:#f3f0e8;">69%</text>
+  <rect x="206" y="154" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="227.0" y="180.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="252" y="154" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="273.0" y="180.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="298" y="154" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="319.0" y="180.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="344" y="154" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="365.0" y="180.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <text class="word" x="102" y="226.0" style="fill:rgba(243,240,232,.6);">了</text>
+  <rect x="114" y="200" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="160" y="200" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="206" y="200" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="252" y="200" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="273.0" y="226.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="298" y="200" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="319.0" y="226.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="344" y="200" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="365.0" y="226.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <text class="word" x="102" y="272.0" style="fill:rgba(243,240,232,.6);">一</text>
+  <rect x="114" y="246" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="160" y="246" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="206" y="246" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="252" y="246" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="298" y="246" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="319.0" y="272.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <rect x="344" y="246" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="365.0" y="272.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <text class="word" x="102" y="318.0" style="fill:rgba(243,240,232,.6);">本</text>
+  <rect x="114" y="292" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="160" y="292" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="206" y="292" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="252" y="292" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="298" y="292" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="344" y="292" width="42" height="42" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" />
+  <text class="num" x="365.0" y="318.0" style="fill:rgba(243,240,232,.3);">-∞</text>
+  <text class="word" x="102" y="364.0" style="fill:rgba(243,240,232,.6);">书</text>
+  <rect x="114" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="160" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="206" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="252" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="298" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <rect x="344" y="338" width="42" height="42" rx="6" fill="rgba(215,255,58,0.22)" />
+  <text class="sub" x="24" y="249">看的词</text>
+  <text class="muted" x="24" y="420">对角线右上方的分数设成负无穷，softmax 后正好是 0。</text>
+  <text class="muted" x="24" y="444">「借」只剩「小明」1.2 和「借」2.0 两个分数，</text>
+  <text class="muted" x="24" y="468">softmax 后分到 31% 和 69%，加起来还是 1。</text>
+</svg>

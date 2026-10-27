@@ -10,6 +10,7 @@ import ClockLab from '../../components/learn/ClockLab.astro';
 import RopeLab from '../../components/learn/RopeLab.astro';
 import Explainer from '../../components/learn/Explainer.astro';
 import NormLab from '../../components/learn/NormLab.astro';
+import SampleLab from '../../components/learn/SampleLab.astro';
 import { getPublishedPosts } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -22,5 +23,5 @@ const { Content, headings } = await render(post);
 ---
 <Article post={post} headings={headings}>
   <!-- .mdx 文章里可以直接写这些组件，不用在文章里 import -->
-  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, Explainer }} />
+  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, SampleLab, Explainer }} />
 </Article>

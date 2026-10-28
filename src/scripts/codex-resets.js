@@ -5,6 +5,16 @@ let etag;
 let snapshot;
 let selectedDay;
 let visibleMonth;
+const cacheKey = 'kakarot:codex-resets:v1';
+let storageWarning = '';
+
+function saveCache(nextRequestAt) {
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ snapshot, etag, nextRequestAt }));
+  } catch {
+    storageWarning = '浏览器无法保存记录，下次打开仍需联网读取。';
+  }
+}
 
 const beijingDay = value => new Date(value).toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const eventDay = event => event.occurredOn || beijingDay(event.confirmedAt || event.createdAt);
@@ -240,8 +250,35 @@ async function refresh() {
   } catch {
     status.textContent = failureMessage || (snapshot ? '更新失败，当前显示上次读取的记录，稍后自动重试。' : '暂时无法读取 AIHOT，稍后自动重试。也可以前往 AIHOT 查看原始记录。');
   } finally {
+    saveCache(Date.now() + delay);
+    if (storageWarning) status.textContent += ` ${storageWarning}`;
     root.setAttribute('aria-busy', 'false');
     window.setTimeout(refresh, delay);
   }
 }
-refresh();
+function start() {
+  let nextRequestAt = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (saved) {
+      if (!Number.isFinite(saved.nextRequestAt)) throw new Error('Invalid cache time');
+      if (saved.snapshot) {
+        if (!Array.isArray(saved.snapshot.events)) throw new Error('Invalid cache records');
+        render(saved.snapshot);
+        snapshot = saved.snapshot;
+        etag = typeof saved.etag === 'string' ? saved.etag : undefined;
+      }
+      nextRequestAt = saved.nextRequestAt;
+    }
+  } catch {
+    storageWarning = '浏览器记录无法读取，本次将重新联网获取。';
+  }
+  const wait = Math.max(0, nextRequestAt - Date.now());
+  if (snapshot) status.textContent = '已显示浏览器保存的记录；以页面核对时间为准，后台按接口允许的时间更新。';
+  if (wait > 0) {
+    if (!snapshot) status.textContent = `尚无浏览器记录，约 ${Math.ceil(wait / 60000)} 分钟后按接口限制重新读取。`;
+    root.setAttribute('aria-busy', 'false');
+    window.setTimeout(refresh, wait);
+  } else refresh();
+}
+start();

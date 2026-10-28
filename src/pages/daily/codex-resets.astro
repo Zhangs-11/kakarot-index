@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import '../../styles/codex-resets.css';
+---
+<Base title="Codex 重置监控 · Kakarot Index" description="跟进 Tibo 公布的 Codex 额度重置与重置卡动态，区分预告、进行中和确认记录。">
+  <section class="section page reset-page">
+    <a class="text-link reset-back" href="/daily/">← AI 日报</a>
+    <PageHead eyebrow="Codex Monitor" title="Codex 重置监控" intro="关注 Tibo 的公开公告，跟进额度重置与重置卡动态。所有时间均为北京时间。" />
+    <p class="reset-notice">这里展示公开公告与核实记录，不代表你的个人账户已经到账。预计时间不等于确认完成。</p>
+    <p id="reset-status" class="reset-status" role="status">正在读取 AIHOT 的最新记录……</p>
+    <div id="reset-content" aria-busy="true"></div>
+    <noscript><p class="empty-state">请开启 JavaScript，或前往 <a class="text-link" href="https://aihot.news/codex-reset">AIHOT 查看重置记录 ↗</a></p></noscript>
+    <p class="daily-credit">数据来源：<a href="https://aihot.news/codex-reset" target="_blank" rel="noreferrer">AIHOT ↗</a>。页面打开期间每 10 分钟检查更新，本站不保存记录。重要信息请通过记录中的原帖核对。</p>
+  </section>
+</Base>
+<script src="../../scripts/codex-resets.js"></script>

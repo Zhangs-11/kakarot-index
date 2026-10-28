@@ -100,6 +100,10 @@ terms:
 
 AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费，对外商业用途或公开镜像需要书面授权。AIHOT 会拦截无头浏览器，用 Playwright 测这个页面时要在虚拟显示器里开有界面的浏览器（`xvfb-run`），不能改 User-Agent。
 
+## Codex 重置监控
+
+AI 日报页可进入 `/daily/codex-resets/`，通过月历查看 Tibo 的公开预告和历史确认记录，可切换月份、返回本月、点选日期查看原帖。已确认记录优先按核实日期归档，其次按确认帖日期；未确认记录按预告日期归档，日历标记不代表精确到账时间。浏览器直接读取 AIHOT 的完整历史接口 `/api/v1/codex-resets`，每 10 分钟通过 ETag 条件请求检查更新（完整历史读取不超过每 10 分钟一次），更正和撤回随完整快照更新；不保存数据或监控个人额度。读取失败时明确提示，已有记录保留并标注更新失败。页面在 `src/pages/daily/codex-resets.astro`，逻辑在 `src/scripts/codex-resets.js`，专用样式在 `src/styles/codex-resets.css`。
+
 ## 添加作品
 
 编辑 `src/content/works.yaml`，照着已有的条目加一项。`category` 决定放进哪一类：`tools` 是开发工具，`skills` 是 Agent Skills，`lab` 是互动作品，`services` 是作品与服务。`order` 决定同一类里的先后，越小越靠前。`url` 可以是外部链接，也可以是站内地址（如 `/preschool`）。

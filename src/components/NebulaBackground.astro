@@ -1,0 +1,55 @@
+<div class="nebula" aria-hidden="true">
+  <div class="nebula-field">
+    <div class="nebula-cloud cloud-violet"></div>
+    <div class="nebula-cloud cloud-amber"></div>
+    <svg class="nebula-ribbons" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="nebula-spectrum" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#8d7bff" stop-opacity="0" />
+          <stop offset=".35" stop-color="#8d7bff" />
+          <stop offset=".65" stop-color="#ffb547" />
+          <stop offset="1" stop-color="#ff5b2e" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      {Array.from({length: 9}, (_, i) => <path d={`M -120 ${740 + i * 16} C 220 ${180 + i * 24}, 710 ${1080 - i * 22}, 1040 ${340 + i * 12} S 1440 ${120 + i * 18}, 1600 260`} />)}
+    </svg>
+    <div class="nebula-stars">
+      {Array.from({length: 34}, (_, i) => <i style={`--x:${(i * 37 + 11) % 100}%;--y:${(i * 23 + 7) % 100}%;--delay:${-i * .7}s;--size:${i % 5 === 0 ? 3 : 1}px`}></i>)}
+    </div>
+  </div>
+</div>
+<style>
+  .nebula { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .72; }
+  .nebula-field { position: absolute; inset: -5%; transform: translate3d(var(--nebula-x, 0px), var(--nebula-y, 0px), 0); transition: transform 1.8s cubic-bezier(.2,.7,.2,1); }
+  .nebula-field::after { content: ''; position: absolute; inset: 0; background: radial-gradient(280px circle at var(--touch-x, -500px) var(--touch-y, -500px), #8d7bff20, transparent 75%); }
+  .nebula-cloud { position: absolute; width: 72%; height: 85%; border-radius: 50%; animation: nebula-breathe 18s ease-in-out infinite alternate; }
+  .cloud-violet { right: -18%; top: -20%; background: radial-gradient(ellipse, #8d7bff35, #7060dd12 40%, transparent 68%); }
+  .cloud-amber { left: -30%; bottom: -32%; background: radial-gradient(ellipse, #ffb54725, #ff5b2e0c 40%, transparent 68%); animation-delay: -9s; }
+  .nebula-ribbons { position: absolute; width: 100%; height: 100%; fill: none; stroke: url(#nebula-spectrum); stroke-width: .7; opacity: .22; animation: nebula-tide 24s ease-in-out infinite alternate; }
+  .nebula-stars { position: absolute; inset: 0; }
+  .nebula-stars i { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); background: var(--ink); border-radius: 50%; opacity: .2; box-shadow: 0 0 8px #8d7bff88; animation: nebula-twinkle 7s ease-in-out var(--delay) infinite alternate; }
+  @keyframes nebula-breathe { to { transform: translate(5%, 8%) scale(1.12); } }
+  @keyframes nebula-tide { to { transform: translateY(-4%) rotate(-4deg) scale(1.05); opacity: .4; } }
+  @keyframes nebula-twinkle { to { opacity: .65; transform: scale(1.3); } }
+  :global(.motion-paused) .nebula * { animation-play-state: paused; }
+  :global(.motion-paused) .nebula-field { transition: none; }
+  :global(:root[data-theme="light"]) .nebula { opacity: .48; }
+  @media (prefers-color-scheme: light) { :global(:root:not([data-theme="dark"])) .nebula { opacity: .48; } }
+  @media (max-width: 600px) { .nebula { opacity: .55; } .nebula-cloud { width: 120%; } .nebula-ribbons { opacity: .18; } }
+  @media (prefers-reduced-motion: reduce) { .nebula * { animation: none; transition: none; } .nebula-field { transform: none; } }
+</style>
+<script>
+  const field = document.querySelector<HTMLElement>('.nebula-field')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // 只移动装饰层，不拦截链接点击或触摸滚动。
+  window.addEventListener('pointermove', event => {
+    if (motion.matches || document.documentElement.classList.contains('motion-paused')) return;
+    field.style.setProperty('--nebula-x', `${(event.clientX / innerWidth - .5) * 32}px`);
+    field.style.setProperty('--nebula-y', `${(event.clientY / innerHeight - .5) * 24}px`);
+  }, { passive: true });
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || motion.matches || document.documentElement.classList.contains('motion-paused')) return;
+    field.style.setProperty('--touch-x', `${event.clientX + innerWidth * .05}px`);
+    field.style.setProperty('--touch-y', `${event.clientY + innerHeight * .05}px`);
+  }, { passive: true });
+</script>

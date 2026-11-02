@@ -3,12 +3,14 @@ import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import PostList from '../components/PostList.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
+import NebulaBackground from '../components/NebulaBackground.astro';
 import { getPublishedPosts } from '../lib/content';
 
 // 首页「最近更新」：最新的 4 篇文章
 const latest = (await getPublishedPosts()).slice(0, 4);
 ---
 <Base title="Kakarot Index · 把好奇心，做成能用的东西。" description="Kakarot Index：个人项目、作品、文章与网络入口。">
+      <NebulaBackground slot="background" />
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
           <div class="hero-grid"></div>

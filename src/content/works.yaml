@@ -19,6 +19,33 @@
   tags: [Go, Agent Skill, Claude Code Plugin]
   order: 2
 
+- id: ai-daily-feishu
+  category: tools
+  name: AI 日报飞书推送
+  kind: 自动化工具
+  description: 通过 GitHub Actions 每天北京时间 09:00 将 AIHOT 日报推送到飞书群，周一额外汇总近三日动态。可在自己的仓库配置机器人并运行。
+  url: https://github.com/Zhangs-11/ai-daily-feishu
+  tags: [GitHub Actions, 飞书机器人, AI 日报]
+  order: 3
+
+- id: ppt-order-workflow
+  category: skills
+  name: ppt-order-workflow
+  kind: 演示文稿工作流
+  description: 整理 PPT 制作中的需求、报价、样稿和交付步骤，逐项检查源文件的可编辑范围，让制作与验收有据可查。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/ppt-order-workflow
+  tags: [PPT 制作, 需求确认, 交付检查]
+  order: 9
+
+- id: story-video-workflow
+  category: skills
+  name: story-video-workflow
+  kind: 视频创作工作流
+  description: 围绕历史与真实人物故事，组织史料核对、文案、配音、分镜和剪映草稿制作，并分别检查素材与成片。
+  url: https://github.com/Zhangs-11/zs-skills/tree/main/story-video-workflow
+  tags: [事实核对, 分镜, 视频制作]
+  order: 10
+
 - id: steelman-before-answer
   category: skills
   name: steelman-before-answer

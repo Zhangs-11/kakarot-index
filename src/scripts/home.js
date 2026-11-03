@@ -1,4 +1,7 @@
 import { root, reducedMotion, finePointer, isPaused, currentTheme } from './env.js';
+import { energy, startEnergyField, playIgnition } from './ignition.js';
+
+playIgnition(startEnergyField(document.querySelector('.hero')));
 
 // 暂停动效
 const motionButton = document.querySelector('.motion-toggle');
@@ -182,6 +185,8 @@ function release() {
     clearTimeout(labelTimer);
     labelTimer = setTimeout(() => { readoutLabel.textContent = labelText; }, 1800);
   }
+  energy.burstAt = performance.now() / 1000;
+  energy.burstPower = 0.35 + power * 0.65;
   charge = 0;
   restUntil = performance.now() + 900;
 }
@@ -206,6 +211,8 @@ function frame(now) {
   const level = Math.round(charge * 9001);
   const over = level >= 9000;
   readout.textContent = String(level).padStart(4, '0');
+  energy.charge = charge;
+  energy.over += ((over ? 1 : 0) - energy.over) * Math.min(dt * 5, 1);
   aura.classList.toggle('over', over);
   aura.style.setProperty('--charge', charge.toFixed(3));
 

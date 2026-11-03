@@ -11,8 +11,26 @@ const latest = (await getPublishedPosts()).slice(0, 4);
 ---
 <Base title="Kakarot Index · 把好奇心，做成能用的东西。" description="Kakarot Index：个人项目、作品、文章与网络入口。">
       <NebulaBackground slot="background" />
+      <!-- 开场：每个浏览器会话只播一次；已播过或系统要求减少动效时直接跳过。放在 main 外面，才能盖住导航栏 -->
+      <Fragment slot="background">
+      <script is:inline>
+        try { if (sessionStorage.getItem('ignited') || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ignited'); else { document.documentElement.classList.add('igniting'); setTimeout(() => document.documentElement.classList.remove('igniting'), 6000); } } catch (e) { document.documentElement.classList.add('ignited'); }
+      </script>
+      <noscript><style>.ignition { display: none; }</style></noscript>
+      <div class="ignition" aria-hidden="true">
+        <div class="ign-half ign-top"></div>
+        <div class="ign-half ign-bottom"></div>
+        <div class="ign-core">
+          <span class="ign-label">POWER LEVEL</span>
+          <strong>0000</strong>
+          <i class="ign-line"></i>
+          <small>点击跳过</small>
+        </div>
+      </div>
+      </Fragment>
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
+          <canvas class="hero-shader"></canvas>
           <div class="hero-grid"></div>
           <div class="hero-word">KAKAROT</div>
         </div>

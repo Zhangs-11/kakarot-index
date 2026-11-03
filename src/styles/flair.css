@@ -248,3 +248,177 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--violet) 
 
 /* 作品卡用了 3D 倾斜，backdrop-filter 会把 3D 压平，这里去掉 */
 .work-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ===== 第二层：更强烈的视觉 ===== */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root {
+  --blob-1: rgba(141, 123, 255, 0.62);
+  --blob-2: rgba(255, 91, 46, 0.42);
+  --blob-3: rgba(215, 255, 58, 0.24);
+  --blob-4: rgba(34, 195, 154, 0.32);
+  --card-fill: rgba(14, 13, 21, 0.86);
+  --rainbow: conic-gradient(from var(--angle), #ff5b2e, #ffb547, #d7ff3a, #22c39a, #8d7bff, #ff5b2e);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --card-fill: rgba(255, 253, 248, 0.86); }
+}
+:root[data-theme="light"] { --card-fill: rgba(255, 253, 248, 0.86); }
+
+/* 内页顶部一大片光晕，托住大标题 */
+.page { position: relative; }
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 760px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 60% at 78% 18%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 12% 30%, color-mix(in srgb, var(--orange) 16%, transparent), transparent 70%);
+}
+
+/* 内页大标题：超大字号、渐变填充、从左往右扫出来 */
+.page-head { position: relative; isolation: isolate; padding-bottom: 8px; }
+
+.page-head h1 {
+  font-size: clamp(60px, 11vw, 160px);
+  line-height: 1;
+  padding-bottom: 0.08em;
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 26%, var(--violet) 44%, var(--orange) 58%, var(--amber) 68%, var(--ink) 86%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: title-in 1.4s var(--ease) both, title-sheen 7s var(--ease) 1.4s infinite;
+}
+
+@keyframes title-in {
+  from { clip-path: inset(-20% 100% -30% -10%); filter: blur(16px); translate: 0 24px; }
+  to { clip-path: inset(-20% -10% -30% -10%); filter: blur(0); translate: 0 0; }
+}
+
+.page-head .eyebrow { animation: fade-up 0.9s var(--ease) both; }
+.page-head .page-intro { animation: fade-up 1s var(--ease) 0.5s both; }
+.page-head::after { animation: aura-shift 4s linear infinite alternate, grow-in 1s var(--ease) 0.8s both; transform-origin: left; }
+
+@keyframes fade-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes grow-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 背后的巨型描边字，慢慢横向漂移 */
+.page-mark {
+  position: absolute;
+  left: -0.04em;
+  top: -0.42em;
+  z-index: -2;
+  font-family: var(--sans);
+  font-size: clamp(96px, 19vw, 300px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 13%, transparent);
+  pointer-events: none;
+  user-select: none;
+  animation: mark-drift 20s ease-in-out infinite alternate;
+}
+@keyframes mark-drift { to { translate: -5vw 0; } }
+
+/* 右上角的发光圆环：一圈彩虹细环慢慢转，中间一团呼吸的彩色光 */
+.page-orb {
+  position: absolute;
+  top: clamp(-190px, -13vw, -60px);
+  right: clamp(-60px, -2vw, 0px);
+  z-index: -1;
+  width: clamp(220px, 28vw, 420px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--violet) 60%, transparent));
+  animation: fade-up 1.6s var(--ease) 0.2s both;
+}
+.page-orb i, .page-orb b { position: absolute; border-radius: 50%; }
+.page-orb i {
+  inset: 0;
+  background: conic-gradient(#ff5b2e, #ffb547, #d7ff3a, #22c39a, #8d7bff, #ff5b2e);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: spin 10s linear infinite;
+}
+.page-orb b {
+  inset: 16%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), transparent 38%),
+    conic-gradient(#8d7bff, #ff5b2e, #ffb547, #d7ff3a, #22c39a, #8d7bff);
+  filter: blur(30px);
+  opacity: 0.6;
+  animation: spin 16s linear infinite reverse, orb-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes orb-breathe { from { scale: 0.88; opacity: 0.45; } to { scale: 1.12; opacity: 0.7; } }
+
+/* 文章页标题背后也托一团光 */
+.article-head { position: relative; isolation: isolate; }
+.article-head::before {
+  content: "";
+  position: absolute;
+  inset: -80px -10% auto -10%;
+  height: 420px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(50% 60% at 30% 40%, color-mix(in srgb, var(--violet) 24%, transparent), transparent 70%);
+}
+.article-head h1 { animation: title-in 1.4s var(--ease) both, title-sheen 7s var(--ease) 1.4s infinite; }
+
+/* 卡片：一圈若隐若现的边，悬停时变成旋转的彩虹光边 */
+.post-row,
+.work-item,
+.offer-card,
+.stack-card,
+.tl-card,
+.map-step,
+.next-post,
+.network-link,
+.cs-option {
+  border-color: transparent;
+  background:
+    var(--glass) padding-box,
+    linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
+    conic-gradient(from var(--angle), var(--line-strong), var(--line) 25%, var(--line) 70%, var(--line-strong)) border-box;
+}
+.map-step.upcoming, .next-post.upcoming { border-color: var(--line-strong); background: none; }
+
+.post-row:hover,
+.work-item:hover,
+.offer-card:hover,
+.stack-card:hover,
+.tl-card:hover,
+a.map-step:hover,
+a.next-post:hover,
+.network-link:hover,
+.cs-option:hover {
+  border-color: transparent;
+  background:
+    var(--glass) padding-box,
+    linear-gradient(var(--card-fill), var(--card-fill)) padding-box,
+    var(--rainbow) border-box;
+  animation: border-spin 2.6s linear infinite;
+}
+@keyframes border-spin { to { --angle: 360deg; } }
+
+/* 卡片进入视口时依次升起（类名由 global.js 加上） */
+.rise {
+  opacity: 0;
+  translate: 0 40px;
+  transition: opacity 0.9s var(--ease) var(--rise-delay, 0ms), translate 1s var(--ease) var(--rise-delay, 0ms), transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.3s;
+}
+.rise.visible { opacity: 1; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head h1, .article-head h1, .page-head .eyebrow, .page-head .page-intro, .page-head::after, .page-mark, .page-orb, .page-orb i, .page-orb b { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .page-orb { top: -120px; right: -120px; width: 260px; opacity: 0.55; }
+  .page-mark { top: -0.3em; }
+}

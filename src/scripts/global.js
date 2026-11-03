@@ -52,6 +52,19 @@ const revealObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.08 });
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
+// 卡片进入视口时依次升起；同一组里按顺序错开一点
+if (!reducedMotion) {
+  const cards = document.querySelectorAll('.post-row, .work-item, .offer-card, .stack-card, .tl-card, .map-step, .next-post, .cs-axes li, .network-link, .think, .quiz, .lab, .confusing');
+  cards.forEach(card => {
+    if (card.closest('.reveal')) return;
+    const item = card.closest('li') || card;
+    const index = [...item.parentElement.children].indexOf(item);
+    card.style.setProperty('--rise-delay', `${Math.min(index, 6) * 70}ms`);
+    card.classList.add('rise');
+    revealObserver.observe(card);
+  });
+}
+
 if (finePointer && !reducedMotion) {
   // 背景光斑跟随鼠标
   const glow = document.querySelector('.cursor-glow');

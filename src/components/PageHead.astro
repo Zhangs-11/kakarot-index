@@ -8,6 +8,9 @@ interface Props {
 const { eyebrow, title, intro } = Astro.props;
 ---
 <header class="page-head">
+  <!-- 背后的大号描边字和发光圆环只做装饰 -->
+  <span class="page-mark" aria-hidden="true">{eyebrow}</span>
+  <span class="page-orb" aria-hidden="true"><i></i><b></b></span>
   <p class="eyebrow"><span class="pulse"></span>{eyebrow}</p>
   <h1>{title}</h1>
   {intro && <p class="page-intro">{intro}</p>}

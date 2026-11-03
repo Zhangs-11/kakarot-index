@@ -270,13 +270,17 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--violet) 
 .page::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
+  top: 0;
+  left: 50%;
+  width: 100vw;
   height: 760px;
+  margin-left: -50vw;
   z-index: -1;
   pointer-events: none;
+  /* 撑满整个视口宽度，光晕在盒子边缘之前就完全淡掉，避免出现方框边 */
   background:
-    radial-gradient(50% 60% at 78% 18%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 70%),
-    radial-gradient(40% 50% at 12% 30%, color-mix(in srgb, var(--orange) 16%, transparent), transparent 70%);
+    radial-gradient(34% 46% at 74% 20%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 100%),
+    radial-gradient(28% 40% at 16% 32%, color-mix(in srgb, var(--orange) 16%, transparent), transparent 100%);
 }
 
 /* 内页大标题：超大字号、渐变填充、从左往右扫出来 */

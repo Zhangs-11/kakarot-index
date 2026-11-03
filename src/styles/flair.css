@@ -1,0 +1,250 @@
+/* 全站视觉层：极光背景、玻璃卡片、标题光泽和细节动效；只加样式，不改页面结构和功能 */
+:root {
+  --blob-1: rgba(141, 123, 255, 0.5);
+  --blob-2: rgba(255, 91, 46, 0.34);
+  --blob-3: rgba(215, 255, 58, 0.2);
+  --blob-4: rgba(34, 195, 154, 0.26);
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 60%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --lift: 0 28px 70px -36px rgba(141, 123, 255, 0.55), 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+  --dot: rgba(255, 255, 255, 0.07);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --blob-1: rgba(91, 69, 224, 0.22);
+    --blob-2: rgba(232, 70, 28, 0.18);
+    --blob-3: rgba(108, 143, 0, 0.16);
+    --blob-4: rgba(0, 150, 120, 0.14);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.35) 60%);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --lift: 0 28px 60px -34px rgba(91, 69, 224, 0.35), 0 10px 24px -18px rgba(40, 30, 10, 0.25);
+    --dot: rgba(20, 16, 10, 0.07);
+  }
+}
+
+:root[data-theme="light"] {
+  --blob-1: rgba(91, 69, 224, 0.22);
+  --blob-2: rgba(232, 70, 28, 0.18);
+  --blob-3: rgba(108, 143, 0, 0.16);
+  --blob-4: rgba(0, 150, 120, 0.14);
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.35) 60%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --lift: 0 28px 60px -34px rgba(91, 69, 224, 0.35), 0 10px 24px -18px rgba(40, 30, 10, 0.25);
+  --dot: rgba(20, 16, 10, 0.07);
+}
+
+/* 极光背景：四团慢慢漂移的光斑，加一层往下渐隐的点阵；放在所有内容后面 */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  inset: -20vmax;
+  background:
+    radial-gradient(48vmax 36vmax at 32% 10%, var(--blob-1), transparent 70%),
+    radial-gradient(34vmax 30vmax at 86% 18%, var(--blob-2), transparent 70%),
+    radial-gradient(40vmax 34vmax at 70% 92%, var(--blob-3), transparent 70%),
+    radial-gradient(30vmax 26vmax at 10% 80%, var(--blob-4), transparent 70%);
+  filter: blur(20px) saturate(120%);
+  animation: aurora-drift 36s ease-in-out infinite alternate;
+}
+
+body::after {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.5) 40vh, transparent 85vh);
+  mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.5) 40vh, transparent 85vh);
+}
+
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.06); }
+  100% { transform: translate3d(-3vmax, 2vmax, 0) rotate(-6deg) scale(1.02); }
+}
+
+/* 顶部导航：更通透的玻璃，底边一条极光细线，当前页下方亮一个光点 */
+.site-header {
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 18px 50px -24px rgba(0, 0, 0, 0.55);
+}
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 1px;
+  background: var(--aura);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.site-header nav a { position: relative; }
+.site-header nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+}
+
+/* 页面大标题：文字带一层缓慢流动的光泽，下方一段极光短线 */
+.page-head { position: relative; }
+
+.page-head h1,
+.article-head h1 {
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 40%, var(--violet) 55%, var(--orange) 70%, var(--ink) 85%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: title-sheen 9s var(--ease) infinite;
+}
+
+@keyframes title-sheen {
+  0%, 30% { background-position: 100% 0; }
+  70%, 100% { background-position: 0 0; }
+}
+
+.page-head::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 28px;
+  border-radius: 3px;
+  background: var(--aura);
+  background-size: 200% 100%;
+  animation: aura-shift 4s linear infinite alternate;
+}
+
+/* 卡片：统一成带高光边的玻璃，悬停时浮起并透出紫色光晕 */
+.post-row,
+.network-link,
+.work-card,
+.work-item,
+.offer-card,
+.stack-card,
+.tl-card,
+.map-step,
+.next-post,
+.notes-card,
+.daily-lead,
+.github-profile,
+.terminal,
+.lesson-feature,
+.think,
+.quiz,
+.lab,
+.confusing,
+.cs-axes li,
+.cs-card,
+.cs-option,
+.article-feedback,
+.placeholder-block {
+  background-image: var(--glass);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.3s, background-color 0.3s;
+}
+
+.post-row:hover,
+.network-link:hover,
+.work-card:hover,
+.work-item:hover,
+.offer-card:hover,
+.stack-card:hover,
+.tl-card:hover,
+a.map-step:hover,
+a.next-post:hover,
+.cs-option:hover {
+  box-shadow: var(--glass-edge), var(--lift);
+}
+
+/* 分节小标题前的序号线换成极光色 */
+.eyebrow .index::after { background: var(--aura); }
+
+/* 主按钮：悬停时有一道光从左扫到右 */
+.cta { position: relative; overflow: hidden; isolation: isolate; }
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease);
+}
+.cta:hover::after { transform: translateX(120%); }
+
+/* 正文：二级标题上方一段极光短线，引用块和表格更精致 */
+.prose h2::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-bottom: 16px;
+  border-radius: 3px;
+  background: var(--aura);
+}
+
+.prose blockquote {
+  padding: 14px 20px;
+  border-left-width: 3px;
+  border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--lime) 6%, transparent);
+}
+
+.prose table {
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.prose th { background: var(--surface-2); color: var(--ink); }
+.prose tr:hover td { background: var(--surface); }
+
+.prose img[src$=".svg"] { box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.7); border-radius: 20px; }
+
+/* 页脚：顶上一条渐隐的极光线 */
+footer { position: relative; }
+footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--violet), var(--orange), var(--lime), transparent);
+  opacity: 0.5;
+}
+
+/* 滚动条与选中文字 */
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--violet) 60%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 10px; background: linear-gradient(var(--violet), var(--orange)) padding-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .page-head h1, .article-head h1, .page-head::after { animation: none; }
+}
+
+@media (max-width: 640px) {
+  body::before { filter: blur(14px); }
+  .site-header::after { left: 12%; right: 12%; }
+}
+
+/* 作品卡用了 3D 倾斜，backdrop-filter 会把 3D 压平，这里去掉 */
+.work-card { -webkit-backdrop-filter: none; backdrop-filter: none; }

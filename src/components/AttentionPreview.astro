@@ -1,0 +1,21 @@
+<fieldset class="mask">
+  <legend>GPT 预测下一个词时，能看见哪些词？</legend>
+  <div class="tokens">
+    {['我','喜欢','写','代码'].map((word, index) => (
+      <label><input type="radio" name="attention-position" checked={index === 1} /><span>{word}</span></label>
+    ))}
+  </div>
+  <p>选择一个词。亮起的是模型在这个位置能读取的内容。</p>
+</fieldset>
+<style>
+  .mask {min-width:0;padding:18px 0 0;border:0;}
+  legend {font-size:clamp(17px,2vw,23px);font-weight:700;}
+  .tokens {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+  label {position:relative;cursor:pointer;}
+  input {position:absolute;opacity:0;}
+  span {display:grid;place-items:center;min-height:58px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink-3);font-weight:700;}
+  label:has(:checked) span,label:has(~ label :checked) span {background:color-mix(in srgb,var(--lime) 17%,var(--bg-2));color:var(--ink);}
+  input:checked + span {border-color:var(--lime);box-shadow:inset 0 -3px var(--lime);}
+  input:focus-visible + span {outline:2px solid var(--ink);outline-offset:2px;}
+  p {font-size:14px;line-height:1.6;color:var(--ink-2);margin-top:10px;}
+</style>

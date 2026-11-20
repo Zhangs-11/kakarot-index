@@ -1,0 +1,70 @@
+<section class="contributions" id="pull-requests" aria-labelledby="pr-title">
+  <header>
+    <div><h2 id="pr-title">最近的 PR</h2><p>我在公开项目中提交的代码更改，按最近更新排列。</p></div>
+    <a href="https://github.com/pulls?q=is%3Apr+is%3Apublic+author%3AZhangs-11+sort%3Aupdated-desc">查看全部 ↗</a>
+  </header>
+  <p class="feedback" role="status">正在读取 GitHub 动态……</p>
+  <ol></ol>
+  <template>
+    <li><a class="entry">
+      <svg class="branch" viewBox="0 0 180 98" fill="none" aria-hidden="true">
+        <path class="rail" d="M-5 78H185 M-5 25H185"/>
+        <path class="fork" d="M8 78H38C66 78 55 25 90 25H173"/>
+        <circle cx="38" cy="78" r="5"/><circle cx="105" cy="25" r="5"/><circle cx="167" cy="25" r="5"/>
+      </svg>
+      <div class="details"><small></small><strong></strong></div>
+      <div class="activity"><span class="state"></span><time></time></div>
+    </a></li>
+  </template>
+</section>
+<script>
+  const panel = document.querySelector<HTMLElement>('#pull-requests')!;
+  const feedback = panel.querySelector<HTMLElement>('.feedback')!;
+  const template = panel.querySelector('template')!;
+  async function showActivity() {
+    const response = await fetch('https://api.github.com/search/issues?q=is%3Apr%20author%3AZhangs-11%20is%3Apublic&sort=updated&order=desc&per_page=5');
+    if (!response.ok) throw new Error(String(response.status));
+    const { items } = await response.json();
+    const date = new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Shanghai'});
+    for (const pr of items) {
+      const url = new URL(pr.html_url);
+      if (url.origin !== 'https://github.com') continue;
+      const row = template.content.cloneNode(true) as DocumentFragment;
+      const state = row.querySelector<HTMLElement>('.state')!;
+      const time = row.querySelector('time')!;
+      row.querySelector('a')!.href = url.href;
+      row.querySelector('small')!.textContent = url.pathname.split('/').slice(1,3).join('/') + ' · #' + pr.number;
+      row.querySelector('strong')!.textContent = pr.title;
+      const status = pr.pull_request.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : pr.draft ? 'draft' : 'open';
+      state.dataset.state = status;
+      state.textContent = {merged:'已合并', closed:'已关闭', draft:'草稿', open:'开放中'}[status];
+      time.dateTime = pr.updated_at;
+      time.textContent = date.format(new Date(pr.updated_at));
+      panel.querySelector('ol')!.append(row);
+    }
+    feedback.hidden = items.length > 0;
+    if (!items.length) feedback.textContent = '目前没有公开 PR。';
+  }
+  showActivity().catch(() => { feedback.textContent = '暂时无法读取动态，可通过「查看全部」在 GitHub 浏览。'; });
+</script>
+<style>
+  .contributions {scroll-margin-top:6rem;margin-bottom:clamp(36px,6vw,80px);padding:clamp(20px,3.5vw,48px);border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--violet) 15%,transparent),transparent 58%),var(--bg-2);}
+  header,.entry {display:flex;align-items:center;justify-content:space-between;gap:18px;}
+  header {flex-wrap:wrap;margin-bottom:22px;} h2 {font-size:clamp(28px,3.5vw,48px);letter-spacing:-.04em;}
+  header p,.feedback {color:var(--ink-2);line-height:1.7;margin-top:8px;} header a {color:var(--lime);}
+  ol {list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 20px;}
+  li {min-width:0;} li:first-child {grid-row:span 4;}
+  .entry {position:relative;overflow:hidden;padding:14px 8px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);height:100%;transition:background .2s;}
+  .entry:hover,.entry:focus-visible {background:var(--surface-2);}
+  .branch {display:none;}
+  li:first-child .entry {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:20px;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,42px);background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--violet) 30%,transparent),transparent 75%),var(--bg-2);}
+  li:first-child .branch {display:block;width:75%;max-height:125px;align-self:flex-end;margin-bottom:auto;color:var(--violet);stroke:currentColor;stroke-width:2;}
+  .rail {opacity:.2;} .branch circle {fill:var(--bg-2);} .fork {stroke-dasharray:240;stroke-dashoffset:0;}
+  @media(prefers-reduced-motion:no-preference){li:first-child .entry:is(:hover,:focus-visible) .fork {animation:trace .85s ease-out;} @keyframes trace {from{stroke-dashoffset:240;}}}
+  li:first-child strong {font-size:clamp(23px,2.3vw,36px);line-height:1.2;letter-spacing:-.035em;}
+  li:first-child .activity {display:flex;align-items:center;justify-content:space-between;}
+  .details,.activity {display:grid;gap:6px;} .details {min-width:0;overflow-wrap:anywhere;} strong {font-size:clamp(16px,2vw,21px);line-height:1.4;}
+  small,time {font:12px var(--mono);color:var(--ink-2);} .activity {justify-items:end;flex:none;}
+  .state {font-size:13px;color:var(--ink-2);} .state::before {content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;} [data-state=merged]{color:var(--violet);} [data-state=open]{color:var(--lime);}
+  @media(max-width:850px){ol{grid-template-columns:1fr;}li:first-child{grid-row:auto;}li:first-child .branch{width:118px;height:50px;} .entry {display:grid;gap:10px;} .activity {display:flex;align-items:center;gap:12px;}}
+</style>

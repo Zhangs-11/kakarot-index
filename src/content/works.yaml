@@ -6,7 +6,7 @@
   name: codex-draft-inbox
   kind: macOS 应用
   description: macOS 菜单栏里的 Codex 与 Claude Code 会话草稿待办。Python 同步引擎配原生 SwiftUI 菜单栏应用，任务状态本地持久保存。
-  url: https://github.com/Zhangs-11/codex-draft-inbox
+  url: /#inbox
   tags: [Python, SwiftUI, macOS]
   order: 1
 

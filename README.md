@@ -1,6 +1,6 @@
 # Kakarot Index
 
-个人网站，线上地址 https://kakarot-index.kakarot-space.workers.dev/ 。用 [Astro](https://docs.astro.build/zh-cn/) 生成静态页面，部署到 Cloudflare Workers。
+个人网站，线上地址 https://kakarotlab.pages.dev/ 。用 [Astro](https://docs.astro.build/zh-cn/) 生成静态页面，部署到 Cloudflare Workers。
 
 ## 日常维护
 

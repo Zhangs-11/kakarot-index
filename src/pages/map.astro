@@ -17,7 +17,7 @@ const lanes = columns.map(column => {
 const total = posts.length;
 const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minutes, 0);
 ---
-<Base title="学习地图 · Kakarot Index" description="四个栏目的文章按先后排成一条线：从 Transformer 讲到 Agent，每一篇接着上一篇。">
+<Base title="学习地图 · Kakarot Index" description="四个栏目的笔记按先后排成一条线：从 Transformer 讲到 Agent，每一篇接着上一篇。">
   <section class="section page">
     <PageHead eyebrow="Learning map" title="学习地图" intro={`四个栏目，从 Transformer 讲到 Agent。按顺序读，每一篇都接着上一篇。目前 ${total} 篇，读完大约 ${minutes} 分钟。`} />
 

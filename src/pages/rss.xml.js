@@ -6,7 +6,7 @@ export async function GET(context) {
   const posts = await getPublishedPosts();
   return rss({
     title: 'Kakarot Index',
-    description: 'Kakarot 关于 AI Agent 开发、工具与实践的文章。',
+    description: 'Kakarot 关于 AI Agent 开发、工具与实践的笔记。',
     site: context.site,
     items: posts.map(post => ({
       title: post.data.title,

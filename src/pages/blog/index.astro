@@ -7,17 +7,28 @@ import { getPublishedPosts } from '../../lib/content';
 import { columns } from '../../data/columns.js';
 
 const posts = await getPublishedPosts();
+const historyCount = posts.filter(post => post.data.column === 'history').length;
+const agentCount = posts.filter(post => post.data.column === 'agent').length;
 ---
-<Base title="文章 · Kakarot Index" description="Kakarot 的 AI 技术文章：AI 发展史、Agent 原理、源码拆解和新技术速览。">
+<Base title="笔记 · Kakarot Index" description="Kakarot 的 AI 技术笔记：AI 发展史、Agent 原理、源码拆解和新技术速览。">
   <section class="section page">
-    <PageHead eyebrow="Notes" title="文章" intro="从 Transformer 讲到 Agent：技术怎么来的，原理怎么工作，代码怎么实现。" />
+    <PageHead eyebrow="Notes" title="笔记" intro="从 Transformer 讲到 Agent：技术怎么来的，原理怎么工作，代码怎么实现。" />
 
     <section class="learning-entry">
-      <div><small>Transformer 学习地图</small><h2>第一次读，从这里开始。</h2><p>从注意力出发，跟着图解与交互实验，一步步走到 GPT 怎样预测下一个词。</p><a class="text-link" href="/map/">打开学习地图 →</a></div>
+      <div class="learning-entry-copy">
+        <small>系统学习地图 · Transformer → Agent</small>
+        <h2>第一次读，从这里开始。</h2>
+        <p>按先后顺序串联成两条主线：先从注意力机制走完 GPT 解码器，再拆开 Function Calling、MCP、RAG 与上下文记忆，每篇都配动画讲解或交互实验。</p>
+        <div class="learning-routes">
+          <a class="route-pill" href="/map/#history"><span>01</span>AI 发展史 · {historyCount} 篇</a>
+          <a class="route-pill route-pill-accent" href="/map/#agent"><span>02</span>Agent 原理 · {agentCount} 篇</a>
+        </div>
+        <a class="text-link" href="/map/">打开完整学习地图 →</a>
+      </div>
       <AttentionPreview />
     </section>
     <div class="blog-columns" id="blog-columns">
-      <div class="tl-tabs" role="tablist" aria-label="文章栏目">
+      <div class="tl-tabs" role="tablist" aria-label="笔记栏目">
         <button class="tl-tab" type="button" role="tab" aria-selected="true" data-column="">全部<small>{posts.length}</small></button>
         {columns.map(column => (
           <button class="tl-tab" type="button" role="tab" aria-selected="false" data-column={column.id}>{column.name}<small>{posts.filter(post => post.data.column === column.id).length}</small></button>
@@ -26,18 +37,25 @@ const posts = await getPublishedPosts();
       {columns.map(column => <p class="column-intro" data-column={column.id} hidden>{column.intro}</p>)}
     </div>
 
-    <PostList posts={posts} empty="第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。" />
-    <p class="empty-state column-empty" hidden>这个栏目的第一篇文章正在写，可以先通过 RSS 订阅，更新时第一时间收到。</p>
+    <PostList posts={posts} empty="第一篇笔记正在写，可以先通过 RSS 订阅，更新时第一时间收到。" />
+    <p class="empty-state column-empty" hidden>这个栏目的第一篇笔记正在写，可以先通过 RSS 订阅，更新时第一时间收到。</p>
   </section>
 </Base>
 
 <script src="../../scripts/blog.js"></script>
 <style>
-  .learning-entry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; margin:28px 0; padding:clamp(22px,4vw,48px); border-radius:var(--radius); border:1px solid var(--line); background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--violet) 22%,transparent),transparent 65%),var(--surface); color:var(--ink); text-decoration:none; }
-  .learning-entry h2 {font-size:clamp(24px,3vw,42px);margin:8px 0;} .learning-entry p {color:var(--ink-2);line-height:1.75;} .learning-entry strong {color:var(--lime);}
-</style>
-<style>
-  .learning-entry {display:grid;grid-template-columns:1fr minmax(0,.9fr);gap:clamp(24px,5vw,80px);}
-  .learning-entry a {display:inline-flex;align-items:center;min-height:44px;margin-top:10px;}
+  .learning-entry { display:grid; grid-template-columns:1fr minmax(0,.9fr); gap:clamp(24px,5vw,80px); align-items:center; margin:28px 0; padding:clamp(22px,4vw,48px); border-radius:var(--radius); border:1px solid var(--line); background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--violet) 22%,transparent),transparent 65%),radial-gradient(ellipse at 0% 100%,color-mix(in srgb,var(--lime) 10%,transparent),transparent 55%),var(--surface); color:var(--ink); }
+  .learning-entry small { display:inline-block; font-family:var(--mono); font-size:12px; letter-spacing:0.06em; color:var(--ink-3); text-transform:uppercase; }
+  .learning-entry h2 { font-size:clamp(24px,3vw,42px); margin:10px 0 12px; line-height:1.15; }
+  .learning-entry p { color:var(--ink-2); line-height:1.78; margin:0; }
+  .learning-entry strong { color:var(--lime); }
+  .learning-routes { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .route-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--line-strong); border-radius:999px; background:var(--surface-2); color:var(--ink-2); font-size:13px; text-decoration:none; transition:border-color .25s, color .25s, transform .25s, background-color .25s; }
+  .route-pill span { font-family:var(--mono); font-size:11px; color:var(--ink-3); }
+  .route-pill:hover { border-color:var(--ink-3); color:var(--ink); transform:translateY(-1px); }
+  .route-pill-accent { border-color:color-mix(in srgb,var(--lime) 45%,var(--line)); background:color-mix(in srgb,var(--lime) 10%,var(--surface-2)); color:var(--ink); }
+  .route-pill-accent span { color:var(--lime); }
+  .route-pill-accent:hover { border-color:var(--lime); }
+  .learning-entry .text-link { display:inline-flex; align-items:center; min-height:44px; margin-top:14px; }
   @media(max-width:780px){.learning-entry{grid-template-columns:1fr;}}
 </style>

@@ -32,7 +32,7 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
 <Base title={`${title} · Kakarot Index`} description={description} type="article" image={image} imageAlt={image ? title : undefined}>
   <article class="article">
     <header class="article-head">
-      <a class="back-link" href="/blog/">← 全部文章</a>
+      <a class="back-link" href="/blog/">← 全部笔记</a>
       <p class="article-meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
@@ -46,7 +46,7 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
     </header>
 
     {showNav && (
-      <nav class="toc" aria-label="目录和本栏目文章">
+      <nav class="toc" aria-label="目录和本栏目笔记">
         <button type="button" class="toc-toggle" aria-expanded="false">
           <span>目录</span><strong class="toc-current">{sections[0]?.text ?? columnLabel}</strong>
         </button>
@@ -127,14 +127,14 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
       <aside class="article-feedback">
         <div>
           <p class="notes-title">读完有话说</p>
-          <p>哪里没讲清楚、哪里讲错了，或者想接着聊，直接在微信上找我。文章更新也会发在公众号，微信里搜 <strong>卡卡罗特学AI</strong>。</p>
+          <p>哪里没讲清楚、哪里讲错了，或者想接着聊，直接在微信上找我。笔记更新也会发在公众号，微信里搜 <strong>卡卡罗特学AI</strong>。</p>
         </div>
         <figure>
           <img src="/assets/wechat-qr.jpg" alt="Kakarot 的个人微信二维码" width="724" height="675" loading="lazy" />
           <figcaption>扫码加微信</figcaption>
         </figure>
       </aside>
-      <a class="back-link article-back" href="/blog/">← 全部文章</a>
+      <a class="back-link article-back" href="/blog/">← 全部笔记</a>
     </div>
   </article>
 </Base>

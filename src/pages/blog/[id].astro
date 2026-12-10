@@ -12,6 +12,7 @@ import Explainer from '../../components/learn/Explainer.astro';
 import NormLab from '../../components/learn/NormLab.astro';
 import SampleLab from '../../components/learn/SampleLab.astro';
 import ToolCallLab from '../../components/learn/ToolCallLab.astro';
+import McpLab from '../../components/learn/McpLab.astro';
 import RagChunkLab from '../../components/learn/RagChunkLab.astro';
 import ContextWindowLab from '../../components/learn/ContextWindowLab.astro';
 import { getPublishedPosts } from '../../lib/content';
@@ -26,5 +27,5 @@ const { Content, headings } = await render(post);
 ---
 <Article post={post} headings={headings}>
   <!-- .mdx 文章里可以直接写这些组件，不用在文章里 import -->
-  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, SampleLab, ToolCallLab, RagChunkLab, ContextWindowLab, Explainer }} />
+  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, SampleLab, ToolCallLab, McpLab, RagChunkLab, ContextWindowLab, Explainer }} />
 </Article>

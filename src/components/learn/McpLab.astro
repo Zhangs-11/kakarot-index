@@ -1,0 +1,222 @@
+---
+// MCP 协议与权限过滤实验台：切换传输方式和工具权限，走一遍 tools/list → Host 过滤 → tools/call 的 JSON-RPC 报文
+---
+<figure class="lab mcp-lab">
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>MCP 握手、权限过滤与 JSON-RPC 调用模拟</strong>
+  </figcaption>
+
+  <div class="mcp-controls">
+    <div class="mcp-group">
+      <span class="mcp-label">1. 选择传输方式</span>
+      <div class="heads-switch" role="group" aria-label="选择 MCP 传输方式">
+        <button type="button" data-transport="stdio" aria-pressed="true">stdio（本机子进程）</button>
+        <button type="button" data-transport="http" aria-pressed="false">Streamable HTTP（远程服务）</button>
+      </div>
+    </div>
+
+    <div class="mcp-group">
+      <span class="mcp-label">2. 勾选授予当前用户的工具权限（Host 层白名单）</span>
+      <div class="mcp-perms">
+        <label class="lab-check"><input type="checkbox" data-perm="query_orders" checked /><span><code>query_orders</code> 查订单（只读）</span></label>
+        <label class="lab-check"><input type="checkbox" data-perm="get_weather" checked /><span><code>get_weather</code> 查天气（只读）</span></label>
+        <label class="lab-check"><input type="checkbox" data-perm="delete_user" /><span><code>delete_user</code> 删账号（高危）</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="mcp-transport-bar" data-mcp-transport></div>
+
+  <div class="heads-switch" role="group" aria-label="切换 MCP 调用阶段">
+    <button type="button" data-phase="list" aria-pressed="true">① tools/list 发现</button>
+    <button type="button" data-phase="filter" aria-pressed="false">② Host 权限过滤</button>
+    <button type="button" data-phase="call" aria-pressed="false">③ tools/call 执行</button>
+  </div>
+
+  <div class="mcp-stage">
+    <p class="mcp-explain" data-mcp-explain></p>
+    <div class="mcp-split">
+      <div class="mcp-pane">
+        <span data-mcp-left-title>Client → Server 请求</span>
+        <pre><code data-mcp-left></code></pre>
+      </div>
+      <div class="mcp-pane">
+        <span data-mcp-right-title>Server → Client 响应</span>
+        <pre><code data-mcp-right></code></pre>
+      </div>
+    </div>
+  </div>
+  <p class="lab-note">试试先不勾选 <code>delete_user</code>，点「② Host 权限过滤」看未授权工具怎么在交给模型前就被拿掉，再切换 stdio 与 Streamable HTTP 对比传输特征。</p>
+</figure>
+
+<style>
+  .mcp-controls { display: grid; gap: 14px; margin-top: 16px; }
+  .mcp-label { display: block; color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; }
+  .mcp-group .heads-switch { margin-top: 8px; }
+  .mcp-perms { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 8px; }
+
+  .mcp-transport-bar {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .mcp-stage {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .mcp-explain { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+  .mcp-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mcp-pane {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    min-width: 0;
+  }
+  .mcp-pane span {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--lime);
+  }
+  .mcp-pane pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .mcp-pane pre code { padding: 0; background: none; }
+
+  @media (max-width: 720px) {
+    .mcp-split { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.mcp-lab').forEach(lab => {
+    const allTools = [
+      { name: 'query_orders', risk: 'read', desc: '按订单号查询状态' },
+      { name: 'get_weather', risk: 'read', desc: '查询城市实时天气' },
+      { name: 'delete_user', risk: 'high', desc: '永久删除用户账号' },
+    ];
+    let transport = 'stdio';
+    let phase = 'list';
+
+    const transportBar = lab.querySelector<HTMLElement>('[data-mcp-transport]')!;
+    const explainEl = lab.querySelector<HTMLElement>('[data-mcp-explain]')!;
+    const leftTitle = lab.querySelector<HTMLElement>('[data-mcp-left-title]')!;
+    const rightTitle = lab.querySelector<HTMLElement>('[data-mcp-right-title]')!;
+    const leftCode = lab.querySelector<HTMLElement>('[data-mcp-left]')!;
+    const rightCode = lab.querySelector<HTMLElement>('[data-mcp-right]')!;
+
+    const allowedTools = () => {
+      const checked = new Set(
+        [...lab.querySelectorAll<HTMLInputElement>('[data-perm]:checked')].map(el => el.dataset.perm!)
+      );
+      return allTools.filter(t => checked.has(t.name));
+    };
+
+    const render = () => {
+      const allowed = allowedTools();
+      const blocked = allTools.filter(t => !allowed.includes(t));
+
+      lab.querySelectorAll<HTMLButtonElement>('[data-transport]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.transport === transport))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-phase]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.phase === phase))
+      );
+
+      if (transport === 'stdio') {
+        transportBar.textContent = '通道：Host 拉起本地子进程 → stdin / stdout 直传 JSON-RPC 2.0（零端口、本机鉴权、延迟 <1ms）';
+      } else {
+        transportBar.textContent = '通道：POST https://mcp.company.internal/mcp · Header: Authorization: Bearer <token>（支持 SSE 流式返回与集中审计）';
+      }
+
+      if (phase === 'list') {
+        explainEl.textContent = '第 1 步（能力发现）：MCP Client 连上 Server 后发 tools/list，拿到该 Server 暴露的全部工具清单与 schema。不管底层走 stdio 还是 Streamable HTTP，JSON-RPC 报文完全一样。';
+        leftTitle.textContent = transport === 'stdio' ? 'stdin → MCP Server' : 'HTTP POST → MCP Server';
+        rightTitle.textContent = 'Server 返回全部 3 个工具';
+        leftCode.textContent = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }, null, 2);
+        rightCode.textContent = JSON.stringify(
+          {
+            jsonrpc: '2.0',
+            id: 1,
+            result: { tools: allTools.map(t => ({ name: t.name, description: t.desc })) },
+          },
+          null,
+          2
+        );
+      } else if (phase === 'filter') {
+        explainEl.textContent = `第 2 步（Host 权限收敛）：Host 不会把 Server 返回的全部工具无脑塞给模型，而是按当前用户授权过滤——放行 ${allowed.length} 个工具进入模型菜单，隐藏 ${blocked.length} 个未授权工具。`;
+        leftTitle.textContent = `放行给模型的菜单（${allowed.length} 个）`;
+        rightTitle.textContent = `Host 拦截隐藏（${blocked.length} 个）`;
+        leftCode.textContent = allowed.length
+          ? allowed.map(t => `✓ ${t.name}  // ${t.desc}`).join('\n')
+          : '（未勾选任何工具，模型本轮无法调用外部工具）';
+        rightCode.textContent = blocked.length
+          ? blocked.map(t => `✕ ${t.name}  // 未授权，模型不可见`).join('\n')
+          : '（已勾选全部工具——注意：高危 delete_user 现已暴露给模型！）';
+      } else {
+        const target = allowed[0];
+        if (!target) {
+          explainEl.textContent = '第 3 步（执行调用）：当前没有任何已授权工具，若请求调用未授权工具，Host / Server 会在执行前直接拒绝并返回 JSON-RPC 错误。';
+          leftTitle.textContent = '尝试越权调用 delete_user';
+          rightTitle.textContent = 'Host / Server 拒绝响应';
+          leftCode.textContent = JSON.stringify(
+            { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'delete_user', arguments: { uid: 'u_99' } } },
+            null,
+            2
+          );
+          rightCode.textContent = JSON.stringify(
+            { jsonrpc: '2.0', id: 2, error: { code: -32003, message: 'PERMISSION_DENIED: tool not authorized' } },
+            null,
+            2
+          );
+        } else {
+          explainEl.textContent = `第 3 步（执行调用）：模型通过 Function Calling 选中 ${target.name} 并填好参数后，MCP Client 发 tools/call 给 Server 真正执行，结果再送回模型组织自然语言。`;
+          leftTitle.textContent = 'Client → Server: tools/call';
+          rightTitle.textContent = 'Server 返回执行结果';
+          const args = target.name === 'query_orders' ? { order_id: 'ORD-1024' } : target.name === 'get_weather' ? { city: '北京' } : { uid: 'u_99' };
+          const resText = target.name === 'query_orders' ? '订单 ORD-1024 状态：已发货' : target.name === 'get_weather' ? '北京 32°C 晴' : '⚠ 已触发高危删号（生产环境需强制人工二次确认）';
+          leftCode.textContent = JSON.stringify(
+            { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: target.name, arguments: args } },
+            null,
+            2
+          );
+          rightCode.textContent = JSON.stringify(
+            { jsonrpc: '2.0', id: 2, result: { content: [{ type: 'text', text: resText }] } },
+            null,
+            2
+          );
+        }
+      }
+    };
+
+    lab.addEventListener('click', event => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      if (btn.dataset.transport) { transport = btn.dataset.transport; render(); }
+      if (btn.dataset.phase) { phase = btn.dataset.phase; render(); }
+    });
+    lab.addEventListener('change', render);
+    render();
+  });
+</script>

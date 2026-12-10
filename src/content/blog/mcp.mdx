@@ -111,6 +111,10 @@ Client 往子进程的 `stdin` 写一行 JSON，Server 处理完往 `stdout` 吐
 
 注意到妙处了吗？以后 Server 端多加了一个新工具，或者改了某个工具的说明，Host 代码一行都不用改——重新拉一次 `tools/list`，模型就自动认识新工具了。
 
+在下面这个实验台里，切换 `stdio` 和 `Streamable HTTP`，再勾选/取消用户权限，亲手走一遍 `tools/list → Host 权限过滤 → tools/call` 的 JSON-RPC 2.0 真实报文：
+
+<McpLab />
+
 ## 五、面试高频题：MCP 和 Function Calling 到底有什么区别？
 
 这是面试里被问得最多的问题之一。很多人容易答偏，以为「MCP 是新版 Function Calling」或者「用了 MCP 就不用 Function Calling 了」。**这是错的。**

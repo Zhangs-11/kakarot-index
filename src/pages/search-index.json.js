@@ -9,7 +9,7 @@ export async function GET() {
 
   const pages = [
     { kind: '页面', title: '首页', desc: 'Kakarot Index · 个人项目、Agent 轨迹终端与最近笔记', url: '/', keywords: 'home index 首页' },
-    { kind: '页面', title: 'AI 原理游乐场（9 个交互实验台）', desc: '直接动手玩 Attention、RoPE、采样、Tool Calling、RAG 切块与上下文桌面', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场' },
+    { kind: '页面', title: 'AI 原理游乐场（10 个交互实验台）', desc: '直接动手玩 Attention、RoPE、采样、Tool Calling、MCP 权限过滤、RAG 切块与上下文桌面', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场' },
     { kind: '页面', title: '系统学习地图', desc: '从 Transformer 到 Agent 原理的可视化学习路径与本地进度打卡', url: '/map/', keywords: 'map 地图 路径 进度' },
     { kind: '页面', title: '全部技术笔记', desc: 'AI 发展史、Agent 原理、源码拆解与新技术速览', url: '/blog/', keywords: 'blog notes 笔记 文章' },
     { kind: '页面', title: 'AI 日报', desc: '每日精选 AI 行业与技术动态时间线', url: '/daily/', keywords: 'daily news 日报 aihot' },
@@ -21,6 +21,7 @@ export async function GET() {
 
   const labs = [
     { kind: '实验台', title: 'Tool Calling 链路与高危拦截实验台', desc: '切换正常提问与高危删除，一步步看模型、宿主与外部系统的职责边界', url: '/labs/#lab-tool-call', keywords: 'function calling tool 工具 安全拦截' },
+    { kind: '实验台', title: 'MCP 握手、权限过滤与 JSON-RPC 实验台', desc: '切换 stdio 与 Streamable HTTP、勾选工具权限，看 tools/list 发现、Host 过滤与 tools/call 报文', url: '/labs/#lab-mcp', keywords: 'mcp stdio http json-rpc 权限过滤 tools/list tools/call' },
     { kind: '实验台', title: 'RAG 切块与 Overlap 重叠实验台', desc: '拖动 Chunk 大小与 Overlap 滑块，观察关键事实是否被切碎', url: '/labs/#lab-rag-chunk', keywords: 'rag chunk overlap 切块 知识库' },
     { kind: '实验台', title: '上下文窗口办公桌模拟器', desc: '16k 窗口爆满时对比截断、摘要折叠与长短期分层记忆', url: '/labs/#lab-context-window', keywords: 'context window memory 上下文 记忆 压缩' },
     { kind: '实验台', title: '注意力权重实验台（AttentionLab）', desc: '拖动滑块看点积、softmax 和加权求和怎么变化', url: '/labs/#lab-attention', keywords: 'attention qkv 注意力 softmax' },

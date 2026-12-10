@@ -2,48 +2,261 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Contact from '../components/Contact.astro';
+import { getPublishedPosts } from '../lib/content';
 
+const posts = await getPublishedPosts();
 const stack = [
-  { group: 'Agent 与 AI', items: ['Claude Code', 'Codex', 'MCP', 'LangChain', 'RAG'] },
-  { group: '语言与框架', items: ['Java', 'Spring Boot', 'Python'] },
-  { group: '数据与基础设施', items: ['MySQL', 'PostgreSQL', 'Redis', 'Docker'] },
+  {
+    group: 'Agent 工程',
+    accent: 'var(--lime)',
+    items: ['Agent Runtime', 'MCP', 'Tool Calling', 'RAG', 'Agent Skills', 'Context Engineering', 'Agent Eval'],
+  },
+  {
+    group: '后端与全栈',
+    accent: 'var(--violet)',
+    items: ['Go', 'Python', 'TypeScript', 'React', 'SQL / PostgreSQL'],
+  },
+  {
+    group: '运行与研发效能',
+    accent: 'var(--amber)',
+    items: ['异步任务调度', '并发控制', 'Docker', 'Kubernetes', 'Claude Code', 'Codex'],
+  },
+];
+
+const pillars = [
+  {
+    num: '01',
+    title: '工具调用与权限边界',
+    desc: '设计跨仓库统一的 MCP 工具权限、请求级缓存与高危/付费操作人工确认，让模型在清晰的安全护栏内干活。',
+  },
+  {
+    num: '02',
+    title: 'Agent 运行时与自动化',
+    desc: '围绕工作流定时/事件触发、应用实例与执行身份隔离、并发控制与版本提前交付，把 Agent 跑成稳定可用的企业应用。',
+  },
+  {
+    num: '03',
+    title: '观测、评测与 AI 原生协作',
+    desc: '从执行轨迹归并同类问题、自动校验交付产物内容，到让 Agent 围绕结构化执行包与研发人员协同审批交付。',
+  },
 ];
 ---
-<Base title="关于 · Kakarot Index" description="关于 Kakarot：AI Agent 开发者，公众号「卡卡罗特学AI」作者。">
+<Base title="关于 · Kakarot Index" description="关于 Kakarot：AI Agent 开发工程师，公众号「卡卡罗特学AI」作者，GenOffice / Pi Web 111 个已合并 PR 贡献者。">
   <section class="section page">
-    <PageHead eyebrow="About" title="关于我" />
-    <div class="about-grid">
-      <div class="about-avatar"><img src="/assets/avatar.webp" alt="Kakarot 的头像" width="640" height="640" /></div>
-      <div class="prose about-intro">
-        <p>你好，我是 Kakarot。2026 届本科毕业，曾以校招身份进入大厂，现在全职做 AI Agent，主要方向是多 Agent 编排、工具调用和上下文工程。</p>
-        <p>我在运营公众号「卡卡罗特学AI」，分享 Agent 开发实践、AI 行业观察和踩过的坑，想把「我懂了」变成「我能讲清楚」。</p>
-        <p>我是 Claude Code 和 Codex 的重度用户，自己写 Skill 和工作流，用来写作、审代码、发日报、画架构图。</p>
-        <blockquote>与其担心 AI 取代人，不如成为最会用 AI 的那批人。</blockquote>
+    <PageHead eyebrow="About" title="关于我" intro="2026 届软件工程本科 · AI Agent 开发工程师 · 把原理拆透，把工具做顺手。" />
+
+    <div class="bento-hero">
+      <div class="bento-card bento-profile spot">
+        <div class="bento-avatar-row">
+          <div class="bento-avatar"><img src="/assets/avatar.webp" alt="Kakarot 的头像" width="640" height="640" /></div>
+          <div>
+            <p class="bento-handle">@Zhangs-11 · Kakarot</p>
+            <h2>Kakarot · AI Agent Developer</h2>
+            <p class="bento-role">聚焦 Agent 运行时、MCP 工具接入、上下文工程与自动化评测</p>
+          </div>
+        </div>
+        <div class="prose bento-bio">
+          <p>你好，我是 Kakarot。2026 届本科毕业，目前全职做 AI Agent 工程开发，日常围绕工具权限、智能应用自动化运行、执行观测与 AI 原生研发协作打磨系统。</p>
+          <p>除了业务开发，我也长期给开源项目提 PR、写日常效率工具和可复用 Agent Skills，并在公众号「卡卡罗特学AI」与这个网站里用图解和互动实验记录学习过程——想把「我懂了」真正变成「我能讲清楚、能动手试」。</p>
+          <blockquote>与其担心 AI 取代人，不如成为最会用 AI、也最懂它底层边界的那批人。</blockquote>
+        </div>
+      </div>
+
+      <div class="bento-metrics">
+        <a class="bento-card metric-card spot" href="https://github.com/Zhangs-11" target="_blank" rel="noreferrer">
+          <span class="metric-tag">OPEN SOURCE</span>
+          <strong>111<em>PRs</em></strong>
+          <p>GenOffice（58 合并 · ~1.2w ★）与 Pi Web（53 合并 · ~8k ★）公开代码贡献</p>
+        </a>
+        <a class="bento-card metric-card spot" href="/labs/">
+          <span class="metric-tag">INTERACTIVE NOTES</span>
+          <strong>{posts.length}<em>篇</em> · 9<em>实验</em></strong>
+          <p>从 Transformer 到 Agent 原理，配有 SVG 动画讲解与可拖拽实验台</p>
+        </a>
+        <a class="bento-card metric-card spot" href="https://github.com/Zhangs-11/zs-skills" target="_blank" rel="noreferrer">
+          <span class="metric-tag">AGENT SKILLS</span>
+          <strong>10+<em>Skills</em></strong>
+          <p>面向 Codex 与 Claude Code 的需求澄清、对抗审查与写作工作流</p>
+        </a>
       </div>
     </div>
 
-    <h2 class="sub-heading">技术方向</h2>
+    <h2 class="sub-heading">核心工程方向</h2>
+    <div class="pillar-grid">
+      {pillars.map(p => (
+        <article class="bento-card pillar-card spot">
+          <span class="pillar-num">{p.num}</span>
+          <h3>{p.title}</h3>
+          <p>{p.desc}</p>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="sub-heading">技术栈</h2>
     <div class="stack-grid">
       {stack.map(s => (
-        <div class="stack-card">
+        <div class="stack-card" style={`--card-accent:${s.accent}`}>
           <p class="offering-kind">{s.group}</p>
           <div class="offering-tags">{s.items.map(item => <span>{item}</span>)}</div>
         </div>
       ))}
     </div>
 
-    <h2 class="sub-heading">项目实践</h2>
+    <h2 class="sub-heading">公开作品与沉淀</h2>
     <div class="prose">
       <h3>给编程 Agent 配上日常工具</h3>
-      <p>我把使用 Codex 和 Claude Code 时遇到的问题做成工具：codex-draft-inbox 用于查看会话草稿待办，agent-preview 为远程生成的网页提供可点击的预览链接。</p>
-      <p><a href="/works/" class="text-link">查看开发工具 ↗</a></p>
-      <h3>把工作方法整理成 Skills</h3>
-      <p>在 zs-skills 中，我持续整理需求确认、代码审查、写作和学习方法，也加入演示文稿与故事视频的制作流程。每个 Skill 都围绕具体任务说明步骤和检查方式。</p>
+      <p>把使用 Codex 和 Claude Code 时遇到的真实摩擦做成顺手工具：<code>codex-draft-inbox</code> 在 macOS 菜单栏管理会话待办，<code>agent-preview</code> 为远程生成的网页一键提供可点击的预览链接。</p>
+      <p><a href="/works/" class="text-link">查看全部开发工具 ↗</a></p>
+      <h3>把工作方法整理成 Agent Skills</h3>
+      <p>在 <code>zs-skills</code> 中，我持续维护需求确认、第一性原理对抗审查、Code Review 走读和费曼学习等 Skill，让 Agent 每次开工都有稳定可复现的质量下限。</p>
       <p><a href="https://github.com/Zhangs-11/zs-skills" class="text-link" target="_blank" rel="noreferrer">浏览 Skills 合集 ↗</a></p>
-      <h3>用笔记与自动化分享学习过程</h3>
-      <p>网站上的系列笔记从 Transformer 讲到 Agent，并配合动画讲解与交互实验帮助理解原理。AI 日报飞书推送项目则把定时获取和分享资讯的步骤串起来。</p>
-      <p><a href="/map/" class="text-link">沿学习地图阅读 ↗</a></p>
+      <h3>用互动笔记与实验台把原理讲透</h3>
+      <p>网站上的系列笔记从 Transformer 一路写到 Function Calling、MCP、RAG 与上下文记忆，配合动画讲解与 9 个互动实验台帮助动手理解。</p>
+      <p><a href="/map/" class="text-link">沿学习地图阅读 ↗</a> &nbsp;&nbsp; <a href="/labs/" class="text-link">直达 AI 原理游乐场 ↗</a></p>
     </div>
   </section>
   <Contact />
 </Base>
+
+<style>
+  .bento-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .bento-card {
+    position: relative;
+    padding: clamp(22px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.3s, transform 0.35s var(--ease);
+  }
+  .bento-profile {
+    background:
+      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 62%),
+      radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--lime) 8%, transparent), transparent 55%),
+      var(--surface);
+  }
+  .bento-avatar-row {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .bento-avatar {
+    flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--lime), var(--violet));
+  }
+  .bento-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .bento-handle {
+    margin: 0;
+    color: var(--lime);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+  .bento-avatar-row h2 {
+    margin: 4px 0;
+    font-size: clamp(20px, 2.2vw, 26px);
+    letter-spacing: -0.02em;
+  }
+  .bento-role {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .bento-bio { font-size: 15.5px; }
+  .bento-metrics {
+    display: grid;
+    gap: 14px;
+  }
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .metric-card:hover {
+    border-color: color-mix(in srgb, var(--lime) 48%, var(--line));
+    transform: translateY(-2px);
+  }
+  .metric-tag {
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .metric-card strong {
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .metric-card strong em {
+    margin-left: 4px;
+    color: var(--lime);
+    font-style: normal;
+    font-size: 0.48em;
+    font-family: var(--mono);
+    letter-spacing: 0;
+  }
+  .metric-card p {
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .pillar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pillar-card:hover {
+    border-color: color-mix(in srgb, var(--violet) 45%, var(--line));
+    transform: translateY(-3px);
+  }
+  .pillar-num {
+    color: var(--lime);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .pillar-card h3 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .pillar-card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  .stack-card {
+    border-top: 2px solid var(--card-accent, var(--line));
+  }
+
+  @media (max-width: 900px) {
+    .bento-hero, .pillar-grid { grid-template-columns: 1fr; }
+  }
+</style>

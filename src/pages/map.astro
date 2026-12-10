@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import { getPublishedPosts, formatDate, readingStats } from '../lib/content';
 import { columns } from '../data/columns.js';
 
-// 学习地图：每个栏目一条线，文章按序号排成节点；最后一篇预告的下一篇显示为「撰写中」
+// 学习地图：每个栏目一条线，笔记按序号排成节点；支持浏览器本地进度点亮与 Quiz 成绩展示
 const posts = await getPublishedPosts();
 const lanes = columns.map(column => {
   const list = posts
@@ -21,6 +21,32 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
   <section class="section page">
     <PageHead eyebrow="Learning map" title="学习地图" intro={`四个栏目，从 Transformer 讲到 Agent。按顺序读，每一篇都接着上一篇。目前 ${total} 篇，读完大约 ${minutes} 分钟。`} />
 
+    <section class="progress-board" data-total={total} aria-label="本地学习进度">
+      <div class="progress-ring-wrap">
+        <svg viewBox="0 0 88 88" class="progress-ring" aria-hidden="true">
+          <circle cx="44" cy="44" r="36" class="ring-bg" />
+          <circle cx="44" cy="44" r="36" class="ring-fg" pathLength="100" data-ring-fg />
+        </svg>
+        <div class="progress-pct"><strong data-pct>0%</strong><small>已完成</small></div>
+      </div>
+      <div class="progress-info">
+        <div class="progress-title-row">
+          <span class="progress-eyebrow">LOCAL PROGRESS · 自动保存在本机浏览器</span>
+          <span class="progress-badge" hidden data-master-badge>✦ 全部原理已通关</span>
+        </div>
+        <h2 data-progress-headline>还没有点亮任何节点——从第 01 篇开始吧。</h2>
+        <div class="progress-lanes" data-progress-lanes>
+          {lanes.filter(l => l.list.length > 0).map(l => (
+            <span class="lane-chip" data-lane-chip={l.id}>{l.name} <b data-lane-done={l.id}>0</b>/{l.list.length}</span>
+          ))}
+        </div>
+      </div>
+      <div class="progress-actions">
+        <a class="cta-mini" href="/labs/">去游乐场玩实验 →</a>
+        <button type="button" class="reset-progress" data-reset-progress hidden>重置本地记录</button>
+      </div>
+    </section>
+
     <div class="map">
       {lanes.map((lane, i) => (
         <section class="map-lane" id={lane.id} aria-labelledby={`map-${lane.id}`}>
@@ -36,11 +62,11 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
             <ol class="map-steps">
               {lane.list.map(post => (
                 <li>
-                  <a class="map-step" href={`/blog/${post.id}/`}>
-                    <b>{post.data.order ? String(post.data.order).padStart(2, '0') : '··'}</b>
+                  <a class="map-step" href={`/blog/${post.id}/`} data-step-id={post.id} data-step-lane={lane.id}>
+                    <b data-step-num={post.data.order ? String(post.data.order).padStart(2, '0') : '··'}>{post.data.order ? String(post.data.order).padStart(2, '0') : '··'}</b>
                     <span>
                       <strong>{post.data.title}</strong>
-                      <small>{formatDate(post.data.pubDate)} · 约 {readingStats(post.body).minutes} 分钟</small>
+                      <small>{formatDate(post.data.pubDate)} · 约 {readingStats(post.body).minutes} 分钟<em class="step-status" data-step-status></em></small>
                     </span>
                   </a>
                 </li>
@@ -62,3 +88,187 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
     </div>
   </section>
 </Base>
+
+<style>
+  .progress-board {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 22px;
+    align-items: center;
+    margin: 28px 0 36px;
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--lime) 12%, transparent), transparent 55%),
+      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 60%),
+      var(--surface);
+  }
+  .progress-ring-wrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+  }
+  .progress-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--line-strong); stroke-width: 6; }
+  .ring-fg {
+    fill: none;
+    stroke: var(--lime);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.7s var(--ease);
+  }
+  .progress-pct {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+  .progress-pct strong { font-family: var(--mono); font-size: 18px; line-height: 1.1; color: var(--ink); }
+  .progress-pct small { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+
+  .progress-title-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .progress-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); }
+  .progress-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--lime);
+    color: #06060a;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .progress-info h2 { margin: 6px 0 12px; font-size: clamp(17px, 2vw, 22px); line-height: 1.35; }
+  .progress-lanes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lane-chip {
+    padding: 4px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .lane-chip b { color: var(--lime); font-family: var(--mono); }
+
+  .progress-actions { display: grid; gap: 8px; justify-items: end; }
+  .cta-mini {
+    padding: 9px 14px;
+    border: 1px solid color-mix(in srgb, var(--lime) 45%, var(--line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lime) 10%, var(--surface-2));
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .cta-mini:hover { border-color: var(--lime); transform: translateY(-1px); }
+  .reset-progress {
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .reset-progress:hover { color: var(--orange); }
+
+  .map-step.done {
+    border-color: color-mix(in srgb, var(--lime) 50%, var(--line));
+    background: color-mix(in srgb, var(--lime) 6%, var(--surface));
+  }
+  .map-step.done b {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: #06060a;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--lime) 45%, transparent);
+  }
+  .step-status {
+    margin-left: 8px;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--lime);
+  }
+
+  @media (max-width: 780px) {
+    .progress-board { grid-template-columns: 1fr; justify-items: start; }
+    .progress-actions { justify-items: start; }
+  }
+</style>
+
+<script>
+  const KEY = 'kakarot_learn_progress_v1';
+  const board = document.querySelector<HTMLElement>('.progress-board');
+  const steps = [...document.querySelectorAll<HTMLAnchorElement>('.map-step[data-step-id]')];
+
+  const renderProgress = () => {
+    let data: { read?: Record<string, number>; quiz?: Record<string, { correct: number; total: number }> } = {};
+    try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+    const readMap = data.read || {};
+    const quizMap = data.quiz || {};
+
+    let doneCount = 0;
+    const laneCounts: Record<string, number> = {};
+
+    steps.forEach(step => {
+      const id = step.dataset.stepId!;
+      const lane = step.dataset.stepLane!;
+      const isDone = Boolean(readMap[id]);
+      const quiz = quizMap[id];
+      const badge = step.querySelector<HTMLElement>('b')!;
+      const status = step.querySelector<HTMLElement>('[data-step-status]')!;
+
+      step.classList.toggle('done', isDone);
+      badge.textContent = isDone ? '✓' : (badge.dataset.stepNum || '··');
+      if (quiz) {
+        status.textContent = `· ✓ 已读 · 自测 ${quiz.correct}/${quiz.total}`;
+      } else if (isDone) {
+        status.textContent = '· ✓ 已读';
+      } else {
+        status.textContent = '';
+      }
+
+      if (isDone) {
+        doneCount++;
+        laneCounts[lane] = (laneCounts[lane] || 0) + 1;
+      }
+    });
+
+    if (!board) return;
+    const total = Number(board.dataset.total || steps.length || 1);
+    const pct = Math.round((doneCount / total) * 100);
+    board.querySelector<HTMLElement>('[data-pct]')!.textContent = `${pct}%`;
+    board.querySelector<SVGCircleElement>('[data-ring-fg]')!.style.strokeDashoffset = String(100 - pct);
+
+    board.querySelectorAll<HTMLElement>('[data-lane-done]').forEach(el => {
+      el.textContent = String(laneCounts[el.dataset.laneDone!] || 0);
+    });
+
+    const headline = board.querySelector<HTMLElement>('[data-progress-headline]')!;
+    const master = board.querySelector<HTMLElement>('[data-master-badge]')!;
+    const resetBtn = board.querySelector<HTMLButtonElement>('[data-reset-progress]')!;
+
+    master.hidden = doneCount < total;
+    resetBtn.hidden = doneCount === 0;
+    if (doneCount === 0) {
+      headline.textContent = '还没有点亮任何节点——读完任意一篇或答完文末小测会自动打卡。';
+    } else if (doneCount >= total) {
+      headline.textContent = `太强了！全部 ${total} 篇核心笔记已点亮，准备迎接 Agent 面试吧。`;
+    } else {
+      headline.textContent = `已点亮 ${doneCount} / ${total} 篇笔记，继续沿着下方发光路径推进。`;
+    }
+  };
+
+  board?.querySelector('[data-reset-progress]')?.addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); } catch {}
+    renderProgress();
+  });
+
+  renderProgress();
+</script>

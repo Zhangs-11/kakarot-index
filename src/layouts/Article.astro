@@ -30,7 +30,7 @@ const ogPath = `/og/blog/${post.id}.png`;
 const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article" image={image} imageAlt={image ? title : undefined}>
-  <article class="article">
+  <article class="article" data-post-id={post.id}>
     <header class="article-head">
       <a class="back-link" href="/blog/">← 全部笔记</a>
       <p class="article-meta">
@@ -185,4 +185,56 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
   // 宽屏上术语在侧栏里默认展开，手机上默认收起
   const terms = document.querySelector<HTMLDetailsElement>('.notes-terms');
   if (terms && matchMedia('(min-width: 1280px)').matches) terms.open = true;
+
+  // 本地学习进度记录：滚动读过 80% 记为已读，同时汇总本篇 Quiz 答题成绩，供 /map/ 点亮节点
+  const articleEl = document.querySelector<HTMLElement>('.article[data-post-id]');
+  const postId = articleEl?.dataset.postId;
+  if (postId) {
+    const KEY = 'kakarot_learn_progress_v1';
+    const load = () => {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+    };
+    const save = (data: Record<string, any>) => {
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    };
+    const markRead = () => {
+      const data = load();
+      data.read = data.read || {};
+      if (!data.read[postId]) {
+        data.read[postId] = Date.now();
+        save(data);
+      }
+    };
+    const bodyEl = document.querySelector<HTMLElement>('.article-body');
+    const checkScroll = () => {
+      if (!bodyEl) return;
+      const rect = bodyEl.getBoundingClientRect();
+      const ratio = (innerHeight - rect.top) / Math.max(1, rect.height);
+      if (ratio >= 0.8) markRead();
+    };
+    addEventListener('scroll', checkScroll, { passive: true });
+    checkScroll();
+
+    const quizzes = [...document.querySelectorAll<HTMLElement>('.quiz')];
+    if (quizzes.length > 0) {
+      const answered = new Map<number, boolean>();
+      quizzes.forEach((quiz, idx) => {
+        const answer = Number(quiz.dataset.answer);
+        quiz.querySelectorAll<HTMLButtonElement>('.quiz-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (answered.has(idx)) return;
+            answered.set(idx, Number(btn.dataset.index) === answer);
+            const correct = [...answered.values()].filter(Boolean).length;
+            const data = load();
+            data.quiz = data.quiz || {};
+            const prev = data.quiz[postId]?.correct || 0;
+            data.quiz[postId] = { correct: Math.max(prev, correct), total: quizzes.length };
+            data.read = data.read || {};
+            data.read[postId] = data.read[postId] || Date.now();
+            save(data);
+          });
+        });
+      });
+    }
+  }
 </script>

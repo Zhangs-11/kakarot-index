@@ -2,6 +2,7 @@
 const links = [
   { href: '/daily/', label: 'AI日报' },
   { href: '/blog/', label: '笔记' },
+  { href: '/labs/', label: '实验室' },
   { href: '/works/', label: '作品' },
   { href: '/collab/', label: '合作' },
   { href: '/about/', label: '关于' },
@@ -15,6 +16,10 @@ const current = Astro.url.pathname;
       <a href={link.href} aria-current={current.startsWith(link.href) ? 'page' : undefined}>{link.label}</a>
     ))}
   </nav>
+  <button class="cmd-trigger" type="button" data-cmd-open aria-label="打开全站命令面板（⌘K）" title="搜索与快捷指令（⌘K）">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <kbd>⌘K</kbd>
+  </button>
   <!-- 主题：默认跟随系统，点开后可以固定浅色或深色 -->
   <div class="theme-menu">
     <button class="theme-toggle" type="button" aria-label="主题：跟随系统" aria-haspopup="true" aria-expanded="false" data-mode="system"><span></span></button>
@@ -25,3 +30,35 @@ const current = Astro.url.pathname;
     </div>
   </div>
 </header>
+
+<style>
+  .cmd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  }
+  .cmd-trigger kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .cmd-trigger:hover {
+    border-color: var(--lime);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--lime) 10%, var(--surface-2));
+  }
+  @media (max-width: 720px) {
+    .cmd-trigger kbd { display: none; }
+    .cmd-trigger { padding: 0 7px; }
+  }
+</style>

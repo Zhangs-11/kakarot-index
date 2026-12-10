@@ -16,17 +16,9 @@ npm install
 npm run dev
 ```
 
-部署上线（先构建，再上传到 Cloudflare）：
-
-```bash
-npm run deploy
-```
-
-第一次部署时如果提示没有登录，先运行 `npx wrangler login`，在浏览器里授权一次即可。
-
 `public/_headers` 让浏览器长期缓存 `/_astro/` 下的样式、脚本和字体。这些文件名里带内容指纹，内容变了文件名也会变，所以不会看到旧版本。
 
-源码在 GitHub 仓库 https://github.com/Zhangs-11/kakarot-index 。部署前先 `git pull` 拿到最新改动，再运行 `npm install`（依赖有变化时才需要）和 `npm run deploy`。
+源码在 GitHub 仓库 https://github.com/Zhangs-11/kakarot-index 。
 
 ## 写一篇文章
 

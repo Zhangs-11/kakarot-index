@@ -1,0 +1,203 @@
+---
+// 上下文窗口与记忆管理实验台：直观感受窗口爆满，并对比 4 种上下文压缩与记忆策略
+---
+<figure class="lab ctx-lab">
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>模型办公桌模拟器：16k 窗口装不下时，四种策略怎么选</strong>
+  </figcaption>
+
+  <div class="heads-switch" role="group" aria-label="选择上下文管理策略">
+    <button type="button" data-strategy="raw" aria-pressed="true">不做处理（全堆桌上）</button>
+    <button type="button" data-strategy="truncate" aria-pressed="false">直接截断最早内容</button>
+    <button type="button" data-strategy="compress" aria-pressed="false">摘要压缩 + 折叠日志</button>
+    <button type="button" data-strategy="tiered" aria-pressed="false">短期窗口 + 长期外部存储</button>
+  </div>
+
+  <div class="ctx-meter">
+    <div class="ctx-meter-head">
+      <span>当前上下文桌面占用</span>
+      <strong data-ctx-total>0 / 16,000 tokens</strong>
+    </div>
+    <div class="ctx-bar" data-ctx-bar></div>
+    <div class="ctx-legend">
+      <span><i style="background:var(--violet)"></i>系统 + 工具</span>
+      <span><i style="background:var(--lime)"></i>核心目标与约束</span>
+      <span><i style="background:var(--amber)"></i>对话与摘要</span>
+      <span><i style="background:var(--orange)"></i>原始工具日志</span>
+    </div>
+  </div>
+
+  <div class="ctx-status" data-ctx-status></div>
+
+  <div class="ctx-grid">
+    <div class="ctx-box">
+      <p class="ctx-box-title">桌上留着什么（短期工作记忆）</p>
+      <ul data-ctx-kept></ul>
+    </div>
+    <div class="ctx-box">
+      <p class="ctx-box-title">桌面外 / 已处理（外部长期记忆或丢弃）</p>
+      <ul data-ctx-outside></ul>
+    </div>
+  </div>
+
+  <div class="lab-buttons">
+    <button type="button" data-ctx-add>+ 再塞一轮工具原始日志（+2,500 tokens）</button>
+    <button type="button" data-ctx-reset>重置桌面</button>
+  </div>
+  <p class="lab-note">先点两次「再塞一轮工具原始日志」把窗口撑爆，再依次切换上面四种策略，看「核心目标有没有丢」和「空间省了多少」。</p>
+</figure>
+
+<style>
+  .ctx-meter { margin-top: 16px; }
+  .ctx-meter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--ink-2); }
+  .ctx-meter-head strong { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+  .ctx-meter-head strong.over { color: var(--orange); }
+  .ctx-bar {
+    display: flex;
+    height: 18px;
+    margin-top: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .ctx-bar :global(i) { display: block; height: 100%; transition: width 0.35s var(--ease); }
+  .ctx-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+  .ctx-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .ctx-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
+  .ctx-status {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .ctx-status.ok { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--surface-2)); color: var(--ink); }
+  .ctx-status.warn { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--surface-2)); color: var(--ink); }
+  .ctx-status.mid { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, var(--surface-2)); color: var(--ink); }
+
+  .ctx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .ctx-box { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .ctx-box-title { margin: 0 0 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em; }
+  .ctx-box ul { margin: 0; padding-left: 1.1em; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+  @media (max-width: 640px) { .ctx-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ctx-lab').forEach(lab => {
+    const LIMIT = 16000;
+    let strategy = 'raw';
+    let extraLogs = 0;
+
+    const totalEl = lab.querySelector<HTMLElement>('[data-ctx-total]')!;
+    const barEl = lab.querySelector<HTMLElement>('[data-ctx-bar]')!;
+    const statusEl = lab.querySelector<HTMLElement>('[data-ctx-status]')!;
+    const keptEl = lab.querySelector<HTMLElement>('[data-ctx-kept]')!;
+    const outsideEl = lab.querySelector<HTMLElement>('[data-ctx-outside]')!;
+
+    const render = () => {
+      const sysTools = 4000;
+      const goal = 800;
+      const chats = 3200;
+      const rawLogs = 9000 + extraLogs * 2500;
+
+      let segs: { color: string; val: number }[] = [];
+      let total = 0;
+      let statusCls = 'ok';
+      let statusText = '';
+      let kept: string[] = [];
+      let outside: string[] = [];
+
+      if (strategy === 'raw') {
+        total = sysTools + goal + chats + rawLogs;
+        segs = [
+          { color: 'var(--violet)', val: sysTools },
+          { color: 'var(--lime)', val: goal },
+          { color: 'var(--amber)', val: chats },
+          { color: 'var(--orange)', val: rawLogs },
+        ];
+        statusCls = 'warn';
+        statusText = `✕ 窗口已超限（${total.toLocaleString()} / 16,000）：旧工具原始返回占了绝大部分面积，模型要么报错，要么注意力被噪音严重稀释。`;
+        kept = ['系统指令 + 工具定义（4.0k）', '最初的任务目标与约束（0.8k）', '全部历史多轮对话（3.2k）', `未压缩的原始工具日志（${(rawLogs / 1000).toFixed(1)}k）`];
+        outside = ['无外部存储，所有历史全挤在一次请求的桌面里'];
+      } else if (strategy === 'truncate') {
+        const recentLogs = Math.min(rawLogs, 7500);
+        const recentChats = 2200;
+        total = sysTools + recentChats + recentLogs;
+        segs = [
+          { color: 'var(--violet)', val: sysTools },
+          { color: 'var(--amber)', val: recentChats },
+          { color: 'var(--orange)', val: recentLogs },
+        ];
+        statusCls = 'mid';
+        statusText = `△ Token 降到了 ${total.toLocaleString()}，但致命问题出现了：最早那条「任务目标与硬约束」被直接砍丢，模型开始偏题！`;
+        kept = ['系统指令 + 工具定义（4.0k）', '最近几轮对话（2.2k）', `最近的工具日志（${(recentLogs / 1000).toFixed(1)}k）`];
+        outside = ['已永久丢弃：最初的核心目标与硬约束（0.8k）', '已永久丢弃：较早的对话决策与工具记录'];
+      } else if (strategy === 'compress') {
+        const summary = 1400;
+        const foldedLogs = 1200 + extraLogs * 200;
+        total = sysTools + goal + summary + foldedLogs;
+        segs = [
+          { color: 'var(--violet)', val: sysTools },
+          { color: 'var(--lime)', val: goal },
+          { color: 'var(--amber)', val: summary },
+          { color: 'var(--orange)', val: foldedLogs },
+        ];
+        statusCls = total > LIMIT ? 'warn' : 'ok';
+        statusText = `✓ 空间释放超一半（${total.toLocaleString()} / 16,000）：核心目标和已做决策完好保留，大段工具原始日志被折叠为关键结论。`;
+        kept = ['系统指令 + 工具定义（4.0k）', '核心目标与硬约束（固定保留 0.8k）', '历史对话要点摘要（1.4k）', `折叠后的工具结论摘要（${(foldedLogs / 1000).toFixed(1)}k）`];
+        outside = ['原始工具大段日志已折叠（仅保留路径或摘要，避免污染注意力）'];
+      } else {
+        const activeChat = 1600;
+        const recalled = 900;
+        const currentLog = 900;
+        total = sysTools + goal + activeChat + recalled + currentLog;
+        segs = [
+          { color: 'var(--violet)', val: sysTools },
+          { color: 'var(--lime)', val: goal + recalled },
+          { color: 'var(--amber)', val: activeChat },
+          { color: 'var(--orange)', val: currentLog },
+        ];
+        statusCls = 'ok';
+        statusText = `✓ 桌面最清爽（${total.toLocaleString()} / 16,000）：短期窗口只放当前一步必需的信息，历史经验与大产物存进外部长期记忆，按需检索回填。`;
+        kept = ['系统指令 + 工具定义（4.0k）', '核心目标 + 按需召回的 2 条长期记忆（1.7k）', '当前轮工作记忆（1.6k）', '最新一次工具关键结果（0.9k）'];
+        outside = ['外部数据库 / 文件：历史会话结论与用户偏好（跨会话持久保存）', '外部对象存储：原始日志与产物文件（附 ID，需要时可再查）'];
+      }
+
+      totalEl.textContent = `${total.toLocaleString()} / ${LIMIT.toLocaleString()} tokens`;
+      totalEl.classList.toggle('over', total > LIMIT);
+      const denom = Math.max(LIMIT, total);
+      barEl.innerHTML = segs.map(s => `<i style="width:${(s.val / denom) * 100}%;background:${s.color}"></i>`).join('');
+      statusEl.className = `ctx-status ${statusCls}`;
+      statusEl.textContent = statusText;
+      keptEl.innerHTML = kept.map(item => `<li>${item}</li>`).join('');
+      outsideEl.innerHTML = outside.map(item => `<li>${item}</li>`).join('');
+
+      lab.querySelectorAll<HTMLButtonElement>('[data-strategy]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.strategy === strategy));
+      });
+    };
+
+    lab.addEventListener('click', event => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      if (btn.dataset.strategy) {
+        strategy = btn.dataset.strategy;
+        render();
+      } else if (btn.dataset.ctxAdd !== undefined && extraLogs < 4) {
+        extraLogs++;
+        render();
+      } else if (btn.dataset.ctxReset !== undefined) {
+        extraLogs = 0;
+        strategy = 'raw';
+        render();
+      }
+    });
+
+    render();
+  });
+</script>

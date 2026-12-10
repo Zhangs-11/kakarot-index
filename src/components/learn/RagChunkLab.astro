@@ -1,0 +1,145 @@
+---
+// RAG 切块与 overlap 实验台：调 Chunk 大小和重叠字数，观察关键事实会不会被拦腰切开
+const doc = '员工因公出差前需在 OA 提交审批单，获批后方可预订机票与酒店。交通工具优先选择高铁二等座或经济舱，改签费用须备注原因。住宿报销方面，一线城市住宿标准上限为 600 元/晚，其余城市上限为 400 元/晚，报销时必须附增值税专用发票并在返程后 7 个工作日内提交。超标部分原则上由个人承担，特殊旺季需提前由部门负责人特批。';
+const keyA = '600 元/晚';
+const keyB = '增值税专用发票';
+---
+<figure class="lab rag-lab" data-doc={doc} data-key-a={keyA} data-key-b={keyB}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>调 Chunk 大小与 overlap：看关键信息会不会被切碎</strong>
+  </figcaption>
+
+  <div class="lab-sliders">
+    <label class="lab-slider">
+      <span>Chunk 大小</span>
+      <input type="range" min="45" max="135" step="5" value="50" data-size />
+      <output>50 字</output>
+    </label>
+    <label class="lab-slider">
+      <span>Overlap 重叠</span>
+      <input type="range" min="0" max="40" step="5" value="0" data-overlap />
+      <output>0 字</output>
+    </label>
+  </div>
+
+  <div class="rag-verdict" data-rag-verdict></div>
+  <div class="rag-chunks" data-rag-chunks></div>
+  <p class="lab-note">测试问题：「一线城市住宿报销上限和发票要求是什么？」——默认 Overlap 为 0 时，「600 元/晚」和「增值税专用发票」被切进了不同块；把 Overlap 往右拉到 25 字试试。</p>
+</figure>
+
+<style>
+  .rag-verdict {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .rag-verdict.ok { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--surface-2)); color: var(--ink); }
+  .rag-verdict.warn { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--surface-2)); color: var(--ink); }
+  .rag-verdict.dilute { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, var(--surface-2)); color: var(--ink); }
+
+  .rag-chunks {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .rag-chunks :global(.rag-chunk) {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  .rag-chunks :global(.rag-chunk.hit) {
+    border-color: var(--lime);
+    background: color-mix(in srgb, var(--lime) 6%, var(--surface));
+  }
+  .rag-chunks :global(.rag-chunk-head) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .rag-chunks :global(.rag-overlap) {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--amber) 24%, transparent);
+    color: var(--ink);
+  }
+  .rag-chunks :global(.rag-fact) {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--lime) 24%, transparent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.rag-lab').forEach(lab => {
+    const doc = lab.dataset.doc!;
+    const keyA = lab.dataset.keyA!;
+    const keyB = lab.dataset.keyB!;
+    const sizeInput = lab.querySelector<HTMLInputElement>('[data-size]')!;
+    const overlapInput = lab.querySelector<HTMLInputElement>('[data-overlap]')!;
+    const verdictEl = lab.querySelector<HTMLElement>('[data-rag-verdict]')!;
+    const chunksEl = lab.querySelector<HTMLElement>('[data-rag-chunks]')!;
+
+    const escapeHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const highlightFacts = (s: string) =>
+      escapeHtml(s)
+        .replaceAll(escapeHtml(keyA), `<mark class="rag-fact">${escapeHtml(keyA)}</mark>`)
+        .replaceAll(escapeHtml(keyB), `<mark class="rag-fact">${escapeHtml(keyB)}</mark>`);
+
+    const render = () => {
+      const size = Number(sizeInput.value);
+      const overlap = Math.min(Number(overlapInput.value), size - 15);
+      sizeInput.nextElementSibling!.textContent = `${size} 字`;
+      overlapInput.nextElementSibling!.textContent = `${overlap} 字`;
+
+      const step = Math.max(15, size - overlap);
+      const chunks: { start: number; end: number; text: string; ovLen: number }[] = [];
+      for (let i = 0; i < doc.length; i += step) {
+        const end = Math.min(doc.length, i + size);
+        chunks.push({ start: i, end, text: doc.slice(i, end), ovLen: i === 0 ? 0 : overlap });
+        if (end >= doc.length) break;
+      }
+
+      const completeHit = chunks.find(c => c.text.includes(keyA) && c.text.includes(keyB));
+      if (!completeHit) {
+        verdictEl.className = 'rag-verdict warn';
+        verdictEl.textContent = `✕ 语义被切断：「${keyA}」和「${keyB}」落在了不同 Chunk 里。只召回其中一块时，模型会漏答一半条件。试试加大 Overlap 或调大 Chunk。`;
+      } else if (size >= 115) {
+        verdictEl.className = 'rag-verdict dilute';
+        verdictEl.textContent = `△ 信息完整，但 Chunk 偏大（${size} 字）：把审批、交通、住宿混进同一向量里，语义被稀释，实际检索时相似度分数容易偏低。`;
+      } else {
+        verdictEl.className = 'rag-verdict ok';
+        verdictEl.textContent = `✓ 命中完整且密度适中：共切成 ${chunks.length} 块，有一个 Chunk 同时完整包含「${keyA}」和「${keyB}」，既有上下文又不至于塞入过多无关内容。`;
+      }
+
+      chunksEl.innerHTML = chunks.map((c, idx) => {
+        const hasBoth = c.text.includes(keyA) && c.text.includes(keyB);
+        const ovText = c.ovLen > 0 ? c.text.slice(0, c.ovLen) : '';
+        const bodyText = c.text.slice(c.ovLen);
+        return `<div class="rag-chunk${hasBoth ? ' hit' : ''}">
+          <div class="rag-chunk-head"><span>Chunk #${idx + 1} · ${c.text.length} 字</span><span>${hasBoth ? '✓ 包含完整答案' : c.ovLen > 0 ? `含 ${c.ovLen} 字 overlap` : '无 overlap'}</span></div>
+          <div>${ovText ? `<span class="rag-overlap">${highlightFacts(ovText)}</span>` : ''}${highlightFacts(bodyText)}</div>
+        </div>`;
+      }).join('');
+    };
+
+    sizeInput.addEventListener('input', render);
+    overlapInput.addEventListener('input', render);
+    render();
+  });
+</script>

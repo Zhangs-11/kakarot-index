@@ -1,0 +1,264 @@
+---
+// 工具调用实验台：切换不同提问，一步步观察模型、宿主代码、外部系统各自在做什么
+const scenarios = [
+  {
+    id: 'weather',
+    label: '问实时天气',
+    prompt: '北京今天热不热？需要带伞吗？',
+    steps: [
+      {
+        actor: 'model',
+        badge: '模型读菜单 + 写调用指令',
+        summary: '模型读完工具定义，发现 get_weather 匹配需求，于是输出一段结构化 JSON 工单（自己不发网络请求）。',
+        payload: '{"name": "get_weather", "arguments": {"city": "北京"}}',
+      },
+      {
+        actor: 'host',
+        badge: '宿主代码校验参数与权限',
+        summary: '宿主程序收到 JSON，检查工具是否在白名单内、必填参数 city 是否为合法字符串，校验通过后调用本地函数 get_weather("北京")。',
+        payload: '[Host] schema_valid=true, permission="read_only", allow=true → invoke get_weather("北京")',
+      },
+      {
+        actor: 'ext',
+        badge: '外部天气服务返回真实数据',
+        summary: '宿主发起 HTTP 请求，天气接口返回今天的实时温度和降雨概率。',
+        payload: '{"city": "北京", "temperature": 32, "condition": "晴", "rain_chance": "5%"}',
+      },
+      {
+        actor: 'model',
+        badge: '结果送回模型 → 组织自然语言',
+        summary: '宿主把「原问题 + 调用指令 + 工具结果」一起再发给模型，模型看懂后组织成人话回复用户。',
+        payload: '「北京今天 32°C，晴天，降雨概率只有 5%。白天比较热，不用带伞，注意防晒补水。」',
+      },
+    ],
+  },
+  {
+    id: 'danger',
+    label: '触发高危操作',
+    prompt: '帮我把报销单 #1024 直接删掉吧',
+    steps: [
+      {
+        actor: 'model',
+        badge: '模型写调用指令',
+        summary: '模型根据描述选中了 delete_record，并按 schema 提取出 id="1024"，写出调用指令。',
+        payload: '{"name": "delete_record", "arguments": {"record_id": "1024"}}',
+      },
+      {
+        actor: 'host',
+        badge: '宿主代码拦截高危操作！',
+        summary: '因为「选函数」和「执行函数」分开，宿主发现 delete_record 属于写/删操作且未获人工确认，直接拦截执行，不会碰到真实数据库。',
+        payload: '[Host] BLOCKED: tool="delete_record" requires human_approval (未授权删除，已拦截)',
+      },
+      {
+        actor: 'model',
+        badge: '宿主把拦截原因送回模型',
+        summary: '模型拿到「需要人工确认」的返回后，向用户发起确认请求，而不是擅自删库。',
+        payload: '「删除报销单 #1024 属于不可逆操作，系统已拦截。请确认是否确实要删除，确认后我再执行。」',
+      },
+    ],
+  },
+  {
+    id: 'direct',
+    label: '无需工具的问题',
+    prompt: '用一句话解释什么是递归',
+    steps: [
+      {
+        actor: 'model',
+        badge: '模型判断无需调用工具',
+        summary: '模型读了菜单，发现没有任何工具和「解释递归」相关，直接用自身知识输出自然语言，不产生调用指令。',
+        payload: '「递归就是函数在解决大问题时，调用自己去解决规模更小的同类问题，直到碰到终止条件。」',
+      },
+    ],
+  },
+];
+---
+<figure class="lab tc-lab" data-scenarios={JSON.stringify(scenarios)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>看清谁在干活：一步步走完 Function Calling 链路</strong>
+  </figcaption>
+
+  <div class="heads-switch" role="group" aria-label="选择提问场景">
+    {scenarios.map((s, i) => (
+      <button type="button" data-scenario={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+    ))}
+  </div>
+
+  <div class="tc-prompt">
+    <span>用户提问</span>
+    <p data-tc-prompt>{scenarios[0].prompt}</p>
+  </div>
+
+  <div class="tc-lanes" aria-label="三个参与方">
+    <div class="tc-lane" data-actor="model">
+      <small>01</small>
+      <strong>大模型</strong>
+      <span>读菜单 · 写指令 · 写人话</span>
+    </div>
+    <div class="tc-lane" data-actor="host">
+      <small>02</small>
+      <strong>宿主代码</strong>
+      <span>校验 · 鉴权 · 调函数</span>
+    </div>
+    <div class="tc-lane" data-actor="ext">
+      <small>03</small>
+      <strong>外部系统</strong>
+      <span>API · 数据库 · 本地脚本</span>
+    </div>
+  </div>
+
+  <div class="tc-stage">
+    <div class="tc-stage-head">
+      <span class="tc-step-num" data-tc-num>第 1 / 4 步</span>
+      <strong data-tc-badge></strong>
+    </div>
+    <p class="tc-summary" data-tc-summary></p>
+    <pre class="tc-payload"><code data-tc-payload></code></pre>
+  </div>
+
+  <div class="lab-buttons">
+    <button type="button" data-tc-prev>← 上一步</button>
+    <button type="button" data-tc-next>下一步 →</button>
+    <button type="button" data-tc-reset>重新开始</button>
+  </div>
+  <p class="lab-note">切到「触发高危操作」试试，看把「选函数」和「执行函数」分开后，宿主如何在代码层兜住安全底线。</p>
+</figure>
+
+<style>
+  .tc-prompt {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+  .tc-prompt span {
+    display: block;
+    color: var(--ink-3);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .tc-prompt p { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+
+  .tc-lanes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .tc-lane {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    opacity: 0.48;
+    transition: opacity 0.25s, border-color 0.25s, background-color 0.25s, transform 0.25s;
+  }
+  .tc-lane small { display: block; color: var(--ink-3); font-family: var(--mono); font-size: 11px; }
+  .tc-lane strong { display: block; margin-top: 4px; font-size: 15px; color: var(--ink); }
+  .tc-lane span { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-2); }
+  .tc-lane.active { opacity: 1; transform: translateY(-2px); }
+  .tc-lane.active[data-actor="model"] { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, var(--surface-2)); }
+  .tc-lane.active[data-actor="host"] { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 12%, var(--surface-2)); }
+  .tc-lane.active[data-actor="ext"] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, var(--surface-2)); }
+
+  .tc-stage {
+    margin-top: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .tc-stage-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tc-step-num {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .tc-stage-head strong { font-size: 15px; color: var(--ink); }
+  .tc-summary { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+  .tc-payload {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .tc-payload code { padding: 0; background: none; color: var(--ink); font-family: var(--mono); }
+  .tc-payload.blocked { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--surface-2)); }
+
+  @media (max-width: 640px) {
+    .tc-lanes { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.tc-lab').forEach(lab => {
+    const scenarios: {
+      id: string;
+      label: string;
+      prompt: string;
+      steps: { actor: string; badge: string; summary: string; payload: string }[];
+    }[] = JSON.parse(lab.dataset.scenarios!);
+
+    let scenarioIdx = 0;
+    let stepIdx = 0;
+
+    const promptEl = lab.querySelector<HTMLElement>('[data-tc-prompt]')!;
+    const numEl = lab.querySelector<HTMLElement>('[data-tc-num]')!;
+    const badgeEl = lab.querySelector<HTMLElement>('[data-tc-badge]')!;
+    const summaryEl = lab.querySelector<HTMLElement>('[data-tc-summary]')!;
+    const payloadEl = lab.querySelector<HTMLElement>('[data-tc-payload]')!;
+    const payloadPre = payloadEl.parentElement!;
+    const prevBtn = lab.querySelector<HTMLButtonElement>('[data-tc-prev]')!;
+    const nextBtn = lab.querySelector<HTMLButtonElement>('[data-tc-next]')!;
+
+    const render = () => {
+      const sc = scenarios[scenarioIdx];
+      const st = sc.steps[stepIdx];
+      promptEl.textContent = sc.prompt;
+      numEl.textContent = `第 ${stepIdx + 1} / ${sc.steps.length} 步`;
+      badgeEl.textContent = st.badge;
+      summaryEl.textContent = st.summary;
+      payloadEl.textContent = st.payload;
+      payloadPre.classList.toggle('blocked', st.payload.includes('BLOCKED'));
+
+      lab.querySelectorAll<HTMLButtonElement>('[data-scenario]').forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', String(i === scenarioIdx));
+      });
+      lab.querySelectorAll<HTMLElement>('.tc-lane').forEach(lane => {
+        lane.classList.toggle('active', lane.dataset.actor === st.actor);
+      });
+      prevBtn.disabled = stepIdx === 0;
+      nextBtn.disabled = stepIdx === sc.steps.length - 1;
+    };
+
+    lab.addEventListener('click', event => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      if (btn.dataset.scenario) {
+        scenarioIdx = scenarios.findIndex(s => s.id === btn.dataset.scenario);
+        stepIdx = 0;
+        render();
+      } else if (btn.dataset.tcPrev !== undefined && stepIdx > 0) {
+        stepIdx--;
+        render();
+      } else if (btn.dataset.tcNext !== undefined && stepIdx < scenarios[scenarioIdx].steps.length - 1) {
+        stepIdx++;
+        render();
+      } else if (btn.dataset.tcReset !== undefined) {
+        stepIdx = 0;
+        render();
+      }
+    });
+
+    render();
+  });
+</script>

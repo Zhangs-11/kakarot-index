@@ -8,6 +8,7 @@ import functionCalling from './function-calling.js';
 import mcp from './mcp.js';
 import rag from './rag.js';
 import agentMemory from './agent-memory.js';
+import reactLoop from './react-loop.js';
 
 // 动画讲解：文章里写 <Explainer name="..." />，name 对应这里的键
 export const explainers = {
@@ -21,4 +22,5 @@ export const explainers = {
   mcp,
   rag,
   'agent-memory': agentMemory,
+  'react-loop': reactLoop,
 };

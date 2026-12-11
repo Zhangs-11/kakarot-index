@@ -5,6 +5,7 @@ import ToolCallLab from '../components/learn/ToolCallLab.astro';
 import McpLab from '../components/learn/McpLab.astro';
 import RagChunkLab from '../components/learn/RagChunkLab.astro';
 import ContextWindowLab from '../components/learn/ContextWindowLab.astro';
+import ReactLoopLab from '../components/learn/ReactLoopLab.astro';
 import AttentionLab from '../components/learn/AttentionLab.astro';
 import HeadsLab from '../components/learn/HeadsLab.astro';
 import ClockLab from '../components/learn/ClockLab.astro';
@@ -17,26 +18,27 @@ const catalog = [
   { id: 'lab-mcp', group: 'agent', num: '02', name: 'MCP 握手与权限过滤', note: '/blog/mcp/', noteTitle: 'MCP：工具怎么统一接入' },
   { id: 'lab-rag-chunk', group: 'agent', num: '03', name: 'RAG 切块与 Overlap 重叠', note: '/blog/rag/', noteTitle: 'RAG 从切块到重排' },
   { id: 'lab-context-window', group: 'agent', num: '04', name: '16k 上下文办公桌模拟器', note: '/blog/agent-memory/', noteTitle: '记忆与上下文管理' },
-  { id: 'lab-attention', group: 'transformer', num: '05', name: '注意力打分与加权求和', note: '/blog/attention-qkv/', noteTitle: '注意力分数：Q、K、V' },
-  { id: 'lab-heads', group: 'transformer', num: '06', name: '单头 vs 多头注意力对比', note: '/blog/multi-head-attention/', noteTitle: '多头注意力' },
-  { id: 'lab-clock', group: 'transformer', num: '07', name: '正弦余弦位置编码钟面', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
-  { id: 'lab-rope', group: 'transformer', num: '08', name: 'RoPE 旋转角与相对位置', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
-  { id: 'lab-norm', group: 'transformer', num: '09', name: 'LayerNorm 层归一化实验', note: '/blog/transformer-layer/', noteTitle: '残差、层归一化与 FFN' },
-  { id: 'lab-sample', group: 'transformer', num: '10', name: '温度与 Top-K 采样抽签', note: '/blog/gpt-decoder/', noteTitle: 'GPT 解码器与预测下一个词' },
+  { id: 'lab-react-loop', group: 'agent', num: '05', name: 'ReAct 循环与守卫模拟器', note: '/blog/react-loop/', noteTitle: 'Agent 核心循环与 ReAct' },
+  { id: 'lab-attention', group: 'transformer', num: '06', name: '注意力打分与加权求和', note: '/blog/attention-qkv/', noteTitle: '注意力分数：Q、K、V' },
+  { id: 'lab-heads', group: 'transformer', num: '07', name: '单头 vs 多头注意力对比', note: '/blog/multi-head-attention/', noteTitle: '多头注意力' },
+  { id: 'lab-clock', group: 'transformer', num: '08', name: '正弦余弦位置编码钟面', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
+  { id: 'lab-rope', group: 'transformer', num: '09', name: 'RoPE 旋转角与相对位置', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
+  { id: 'lab-norm', group: 'transformer', num: '10', name: 'LayerNorm 层归一化实验', note: '/blog/transformer-layer/', noteTitle: '残差、层归一化与 FFN' },
+  { id: 'lab-sample', group: 'transformer', num: '11', name: '温度与 Top-K 采样抽签', note: '/blog/gpt-decoder/', noteTitle: 'GPT 解码器与预测下一个词' },
 ];
 ---
-<Base title="AI 原理游乐场 · Kakarot Index" description="10 个纯前端可动手交互实验台：亲手试一试 Tool Calling、MCP 权限过滤、RAG 切块、上下文压缩、注意力机制、RoPE 与采样温度。">
+<Base title="AI 原理游乐场 · Kakarot Index" description="11 个纯前端可动手交互实验台：亲手试一试 Tool Calling、MCP 权限过滤、RAG 切块、上下文压缩、ReAct 循环守卫、注意力机制、RoPE 与采样温度。">
   <section class="section page">
     <PageHead
       eyebrow="Interactive Labs"
       title="AI 原理游乐场"
-      intro="把埋在 10 篇长文里的 10 个交互实验台全部搬出来。先上手拖滑块、切策略看现象，感兴趣再点进对应笔记读完整推导。"
+      intro="把埋在 11 篇长文里的 11 个交互实验台全部搬出来。先上手拖滑块、切策略看现象，感兴趣再点进对应笔记读完整推导。"
     />
 
     <div class="labs-toolbar">
       <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">
-        <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部实验<small>10</small></button>
-        <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 原理<small>4</small></button>
+        <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部实验<small>11</small></button>
+        <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 原理<small>5</small></button>
         <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="transformer">Transformer 基础<small>6</small></button>
       </div>
       <div class="labs-jump">
@@ -79,9 +81,17 @@ const catalog = [
         <ContextWindowLab />
       </section>
 
+      <section class="lab-showcase" id="lab-react-loop" data-lab-group="agent">
+        <header class="lab-showcase-head">
+          <div><span>AGENT · 05</span><h2>ReAct 主循环、熔断守卫与结构化收口</h2></div>
+          <a class="text-link" href="/blog/react-loop/">精读对应笔记 →</a>
+        </header>
+        <ReactLoopLab />
+      </section>
+
       <section class="lab-showcase" id="lab-attention" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 05</span><h2>QKV 点积打分与注意力权重</h2></div>
+          <div><span>TRANSFORMER · 06</span><h2>QKV 点积打分与注意力权重</h2></div>
           <a class="text-link" href="/blog/attention-qkv/">精读对应笔记 →</a>
         </header>
         <AttentionLab />
@@ -89,7 +99,7 @@ const catalog = [
 
       <section class="lab-showcase" id="lab-heads" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 06</span><h2>单头 vs 多头注意力分工</h2></div>
+          <div><span>TRANSFORMER · 07</span><h2>单头 vs 多头注意力分工</h2></div>
           <a class="text-link" href="/blog/multi-head-attention/">精读对应笔记 →</a>
         </header>
         <HeadsLab />
@@ -97,7 +107,7 @@ const catalog = [
 
       <section class="lab-showcase" id="lab-clock" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 07</span><h2>正弦余弦位置编码钟面</h2></div>
+          <div><span>TRANSFORMER · 08</span><h2>正弦余弦位置编码钟面</h2></div>
           <a class="text-link" href="/blog/positional-encoding/">精读对应笔记 →</a>
         </header>
         <ClockLab />
@@ -105,7 +115,7 @@ const catalog = [
 
       <section class="lab-showcase" id="lab-rope" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 08</span><h2>RoPE 旋转位置编码夹角</h2></div>
+          <div><span>TRANSFORMER · 09</span><h2>RoPE 旋转位置编码夹角</h2></div>
           <a class="text-link" href="/blog/positional-encoding/">精读对应笔记 →</a>
         </header>
         <RopeLab />
@@ -113,7 +123,7 @@ const catalog = [
 
       <section class="lab-showcase" id="lab-norm" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 09</span><h2>LayerNorm 层归一化稳定分布</h2></div>
+          <div><span>TRANSFORMER · 10</span><h2>LayerNorm 层归一化稳定分布</h2></div>
           <a class="text-link" href="/blog/transformer-layer/">精读对应笔记 →</a>
         </header>
         <NormLab />
@@ -121,7 +131,7 @@ const catalog = [
 
       <section class="lab-showcase" id="lab-sample" data-lab-group="transformer">
         <header class="lab-showcase-head">
-          <div><span>TRANSFORMER · 10</span><h2>温度（Temperature）与 Top-K 采样</h2></div>
+          <div><span>TRANSFORMER · 11</span><h2>温度（Temperature）与 Top-K 采样</h2></div>
           <a class="text-link" href="/blog/gpt-decoder/">精读对应笔记 →</a>
         </header>
         <SampleLab />

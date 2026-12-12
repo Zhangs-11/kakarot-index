@@ -1,0 +1,292 @@
+---
+// Workflow vs Agent 架构选型实验台：选 4 个真实业务场景，尝试不同编排方案，对比可控性、灵活性、成本与推荐闭环
+const scenarios = [
+  {
+    id: 'daily-report',
+    label: '① 定时拉表发飞书日报',
+    desc: '每天早上 9 点拉取昨日订单数据库，按固定公式算出转化率与环比，填入飞书卡片模板发到运营群。',
+    best: 'workflow',
+    evals: {
+      workflow: {
+        verdict: '✓ 最佳选型：确定性 Workflow（顺序流水线）',
+        level: 'ok',
+        control: 98,
+        flex: 35,
+        cost: 15,
+        reason: '输入源、计算公式、输出模板全部明确且固定。用定时任务 + SQL 查询 + 代码算指标（最多在最后用一次轻量模型写两句趋势点评）又稳又快又便宜，绝不会算错数。',
+      },
+      agent: {
+        verdict: '✕ 过度设计：纯自由 Agent 杀鸡用牛刀',
+        level: 'err',
+        control: 38,
+        flex: 92,
+        cost: 88,
+        reason: '强行套进自由 ReAct 循环会导致每天跑出来的 SQL 和卡片格式飘忽不定，不仅 Token 费暴涨，还可能因为模型抽风漏发或算错转化率。',
+      },
+      hybrid: {
+        verdict: '△ 略显冗余：Workflow 框住 Agent',
+        level: 'warn',
+        control: 82,
+        flex: 65,
+        cost: 48,
+        reason: '虽然外层定时与发送可控，但计算逻辑本身无需多步自主探索；仅在需要「异常波动时自动下钻查因」时才值得把局部节点升级为有界 Agent。',
+      },
+    },
+  },
+  {
+    id: 'competitor',
+    label: '② 开放式竞品调研与网页交付',
+    desc: '用户丢来一句开放需求：「帮我调研三家竞品的最新定价策略，整理对比表并生成一个可交互展示网页。」',
+    best: 'agent',
+    evals: {
+      workflow: {
+        verdict: '✕ 过于死板：固定 Workflow 扛不住未知路径',
+        level: 'err',
+        control: 90,
+        flex: 20,
+        cost: 25,
+        reason: '每家竞品官网结构不同，有的要翻文档、有的页面打不开要换搜索词。写死 if-else 流水线一遇到网页改版或资料缺失就会直接瘫痪。',
+      },
+      agent: {
+        verdict: '✓ 最佳选型：规划 + 反思型自主 Agent',
+        level: 'ok',
+        control: 68,
+        flex: 95,
+        cost: 76,
+        reason: '先由 Planner 拆出三家竞品调研里程碑（可并行），Executor 自主检索遇阻自动 Re-plan，最后产出网页再走「HTTP + 文件 + 可见文本」三层硬校验反思收口。',
+      },
+      hybrid: {
+        verdict: '✓ 同样优秀：外层校验 + 内层自主调研 Agent',
+        level: 'ok',
+        control: 84,
+        flex: 88,
+        cost: 72,
+        reason: '在生产平台里，给自主 Agent 套一层外围硬护栏（计费确认、最大步数、出口三层网页渲染校验），是把开放式任务跑稳的进阶做法。',
+      },
+    },
+  },
+  {
+    id: 'ai-rd',
+    label: '③ AI 原生研发协作与发布',
+    desc: '跨模块需求从「产品立项评审 → 拆任务交给 Agent 写代码与跑单测 → 场景验收 → 批次发布与文档双确认」。',
+    best: 'hybrid',
+    evals: {
+      workflow: {
+        verdict: '△ 缺智能化：纯 Workflow 无法自己写代码修 Bug',
+        level: 'warn',
+        control: 96,
+        flex: 22,
+        cost: 20,
+        reason: '纯状态机能管住审批和发版，但编码、排查报错、补单测这些非确定性步骤根本没法靠死规则完成。',
+      },
+      agent: {
+        verdict: '✕ 高危失控：绝不能让自由 Agent 直接决定发版',
+        level: 'err',
+        control: 25,
+        flex: 94,
+        cost: 90,
+        reason: '如果把审批、范围变更和线上发布全放权给 Agent 自由循环，极易读到未生效草稿、跳过验收或触发并行发版冲突，直接酿成生产事故。',
+      },
+      hybrid: {
+        verdict: '✓ 最佳选型：Workflow 状态机框住有界 Agent',
+        level: 'ok',
+        control: 92,
+        flex: 82,
+        cost: 58,
+        reason: '外层用确定性状态机钉死立项、审批、批次锁与发布门禁；内层在获批执行包范围内放手让 Coding Agent 自由读代码、改 Bug、跑单测自纠，兼顾绝对可控与工程效率。',
+      },
+    },
+  },
+  {
+    id: 'customer-router',
+    label: '④ 企业客服与工单综合入口',
+    desc: '用户提问五花八门：有的查报销制度，有的要查实时订单物流，有的要求人工退款或复杂排障。',
+    best: 'hybrid',
+    evals: {
+      workflow: {
+        verdict: '△ 难覆盖长尾：纯死规则菜单体验生硬',
+        level: 'warn',
+        control: 92,
+        flex: 30,
+        cost: 18,
+        reason: '传统按键式菜单面对口语化复合问题命中率低，用户必须自己选分类，体验差。',
+      },
+      agent: {
+        verdict: '△ 成本偏高：所有简单问答都进多轮 Agent 循环',
+        level: 'warn',
+        control: 55,
+        flex: 90,
+        cost: 84,
+        reason: '连“报销发票抬头是什么”这种单步查库题都拉起完整 Agent 循环，延迟和 Token 成本不划算，退款还存在越权风险。',
+      },
+      hybrid: {
+        verdict: '✓ 最佳选型：Routing 路由 + 分层 Workflow / Agent',
+        level: 'ok',
+        control: 88,
+        flex: 84,
+        cost: 42,
+        reason: '入口先用轻量路由分类：制度问答直走 RAG，标准查单走固定工具链，退款走人工审批 Workflow，只有复杂长尾排障才切进多步有界 Agent，性价比最高。',
+      },
+    },
+  },
+];
+---
+<figure class="lab wa-lab" data-scenarios={JSON.stringify(scenarios)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>架构师选型台：选场景、换架构，看可控性与灵活性的平衡点</strong>
+  </figcaption>
+
+  <div class="wa-step-label">1. 选择真实业务场景</div>
+  <div class="heads-switch" role="group" aria-label="选择业务场景">
+    {scenarios.map((s, i) => (
+      <button type="button" data-sc={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+    ))}
+  </div>
+
+  <p class="wa-desc" data-wa-desc>{scenarios[0].desc}</p>
+
+  <div class="wa-step-label">2. 选择你要采用的编排架构</div>
+  <div class="heads-switch" role="group" aria-label="选择编排架构">
+    <button type="button" data-arch="workflow" aria-pressed="true">纯确定性 Workflow</button>
+    <button type="button" data-arch="agent" aria-pressed="false">纯自由自主 Agent</button>
+    <button type="button" data-arch="hybrid" aria-pressed="false">Workflow 框住 Agent（混合编排）</button>
+  </div>
+
+  <div class="wa-verdict" data-wa-verdict></div>
+
+  <div class="wa-bars">
+    <div class="wa-bar-row"><span>可控与可审计</span><div class="wa-track"><i data-bar-control></i></div><b data-val-control>0</b></div>
+    <div class="wa-bar-row"><span>应对未知灵活性</span><div class="wa-track"><i data-bar-flex></i></div><b data-val-flex>0</b></div>
+    <div class="wa-bar-row"><span>Token 与延迟开销</span><div class="wa-track"><i data-bar-cost></i></div><b data-val-cost>0</b></div>
+  </div>
+
+  <p class="wa-reason" data-wa-reason></p>
+  <p class="lab-note">试试把「① 定时发日报」强行套纯自由 Agent，再把「③ AI 原生研发协作」切成混合编排，感受不同场景下架构取舍的分水岭。</p>
+</figure>
+
+<style>
+  .wa-step-label {
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .wa-step-label + .heads-switch { margin-top: 8px; }
+  .wa-desc {
+    margin: 12px 0 0;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .wa-verdict {
+    margin-top: 14px;
+    padding: 11px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .wa-verdict.ok { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--surface-2)); color: var(--ink); }
+  .wa-verdict.warn { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, var(--surface-2)); color: var(--ink); }
+  .wa-verdict.err { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface-2)); color: var(--ink); }
+
+  .wa-bars {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .wa-bar-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 36px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .wa-track {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .wa-track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s var(--ease);
+  }
+  .wa-bar-row:nth-child(1) i { background: var(--lime); }
+  .wa-bar-row:nth-child(2) i { background: var(--violet); }
+  .wa-bar-row:nth-child(3) i { background: var(--orange); }
+  .wa-bar-row b { font-family: var(--mono); font-size: 12px; text-align: right; color: var(--ink); }
+
+  .wa-reason {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  @media (max-width: 640px) {
+    .wa-bar-row { grid-template-columns: 96px minmax(0, 1fr) 32px; font-size: 12px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.wa-lab').forEach(lab => {
+    type Eval = { verdict: string; level: string; control: number; flex: number; cost: number; reason: string };
+    const scenarios: { id: string; desc: string; evals: Record<string, Eval> }[] = JSON.parse(lab.dataset.scenarios || '[]');
+    let scId = scenarios[0].id;
+    let arch = 'workflow';
+
+    const descEl = lab.querySelector<HTMLElement>('[data-wa-desc]')!;
+    const verdictEl = lab.querySelector<HTMLElement>('[data-wa-verdict]')!;
+    const reasonEl = lab.querySelector<HTMLElement>('[data-wa-reason]')!;
+    const barC = lab.querySelector<HTMLElement>('[data-bar-control]')!;
+    const barF = lab.querySelector<HTMLElement>('[data-bar-flex]')!;
+    const barCost = lab.querySelector<HTMLElement>('[data-bar-cost]')!;
+    const valC = lab.querySelector<HTMLElement>('[data-val-control]')!;
+    const valF = lab.querySelector<HTMLElement>('[data-val-flex]')!;
+    const valCost = lab.querySelector<HTMLElement>('[data-val-cost]')!;
+
+    const render = () => {
+      const sc = scenarios.find(s => s.id === scId) || scenarios[0];
+      const ev = sc.evals[arch];
+      descEl.textContent = sc.desc;
+      verdictEl.className = `wa-verdict ${ev.level}`;
+      verdictEl.textContent = ev.verdict;
+      reasonEl.textContent = ev.reason;
+
+      barC.style.width = `${ev.control}%`;
+      barF.style.width = `${ev.flex}%`;
+      barCost.style.width = `${ev.cost}%`;
+      valC.textContent = String(ev.control);
+      valF.textContent = String(ev.flex);
+      valCost.textContent = String(ev.cost);
+
+      lab.querySelectorAll<HTMLButtonElement>('[data-sc]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.sc === scId))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-arch]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.arch === arch))
+      );
+    };
+
+    lab.addEventListener('click', event => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      if (btn.dataset.sc) { scId = btn.dataset.sc; render(); }
+      if (btn.dataset.arch) { arch = btn.dataset.arch; render(); }
+    });
+    render();
+  });
+</script>

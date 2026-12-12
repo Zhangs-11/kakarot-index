@@ -6,12 +6,24 @@ interface Props {
 }
 
 const { eyebrow, title, intro } = Astro.props;
+const panels: Record<string, [string, number, string]> = {
+  Works: ['studio', 0, '#66c9ff'],
+  'Interactive Labs': ['studio', 1, '#ffda3c'],
+  'AI Daily': ['studio', 2, '#ff8446'],
+  'Work with me': ['journey', 0, '#57e1d1'],
+  About: ['journey', 1, '#ffa253'],
+  'Learning map': ['journey', 2, '#9adb6c'],
+  'Coder Style': ['signals', 0, '#d4aeff'],
+  'Codex Monitor': ['signals', 1, '#76dff7'],
+};
+const panel = panels[eyebrow];
 ---
-<header class="page-head">
-  <!-- 背后的大号描边字和发光圆环只做装饰 -->
-  <span class="page-mark" aria-hidden="true">{eyebrow}</span>
-  <span class="page-orb" aria-hidden="true"><i></i><b></b></span>
+<header class:list={['page-head',{chapter:panel}]} data-chapter={panel && eyebrow} style={panel && `--tone:${panel[2]}`}>
+  {panel === undefined
+    ? <span class="page-mark" aria-hidden="true">{eyebrow}</span>
+    : <span class="chapter-art" style={`--sheet:url(/assets/${panel[0]}.webp);--row:${panel[1]}`} aria-hidden="true"></span>}
   <p class="eyebrow"><span class="pulse"></span>{eyebrow}</p>
   <h1>{title}</h1>
   {intro && <p class="page-intro">{intro}</p>}
+  <slot />
 </header>

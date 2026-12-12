@@ -28,14 +28,16 @@ const catalog = [
 ];
 ---
 <Base title="AI 原理游乐场 · Kakarot Index" description="11 个纯前端可动手交互实验台：亲手试一试 Tool Calling、MCP 权限过滤、RAG 切块、上下文压缩、ReAct 循环守卫、注意力机制、RoPE 与采样温度。">
-  <section class="section page">
+  <section class="section page lab-book">
     <PageHead
       eyebrow="Interactive Labs"
       title="AI 原理游乐场"
-      intro="把埋在 11 篇长文里的 11 个交互实验台全部搬出来。先上手拖滑块、切策略看现象，感兴趣再点进对应笔记读完整推导。"
-    />
+      intro="动手调参数，看结果怎样变化。每个实验都可以回到笔记里找原理。"
+    >
+      <button type="button" class="chapter-action" data-draw-lab>随机挑个实验 <span>↘</span></button>
+    </PageHead>
 
-    <div class="labs-toolbar">
+    <div class="labs-toolbar" id="catalog">
       <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">
         <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部实验<small>11</small></button>
         <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 原理<small>5</small></button>
@@ -43,7 +45,7 @@ const catalog = [
       </div>
       <div class="labs-jump">
         {catalog.map(item => (
-          <a href={`#${item.id}`} data-lab-group={item.group}><span>{item.num}</span>{item.name}</a>
+          <a href={`#${item.id}`} data-lab-group={item.group}><span>{item.num}</span>{item.name}<i aria-hidden="true">↘</i></a>
         ))}
       </div>
     </div>
@@ -141,6 +143,7 @@ const catalog = [
 </Base>
 
 <style>
+  @layer labDefaults {
   .labs-toolbar {
     margin-top: 28px;
     padding: 20px 22px;
@@ -217,6 +220,7 @@ const catalog = [
   .lab-showcase :global(.lab) {
     margin-block: 0;
   }
+  }
 </style>
 
 <script>
@@ -231,4 +235,22 @@ const catalog = [
   };
 
   tabs.forEach(t => t.addEventListener('click', () => applyFilter(t.dataset.labFilter || 'all')));
+  document.querySelector('[data-draw-lab]')!.addEventListener('click', () => {
+    const pool = jumps.filter(link => !link.hidden && link.hash !== location.hash);
+    pool[Math.floor(Math.random() * pool.length)].click();
+  });
+  for (const card of cards) {
+    const link = document.createElement('a');
+    link.href = '#catalog';
+    link.className = 'return-labs';
+    link.textContent = '返回实验目录 ↑';
+    card.append(link);
+  }
+  window.addEventListener('hashchange', () => {
+    const target = cards.find(card => '#' + card.id === location.hash);
+    if (target?.hidden) {
+      applyFilter('all');
+      target.scrollIntoView();
+    }
+  });
 </script>

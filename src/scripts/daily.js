@@ -126,7 +126,15 @@ function render(report, items) {
   if (report?.lead?.title) root.append(leadNode(report));
   const timeline = timelineNode(items);
   const head = el('div', 'tl-head');
-  head.append(el('h2', 'sub-heading', '最近 7 天 · 编辑精选'), tabsNode(items, key => applyFilter(timeline, key)));
+  const compact = el('button', 'brief-mode', '只看标题');
+  compact.type = 'button';
+  compact.setAttribute('aria-pressed', 'false');
+  compact.addEventListener('click', () => {
+    const active = timeline.classList.toggle('headlines');
+    compact.setAttribute('aria-pressed', String(active));
+    compact.textContent = active ? '展开摘要' : '只看标题';
+  });
+  head.append(el('h2', 'sub-heading', '最近 7 天 · 编辑精选'), compact, tabsNode(items, key => applyFilter(timeline, key)));
   root.append(head, timeline);
   applyFilter(timeline, '');
 }

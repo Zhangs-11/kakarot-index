@@ -10,11 +10,14 @@ const offers = [
 ];
 ---
 <Base title="商业合作 · Kakarot Index" description="和 Kakarot 合作：AI Agent 与工具开发、内容合作、教学材料制作。">
-  <section class="section page">
-    <PageHead eyebrow="Work with me" title="商业合作" intro="如果你在找人一起做下面这些事，欢迎来聊。" />
+  <section class="section page partnership">
+    <PageHead eyebrow="Work with me" title="商业合作" intro="开发工具、技术内容、教学材料。这里有三份样例可以先看。">
+      <a class="chapter-action" href="#contact">联系Kakarot <span>↘</span></a>
+    </PageHead>
     <div class="offer-grid">
-      {offers.map(offer => (
+      {offers.map((offer,i) => (
         <article class="offer-card spot">
+          <span class="offer-no" aria-hidden="true">0{i+1}</span>
           <a class="sample" href={offer.href} aria-label={offer.label}><img src={offer.image} alt="" loading="lazy" /></a>
           <p class="offering-kind">{offer.kind}</p>
           <h2>{offer.title}</h2>

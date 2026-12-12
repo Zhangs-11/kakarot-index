@@ -371,9 +371,9 @@ const interviewQuestions = [
       document.body.style.overflow = 'hidden';
       input.value = '';
       quizBox.hidden = true;
+      input.focus();
       await loadIndex();
-      renderList('');
-      setTimeout(() => input.focus(), 10);
+      renderList(input.value);
     };
 
     const closePalette = () => {
@@ -392,6 +392,7 @@ const interviewQuestions = [
     };
 
     document.addEventListener('keydown', e => {
+      if (document.querySelector('dialog[open]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         backdrop.hidden ? openPalette() : closePalette();

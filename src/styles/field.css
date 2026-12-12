@@ -1,0 +1,126 @@
+/* 首页作品、轨迹和开源项目 */
+.picks .frame::before {background-image:url('/assets/featured.webp'); background-size:102% 307%; transition:none}
+.picks .panel:hover .frame::before {transform:none}
+main .section .trace-shell,.github-live .github-panel,main .contact {
+  --ink:#fff8e7; --ink-2:#e0dcd0; --ink-3:#bab5ac; --bg:#171715; --bg-2:#242422;
+  --surface:#22211f; --surface-2:#302e2c; --line:#ffffff31; --line-strong:#ffffff64;
+  --lime:#ff9a55; --violet:#72ceff; --amber:#ffce60; color:var(--ink);
+}
+main .section .trace-shell,.github-live .github-panel {background:#171715; border:2px solid #151412; border-radius:8px; overflow:hidden}
+.trace-section .trace-shell .trace-bar {background:#302f2b; border-bottom:1px solid var(--line)}
+.trace-section .trace-shell .trace-live {color:#81e7aa}
+.trace-section .trace-shell .trace-pill {padding:10px 15px; border-radius:4px; font-weight:700}
+.trace-section .trace-shell .trace-pill[aria-pressed=true] {background:#ffbc61; color:#171615; border-color:#ffbc61}
+.trace-section .trace-shell .trace-pill[aria-pressed=true] span {color:#402a12}
+.trace-section .trace-shell .trace-query {border-left:4px solid var(--lime); background:#262520}
+.trace-section .trace-shell .trace-query p {font-size:clamp(16px,1.6vw,23px); line-height:1.5}
+.trace-section .trace-shell .trace-replay {color:var(--ink); background:var(--surface-2); border:1px solid var(--line-strong); border-radius:5px}
+.trace-section .trace-shell .trace-replay:hover {color:var(--lime); border-color:currentColor}
+.network .network-grid {gap:0; border-block:2px solid var(--ink)}
+.network .network-link {border:none; border-radius:0; background:none; border-bottom:1px solid var(--line)}
+.network .network-link:hover {background:color-mix(in srgb,var(--brand) 8%,var(--bg)); transform:none}
+.network .network-link strong {font-size:21px; letter-spacing:-.03em}
+.network .network-link .social-icon {border-radius:12px}
+main .section .contributions {border:2px solid var(--ink); background:var(--bg); border-radius:7px}
+.github-live .contributions .entry {border-top:1px solid var(--line); border-radius:0}
+.github-live .contributions .branch {color:var(--lime)}
+.github-live .github-panel {gap:0}
+.github-live .github-profile,.github-live .terminal {border-radius:0; border:0; background:transparent}
+.github-live .github-profile {background:radial-gradient(#ffffff13 1px,transparent 1.4px) 0 0/6px 6px,#22211d}
+.github-live .repo-row:hover {background:#ffffff0e}
+.github-live .stats dd {color:#ffbd70}
+main .section .lesson-feature {border:2px solid var(--ink); border-radius:8px; background:var(--bg)}
+.offerings .lesson-feature-image {background:#ffe08b; border-radius:0}
+.offerings .lesson-feature-image img {border:2px solid #211b16; border-radius:4px; box-shadow:5px 5px #211b16}
+main .contact {
+  border:none; border-radius:8px; align-items:center; scroll-margin-top:calc(var(--bar) + 18px);
+  background:linear-gradient(100deg,#08090bf5,#100e12c9 42%,#18121930),#161318 url(/assets/night.webp) center/cover;
+}
+main .contact h2 {transform:skew(-6deg); font-size:clamp(50px,6vw,94px); color:#fff6de}
+main .contact h2 em {background:none; color:#ff9245}
+main .contact .eyebrow {color:#ffbe73; font:400 22px/1 Anton; letter-spacing:.04em}
+main .contact-link {max-width:100%; border:1px solid #fff9; border-radius:6px; background:#171614b3; color:#fffaeb}
+main .contact-qr {border-radius:4px; border:2px solid #161616; transform:rotate(3deg); box-shadow:6px 6px #ff762d; font-weight:700}
+@media(max-width:720px) {
+  main .contact {padding:32px 20px; gap:28px; background-position:60% center; grid-template-columns:minmax(0,1fr)}
+  main .contact-qr {justify-self:start; transform:none}
+  main .contact-qr img {width:148px}
+  main .contact .contact-link {padding:8px 10px; gap:8px; font-size:clamp(13px,4vw,18px)}
+  main .contact .contact-link b {width:28px; height:28px; font-size:18px}
+}
+
+/* 个人主页与合作样例 */
+.section.page.profile-page .bento-profile,.profile-page .pillar-card,.partnership .offer-card {
+  border:1.5px solid var(--ink); background:var(--bg); border-radius:7px;
+}
+.profile-page .bento-avatar-row {border-bottom:1px solid var(--line-strong); padding-bottom:22px}
+.profile-page .bento-avatar {border:2px solid var(--ink); border-radius:8px; transform:rotate(-4deg); box-shadow:4px 4px var(--print)}
+.profile-page .bento-bio blockquote {border-left:5px solid var(--print); background:var(--bg-2); color:var(--ink); font-weight:700}
+.profile-page .bento-metrics .metric-card {
+  --tag:#ffc259; border-radius:6px; border:2px solid #171612;
+  background:var(--tag); color:#171612; transition:transform .22s,box-shadow .22s;
+}
+.profile-page .metric-card:nth-child(2) {--tag:#94d8f4}
+.profile-page .metric-card:nth-child(3) {--tag:#afdb95}
+.profile-page .metric-card :is(.metric-tag,strong,p,small,span,b) {color:#171612; background:none}
+.profile-page .metric-card strong {font-weight:900; letter-spacing:-.05em}
+.profile-page .bento-metrics .metric-card strong em {color:#48301f}
+.profile-page .metric-card:hover {transform:translate(-3px,-3px); box-shadow:4px 4px var(--ink)}
+.profile-page .sub-heading {border-bottom:2px solid var(--ink)}
+.profile-page .pillar-card .pillar-num {color:var(--lime); font:400 34px/1 Anton}
+.profile-page .stack-card {background:var(--bg-2); border-radius:6px; border-top:4px solid var(--card-accent)}
+.partnership .offer-grid .offer-card {position:relative; padding:clamp(18px,2vw,30px); overflow:hidden; border:2px solid var(--ink)}
+.partnership .offer-no {
+  position:absolute; left:0; top:0; z-index:2; font:400 24px/1 Anton; color:#171612; background:#ffbf52;
+  padding:10px 26px 12px 14px; clip-path:polygon(0 0,100% 0,75% 100%,0 100%); pointer-events:none;
+}
+.partnership .offer-card:nth-child(2) .offer-no {background:#79d9ef}
+.partnership .offer-card:nth-child(3) .offer-no {background:#a5e39c}
+.partnership .offer-card .sample {border-radius:4px; border:1px solid var(--line)}
+.partnership .offer-card:hover {box-shadow:4px 4px var(--print)}
+.partnership .placeholder-block {border:0; border-left:5px solid var(--print); border-radius:0; background:var(--bg-2)}
+
+/* 日报、公告和测试 */
+.bulletin .monitor-link {padding-bottom:18px; border-bottom:2px solid var(--ink); margin-bottom:22px}
+.bulletin .daily-lead {border:1px solid var(--ink); background:var(--bg-2); border-radius:5px; border-left:6px solid var(--print)}
+.bulletin .tl-head {display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin:40px 0 18px}
+.bulletin .tl-head .sub-heading {margin:0 auto 0 0; padding:0; border:none; font:900 clamp(18px,2.1vw,30px)/1.3 var(--cn); letter-spacing:-.03em; transform:skew(-6deg); color:var(--ink)}
+.bulletin .tl-item[hidden],.bulletin .tl-day[hidden] {display:none}
+.bulletin .tl-head .tl-tabs {flex-basis:100%; margin:0; padding:6px 0}
+.bulletin .tl-day-head {border-bottom:2px solid var(--ink); padding-bottom:12px}
+.bulletin .tl-item .tl-card {border:0; border-radius:0; padding:12px 4px 22px; border-bottom:1px solid var(--line); background:none}
+.bulletin .tl-time {font-weight:700; color:var(--lime)}
+.bulletin .tl-title {font-weight:900; font-size:clamp(18px,1.7vw,25px); letter-spacing:-.025em}
+.bulletin .tl-summary {max-width:62em}
+.bulletin .headlines :is(.tl-source,.tl-summary,.tl-tag) {display:none}
+.bulletin .headlines .tl-card {display:flex; align-items:baseline; gap:16px; justify-content:space-between; padding-block:12px}
+.bulletin .headlines .tl-title {margin:0; font-size:clamp(15px,1.35vw,20px); font-weight:700}
+.bulletin .headlines .tl-meta {margin:0; flex:none}
+.bulletin .headlines .tl-list {gap:0}
+.section.reset-page .reset-notice {border-radius:3px; border-left:5px solid var(--print); background:var(--bg-2)}
+.reset-page :is(.reset-overview,.reset-card,.reset-calendar) {border:1.5px solid var(--line-strong); border-radius:6px; background:var(--bg)}
+.reset-page .reset-day[aria-pressed=true] {border-color:var(--ink); box-shadow:2px 2px var(--print)}
+.style-test .cs {max-width:none}
+.style-test .cs-axes li {background:var(--bg-2); border:1.5px solid var(--ink); border-radius:6px; border-top:5px solid var(--print)}
+.style-test .cs-axes li:nth-child(2) {border-top-color:#46addc}
+.style-test .cs-axes li:nth-child(3) {border-top-color:#5eb68c}
+.style-test .cs-axes li:nth-child(4) {border-top-color:#ad82f0}
+.style-test .cs-axes strong {font-weight:900}
+.style-test .cs :is(.cs-start,.cs-option-key) {font-weight:900; border-radius:5px}
+.style-test .cs-quiz,.style-test .cs-result {max-width:920px; margin-inline:auto}
+.style-test .cs-quiz .cs-question {font-weight:900; letter-spacing:-.03em}
+.style-test .cs-option {border-radius:5px; border:1px solid var(--line-strong); background:var(--bg-2)}
+.style-test .cs-option:is(:hover,:focus-visible,.selected) {box-shadow:3px 3px var(--print); border-color:var(--ink); transform:translate(-2px,-2px)}
+.style-test .cs-option.selected .cs-option-key,.style-test .cs-option:hover .cs-option-key {background:#ffc05f; color:#181612}
+.style-test .cs-hero {border-radius:6px; border:2px solid var(--ink)}
+@media (max-width:540px) {
+  .style-test .cs-axes li {padding:14px 10px}
+  .style-test .cs-axes strong {font-size:clamp(15px,4.4vw,19px)}
+  .style-test .cs-axes strong i {margin-inline:4px}
+  .bulletin .brief-mode {font-size:13px; padding:8px 10px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .style-test .cs-options .cs-option,.bulletin .tl-item:nth-child(-n+6):not([hidden]) .tl-card {animation:field-in .26s var(--ease) backwards}
+  .style-test .cs-option:nth-child(2) {animation-delay:.06s}
+}
+@keyframes field-in {from {opacity:0; translate:0 10px}}

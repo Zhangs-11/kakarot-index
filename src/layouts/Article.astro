@@ -3,6 +3,8 @@ import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import { existsSync } from 'node:fs';
 import Base from './Base.astro';
+import NoteArt from '../components/NoteArt.astro';
+import '../styles/notes.css';
 import { formatDate, getPublishedPosts, readingStats } from '../lib/content';
 import { columnName } from '../data/columns.js';
 
@@ -31,7 +33,9 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article" image={image} imageAlt={image ? title : undefined}>
   <article class="article" data-post-id={post.id}>
-    <header class="article-head">
+    <header class="article-head issue-head">
+      <NoteArt post={post} />
+      <div class="issue-copy">
       <a class="back-link" href="/blog/">← 全部笔记</a>
       <p class="article-meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
@@ -43,6 +47,7 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
       <h1>{title}</h1>
       <p class="article-desc">{description}</p>
       {tags.length > 0 && <div class="offering-tags">{tags.map(tag => <span>{tag}</span>)}</div>}
+      </div>
     </header>
 
     {showNav && (

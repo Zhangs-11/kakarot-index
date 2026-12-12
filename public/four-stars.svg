@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <radialGradient id="amberGlass" cx=".45" cy=".39" r=".62" fx=".42" fy=".37">
+      <stop stop-color="#ffcf37"/><stop offset=".39" stop-color="#ffab0b"/>
+      <stop offset=".65" stop-color="#ff7904"/><stop offset=".83" stop-color="#ea3c03"/>
+      <stop offset=".925" stop-color="#ff7801"/><stop offset=".98" stop-color="#ffcd1b"/><stop offset="1" stop-color="#ff8722"/>
+    </radialGradient>
+    <radialGradient id="ballLight" cx=".5" cy=".76" r=".52">
+      <stop stop-color="#fff284"/><stop offset=".50" stop-color="#ffcb18"/><stop offset=".8" stop-color="#ff8300"/><stop offset="1" stop-color="#ff7700" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glaze" x2=".21" y2="1">
+      <stop stop-color="#fff5a6"/><stop offset=".28" stop-color="#ffbe17" stop-opacity=".5"/>
+      <stop offset=".76" stop-color="#ff7d00" stop-opacity="0"/><stop offset="1" stop-color="#ffe666" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="ruby" x2="0" y2="1">
+      <stop stop-color="#ff3312"/><stop offset=".39" stop-color="#ef1803"/><stop offset="1" stop-color="#b60c02"/>
+    </linearGradient>
+    <path id="star" d="M0-41 10.6-12.8 39-12.8 16.6 5.4 24 33.2 0 16.45-24 33.2-16.6 5.4-39-12.8-10.6-12.8Z" fill="url(#ruby)" stroke="#cd2103" stroke-width="1.3" stroke-linejoin="round"/>
+    <g id="constellation">
+      <use href="#star" x="145" y="148"/><use href="#star" x="255" y="148"/>
+      <use href="#star" x="145" y="254"/><use href="#star" x="255" y="254"/>
+    </g>
+    <filter id="bloom" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <circle cx="200" cy="200" r="198" fill="url(#amberGlass)" stroke="#ffbc27" stroke-width="2"/>
+  <circle cx="200" cy="200" r="194" fill="url(#glaze)"/>
+  <path fill="#bb2500" opacity=".28" d="M18 207Q64 297 165 259C273 217 342 312 373 151C396 308 268 382 193 378C75 372 20 292 18 207"/>
+  <path fill="url(#ballLight)" d="M15 214C65 314 132 242 205 256S354 254 384 190C382 300 300 390 199 390S23 313 15 214Z"/>
+  <path d="M65 301C140 356 192 299 243 318Q318 345 358 259A172 174 0 0 1 65 301" fill="#ff7100" opacity=".33"/>
+  <path fill="#ffdc49" d="M24 182C38 40 194-26 303 60C166 13 73 79 24 182Z" opacity=".45"/>
+  <g class="star-layer" transform="rotate(-9 200 200)">
+    <use href="#constellation" opacity=".25" transform="translate(1 5)" filter="url(#bloom)"/>
+    <use href="#constellation"/>
+  </g>
+  <path d="M228 32C284 30 341 92 346 133C338 99 299 84 246 83C218 82 211 34 228 32Z" fill="#ffd44e" opacity=".43"/>
+  <path d="M373 139C398 235 358 315 291 346C373 280 328 226 373 139Z" fill="#b42207" opacity=".31"/>
+  <path d="M21 151C44 61 132 0 218 11M217 390C307 380 362 325 384 258" stroke="#fff991" fill="none" stroke-width="4" opacity=".85"/>
+  <g class="glass-shine" fill="#fffdda">
+    <path id="gleam" d="M30 163C37 113 78 55 134 34C159 24 178 51 149 65C104 86 68 117 46 168C40 181 27 177 30 163Z"/>
+    <use href="#gleam" filter="url(#bloom)" opacity=".85"/>
+    <ellipse cx="191" cy="34" rx="21" ry="12.5" transform="rotate(-4 191 34)"/>
+    <ellipse cx="31" cy="208" rx="10" ry="14" transform="rotate(-8 31 208)"/>
+    <path d="M309 337Q352 305 366 260Q358 307 309 337Z"/>
+    <circle cx="291" cy="350" r="4"/>
+  </g>
+</svg>

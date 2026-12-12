@@ -1,35 +1,60 @@
 ---
+import Radar from './Radar.astro';
 const links = [
-  { href: '/daily/', label: 'AI日报' },
+  { href: '/', label: '首页' },
+  { href: '/works/', label: '作品' },
   { href: '/blog/', label: '笔记' },
   { href: '/labs/', label: '实验室' },
-  { href: '/works/', label: '作品' },
+  { href: '/daily/', label: 'AI 日报' },
   { href: '/collab/', label: '合作' },
   { href: '/about/', label: '关于' },
 ];
 const current = Astro.url.pathname;
 ---
 <header class="site-header">
-  <a class="brand" href="/" aria-label="返回首页"><span class="brand-dot"></span>Kakarot</a>
-  <nav aria-label="主导航">
+  <a class="brand" href="/" aria-label="返回首页"><img src="/four-stars.svg" alt="" width="40" height="40" /><strong>Kakarot</strong></a>
+  <nav aria-label="主导航" id="navigation">
     {links.map(link => (
-      <a href={link.href} aria-current={current.startsWith(link.href) ? 'page' : undefined}>{link.label}</a>
+      <a href={link.href} aria-current={(link.href === '/' ? current === '/' : current.startsWith(link.href)) ? 'page' : undefined}>{link.label}</a>
     ))}
   </nav>
+  {current === '/' && <Radar />}
   <button class="cmd-trigger" type="button" data-cmd-open aria-label="打开全站命令面板（⌘K）" title="搜索与快捷指令（⌘K）">
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
     <kbd>⌘K</kbd>
   </button>
   <!-- 主题：默认跟随系统，点开后可以固定浅色或深色 -->
   <div class="theme-menu">
-    <button class="theme-toggle" type="button" aria-label="主题：跟随系统" aria-haspopup="true" aria-expanded="false" data-mode="system"><span></span></button>
+    <button class="theme-toggle" type="button" aria-label="主题：跟随系统" aria-haspopup="true" aria-expanded="false" data-mode="system">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <g class="day"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></g>
+        <path class="night" d="M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/>
+      </svg>
+    </button>
     <div class="theme-options" role="menu" aria-label="主题">
       <button type="button" role="menuitemradio" aria-checked="true" data-theme-pick="system">跟随系统</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-theme-pick="light">浅色</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-theme-pick="dark">深色</button>
     </div>
   </div>
+  <button class="menu-trigger" aria-controls="navigation" aria-expanded="false" aria-label="导航菜单"><i></i><i></i></button>
 </header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-trigger')!;
+  const close = () => toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', event => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open && event.detail === 0) document.querySelector<HTMLAnchorElement>('#navigation a')!.focus();
+  });
+  document.addEventListener('click', event => { if (!toggle.contains(event.target as Node)) close(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      close();
+      toggle.focus();
+    }
+  });
+</script>
 
 <style>
   .cmd-trigger {

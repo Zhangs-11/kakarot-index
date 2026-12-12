@@ -11,9 +11,14 @@ const historyCount = posts.filter(post => post.data.column === 'history').length
 const agentCount = posts.filter(post => post.data.column === 'agent').length;
 ---
 <Base title="笔记 · Kakarot Index" description="Kakarot 的 AI 技术笔记：AI 发展史、Agent 原理、源码拆解和新技术速览。">
-  <section class="section page">
-    <PageHead eyebrow="Notes" title="笔记" intro="从 Transformer 讲到 Agent：技术怎么来的，原理怎么工作，代码怎么实现。" />
-
+  <section class="section page journal">
+    <PageHead eyebrow="Notes" title="修行笔记" intro="从 Transformer 讲到 Agent，拆开看看它们怎么工作。" />
+    <details class="study">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>
+        学习地图
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
+      </summary>
     <section class="learning-entry">
       <div class="learning-entry-copy">
         <small>系统学习地图 · Transformer → Agent</small>
@@ -27,12 +32,21 @@ const agentCount = posts.filter(post => post.data.column === 'agent').length;
       </div>
       <AttentionPreview />
     </section>
+    </details>
     <div class="blog-columns" id="blog-columns">
       <div class="tl-tabs" role="tablist" aria-label="笔记栏目">
         <button class="tl-tab" type="button" role="tab" aria-selected="true" data-column="">全部<small>{posts.length}</small></button>
         {columns.map(column => (
           <button class="tl-tab" type="button" role="tab" aria-selected="false" data-column={column.id}>{column.name}<small>{posts.filter(post => post.data.column === column.id).length}</small></button>
         ))}
+      </div>
+      <div class="note-layout" role="group" aria-label="笔记排列">
+        <button type="button" data-layout="gallery" aria-label="封面视图" title="封面视图" aria-pressed="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z"/></svg>
+        </button>
+        <button type="button" data-layout="compact" aria-label="列表视图" title="列表视图" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg>
+        </button>
       </div>
       {columns.map(column => <p class="column-intro" data-column={column.id} hidden>{column.intro}</p>)}
     </div>

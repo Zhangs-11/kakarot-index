@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+// 每张画页分为两列三行，按文章 ID 选图，排序和筛选不会改变封面。
+const sheets = {
+  agent: ['react-loop', 'agent-memory', 'function-calling', 'mcp', 'rag'],
+  history: ['transformer-what-problem', 'attention-qkv', 'multi-head-attention', 'positional-encoding', 'transformer-layer', 'gpt-decoder'],
+};
+const sheet = post.data.column === 'history' ? 'history' : 'agent';
+const index = sheets[sheet].indexOf(post.id);
+const frame = index < 0 ? 5 : index;
+const art = index < 0 ? 'agent' : sheet;
+---
+<span class="note-art" aria-hidden="true" style={`--sheet:url(/assets/notes-${art}.webp);--across:${frame%2*100}%;--down:${Math.floor(frame/2)*50}%;--illustration:art-${post.id}`}>
+  <span class="note-ink"></span>
+  {post.data.order && <span class="issue-no">NO. <em>{String(post.data.order).padStart(2,'0')}</em></span>}
+</span>

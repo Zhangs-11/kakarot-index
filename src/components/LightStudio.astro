@@ -1,0 +1,55 @@
+<dialog class="studio" aria-labelledby="studio-title">
+  <div class="bench">
+    <div class="studio-head">
+      <h2 id="studio-title">光绘画布 <small>LIGHT PAINTING</small></h2>
+      <button type="button" class="close-studio" aria-label="关闭画布">×</button>
+    </div>
+    <canvas width="1920" height="1080" aria-label="光绘壁纸，拖动四星球改变位置，在空白处画出光轨"></canvas>
+    <p>拖动四星球来构图，在天空划出光轨。<span>松开后可以继续画。</span></p>
+    <div class="tools">
+      <div class="palette" role="group" aria-label="光笔颜色">
+        <button aria-label="金色" data-color="#ff9100" style="--pen:#ffb729" aria-pressed="true"></button>
+        <button aria-label="天蓝" data-color="#00abff" style="--pen:#60dcff" aria-pressed="false"></button>
+        <button aria-label="樱红" data-color="#ff145a" style="--pen:#ff688c" aria-pressed="false"></button>
+      </div>
+      <button type="button" class="undo" disabled>撤销</button>
+      <button type="button" class="sky">换景</button>
+      <button type="button" class="save">保存壁纸 ↓</button>
+    </div>
+  </div>
+</dialog>
+<script src="../scripts/light-studio.js"></script>
+<style>
+  :global(html:has(.studio[open])) {overflow:hidden}
+  .studio {width:min(94vw,1080px,calc(155dvh - 260px));min-width:min(94vw,440px);margin:auto;padding:0;max-height:96dvh;max-width:96vw;background:#131211;border:1px solid #ffffff36;color:#fff6e9;border-radius:13px}
+  .studio::backdrop {background:#04060ae8;backdrop-filter:blur(9px)}
+  .bench {padding:clamp(12px,1.6vw,24px)}
+  .studio-head,.tools,.palette {display:flex;align-items:center;gap:12px}
+  .studio-head {justify-content:space-between;margin-bottom:14px}
+  .studio h2 {font:900 22px var(--cn);margin:0}
+  .studio small {font:400 15px Anton;color:#ff882f;margin-left:8px;letter-spacing:.06em}
+  .studio canvas {display:block;margin:auto;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:4px}
+  .studio canvas.portrait {width:auto;max-width:100%;height:min(62dvh,140vw);aspect-ratio:9/16}
+  .studio p {font:500 14px/1.6 var(--cn);margin:13px 0 16px;color:#d8d2c9;text-align:center}
+  .studio button {background:transparent;border:1px solid #ffffff57;border-radius:6px;padding:0 15px;color:inherit;height:40px;font:700 14px var(--cn);cursor:pointer}
+  .studio button:hover {border-color:currentColor}
+  .studio button:disabled {opacity:.4;cursor:default}
+  .studio .close-studio {border:none;font:28px/1 var(--sans);padding:0;width:34px;height:34px}
+  .studio .save {margin-left:auto;background:#ff711c;color:#100d08;border-color:transparent}
+  .studio .save:hover {background:#ffac30}
+  .palette {gap:8px;margin-right:8px}
+  .palette button {position:relative;width:34px;height:34px;background:var(--pen);border:4px solid #131211;border-radius:50%;padding:0}
+  .palette button[aria-pressed=true] {box-shadow:0 0 0 2px white}
+  @media(max-width:640px) {
+    .studio canvas.portrait {width:min(100%,34dvh);height:auto}
+    .tools {gap:6px;justify-content:space-between}
+    .studio p {font-size:12px}
+    .studio p span {display:none}
+    .studio h2 {font-size:19px}
+    .studio small {font-size:13px}
+    .palette {gap:4px;margin-right:2px}
+    .palette button {width:27px;height:27px;border-width:3px}
+    .studio .tools>button {font-size:12px;padding:0 8px;height:36px}
+  }
+  @media(max-width:355px) {.studio .tools>button{padding:0 5px}.palette {gap:2px}}
+</style>

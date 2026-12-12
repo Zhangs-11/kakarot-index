@@ -42,8 +42,10 @@ const pillars = [
 ];
 ---
 <Base title="关于 · Kakarot Index" description="关于 Kakarot：AI Agent 开发工程师，公众号「卡卡罗特学AI」作者，GenOffice / Pi Web 111 个已合并 PR 贡献者。">
-  <section class="section page">
-    <PageHead eyebrow="About" title="关于我" intro="2026 届软件工程本科 · AI Agent 开发工程师 · 把原理拆透，把工具做顺手。" />
+  <section class="section page profile-page">
+    <PageHead eyebrow="About" title="你好，我是Kakarot" intro="网名 Kakarot，做 AI Agent 开发，也写能动手试的技术笔记。">
+      <a class="chapter-action" href="#contact">找我聊聊 <span>↘</span></a>
+    </PageHead>
 
     <div class="bento-hero">
       <div class="bento-card bento-profile spot">
@@ -92,7 +94,7 @@ const pillars = [
       ))}
     </div>
 
-    <h2 class="sub-heading">技术栈</h2>
+    <h2 class="sub-heading">常用技术与工具</h2>
     <div class="stack-grid">
       {stack.map(s => (
         <div class="stack-card" style={`--card-accent:${s.accent}`}>
@@ -102,7 +104,7 @@ const pillars = [
       ))}
     </div>
 
-    <h2 class="sub-heading">公开作品与沉淀</h2>
+    <h2 class="sub-heading">我做过的项目</h2>
     <div class="prose">
       <h3>给编程 Agent 配上日常工具</h3>
       <p>把使用 Codex 和 Claude Code 时遇到的真实摩擦做成顺手工具：<code>codex-draft-inbox</code> 在 macOS 菜单栏管理会话待办，<code>agent-preview</code> 为远程生成的网页一键提供可点击的预览链接。</p>

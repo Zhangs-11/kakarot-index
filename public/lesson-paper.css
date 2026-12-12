@@ -1,0 +1,37 @@
+:root {--bg:#fcf8ee; --ink:#1c1b17; --muted:#595349; --accent:#ffbc47; --card:#fffdf8; --line:#c3b9a7}
+:root[data-theme=dark] {--bg:#191815; --ink:#fffaed; --muted:#d4cec1; --card:#252420; --line:#706955; --accent:#ffc03b}
+.lesson-page {max-width:1200px; padding-top:24px}
+.lesson-topbar {margin-bottom:30px; padding-bottom:20px; border-bottom:2px solid var(--ink)}
+.lesson-topbar .lesson-brand {display:flex; gap:9px; align-items:center; text-transform:uppercase; font-weight:900; font-style:italic; letter-spacing:-.06em}
+.lesson-brand::before {content:''; width:32px; aspect-ratio:1; background:url(/four-stars.svg) center/contain no-repeat}
+.lesson-intro {
+  display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:0 5%; padding:4%;
+  background:radial-gradient(#ab5e1726 1px,transparent 1.2px) 0 0/8px 8px,#ffda71;
+  color:#1b1811; border:2px solid #191713; border-radius:10px;
+}
+.lesson-intro .offering-kind {font-weight:800; color:#523411}
+.lesson-intro h1 {font-size:clamp(26px,3.6vw,45px); font-weight:900; letter-spacing:-.055em; transform:skew(-5deg)}
+.lesson-intro .lesson-lead {font-size:16px; color:#382b18; margin:0 0 22px}
+.lesson-sample {grid-area:1/2/5/3; transform:rotate(3deg); transition:transform .3s}
+.lesson-sample img,.lesson-page .lesson-cover,.lesson-page .lesson-preview-grid img {display:block; width:100%; height:auto; border:2px solid #201e18; border-radius:6px; box-shadow:4px 4px #201e18}
+.lesson-intro .offering-button {justify-self:start; color:#fff9eb; background:#1c1915}
+.lesson-page .offering-button {border-radius:6px; font-weight:800}
+.lesson-block {border-bottom:2px solid var(--ink)}
+.lesson-page h2 {scroll-margin-top:30px; font-size:clamp(25px,3vw,36px); font-weight:900; letter-spacing:-.045em}
+.lesson-page h2::before {content:''; display:inline-block; width:.3em; height:.8em; margin-right:.38em; background:#ff6517; transform:skew(-14deg)}
+.lesson-page .delivery-grid > div,.lesson-request {border:1.5px solid var(--ink); border-radius:7px; background:var(--card)}
+.lesson-page .delivery-grid > div {border-top:6px solid #ffb138}
+.lesson-page .delivery-grid > div:nth-child(2) {border-top-color:#63b1d9}
+.lesson-page .delivery-grid > div:nth-child(3) {border-top-color:#72b271}
+.lesson-request {scroll-margin-top:24px; box-shadow:5px 5px #ffab3b}
+.lesson-page .lesson-process li::marker,.lesson-page .lesson-goals li::marker {color:var(--ink); font-weight:900}
+@media (prefers-reduced-motion:no-preference) {.lesson-sample:hover {transform:rotate(0deg) translateY(-5px)}}
+@media(max-width:800px) {
+  .lesson-intro {grid-template-columns:100%; padding:7%}
+  .lesson-sample {grid-area:auto; margin:24px 0 6px; transform:rotate(1deg)}
+  .lesson-intro h1 {font-size:clamp(21px,6.6vw,42px)}
+  .lesson-intro .lesson-lead {font-size:14px}
+  .lesson-topbar .lesson-brand {font-size:18px}
+  .lesson-topbar a {font-size:12px}
+  .lesson-request {padding:18px}
+}

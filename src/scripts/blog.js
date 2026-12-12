@@ -23,3 +23,12 @@ tabs.forEach(tab => tab.addEventListener('click', () => pick(tab.dataset.column)
 
 const initial = location.hash.slice(1);
 if ([...tabs].some(tab => tab.dataset.column === initial && initial)) pick(initial);
+
+const layouts = root.querySelectorAll('[data-layout]');
+layouts.forEach(button => button.addEventListener('click', () => {
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  const switchLayout = () => layouts.forEach(option => option.setAttribute('aria-pressed', String(button === option)));
+  if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.startViewTransition(switchLayout);
+  } else switchLayout();
+}));

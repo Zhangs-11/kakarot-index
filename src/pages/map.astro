@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import NoteArt from '../components/NoteArt.astro';
+import '../styles/notes.css';
 import { getPublishedPosts, formatDate, readingStats } from '../lib/content';
 import { columns } from '../data/columns.js';
 
@@ -18,7 +20,7 @@ const total = posts.length;
 const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minutes, 0);
 ---
 <Base title="学习地图 · Kakarot Index" description="四个栏目的笔记按先后排成一条线：从 Transformer 讲到 Agent，每一篇接着上一篇。">
-  <section class="section page">
+  <section class="section page atlas">
     <PageHead eyebrow="Learning map" title="学习地图" intro={`四个栏目，从 Transformer 讲到 Agent。按顺序读，每一篇都接着上一篇。目前 ${total} 篇，读完大约 ${minutes} 分钟。`} />
 
     <section class="progress-board" data-total={total} aria-label="本地学习进度">
@@ -42,6 +44,7 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
         </div>
       </div>
       <div class="progress-actions">
+        <a class="cta-mini next-lesson" data-continue hidden></a>
         <a class="cta-mini" href="/labs/">去游乐场玩实验 →</a>
         <button type="button" class="reset-progress" data-reset-progress hidden>重置本地记录</button>
       </div>
@@ -64,6 +67,7 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
                 <li>
                   <a class="map-step" href={`/blog/${post.id}/`} data-step-id={post.id} data-step-lane={lane.id}>
                     <b data-step-num={post.data.order ? String(post.data.order).padStart(2, '0') : '··'}>{post.data.order ? String(post.data.order).padStart(2, '0') : '··'}</b>
+                    <NoteArt post={post} />
                     <span>
                       <strong>{post.data.title}</strong>
                       <small>{formatDate(post.data.pubDate)} · 约 {readingStats(post.body).minutes} 分钟<em class="step-status" data-step-status></em></small>
@@ -243,6 +247,14 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
     if (!board) return;
     const total = Number(board.dataset.total || steps.length || 1);
     const pct = Math.round((doneCount / total) * 100);
+    const next = steps.find(step => !step.classList.contains('done'));
+    const resume = board.querySelector<HTMLAnchorElement>('[data-continue]')!;
+    resume.hidden = !next;
+    if (next) {
+      resume.href = next.getAttribute('href')!;
+      resume.textContent = doneCount ? '读下一篇 →' : '从第一篇开始 →';
+      resume.title = next.querySelector('strong')!.textContent!;
+    }
     board.querySelector<HTMLElement>('[data-pct]')!.textContent = `${pct}%`;
     board.querySelector<SVGCircleElement>('[data-ring-fg]')!.style.strokeDashoffset = String(100 - pct);
 
@@ -271,4 +283,10 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
   });
 
   renderProgress();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) renderProgress();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === KEY) renderProgress();
+  });
 </script>

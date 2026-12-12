@@ -1,0 +1,87 @@
+---
+import { readFileSync } from 'node:fs';
+import LightStudio from './LightStudio.astro';
+import '../styles/valley.css';
+const sphere = readFileSync('public/four-stars.svg', 'utf8');
+const picks = [
+  { name: 'Codex Draft Inbox', href: '/works/#inbox', description: '在 Mac 菜单栏里找回草稿，接着上一次的会话写代码。' },
+  { name: 'AI 日报推送到飞书', href: 'https://github.com/Zhangs-11/ai-daily-feishu', description: '每天早上九点把 AIHOT 日报发到飞书，周一补上周末的消息。' },
+  { name: 'AI 原理游乐场', href: '/labs/', description: '拖动滑块，看看模型在关注哪个词。这里有 11 个可以动手试的实验。' },
+];
+---
+<section class="cover" aria-label="个人介绍">
+  <div class="landscape" aria-hidden="true">
+    <img src="/assets/valley.webp" alt="" fetchpriority="high"/>
+    <img class="midnight" src="/assets/night.webp" alt="" />
+  </div>
+  <canvas class="winds" aria-hidden="true"></canvas>
+  <div class="spread">
+    <div class="byline">
+      <p class="greeting">
+        <svg viewBox="0 0 33 32" aria-hidden="true"><path d="m0 13 4-6 15 16zm15-11 6-2 2 19zm14 5 4 3-6 10z"/></svg>
+        你好，我是Kakarot <span>AI AGENT DEVELOPER</span>
+      </p>
+      <h1 aria-label="Kakarot"><span class="lettering" aria-hidden="true">{[...'KAKAROT.'].map((ch,i)=><i style={'--i:'+i}>{ch}</i>)}</span></h1>
+      <p class="motto">把好奇心，<strong>做成能用的东西<svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 7Q89 -2 241 4l-13 2 22 2-38 1 24 3Q129 6 31 14l9-3-32 3 7-3L0 12l12-3Z"/>
+      </svg></strong>。</p>
+      <p class="bio">我给 Codex 和 Claude Code 做日常工具，也把自己学懂的 AI 原理写成可以动手试的教程。</p>
+      <div class="cover-links">
+        <a href="#work" class="explore">探索我的作品
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l15 15M5 20h14V6"/></svg>
+        </a>
+        <a href="https://github.com/Zhangs-11" class="git" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.2 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+    <button class="charge" type="button" aria-label="按住四星球蓄力，蓄满松开切换场景" aria-describedby="charge-help">
+      <span class="jewel" set:html={sphere}></span>
+      <span class="power">
+        <span class="meter"><b></b></span>
+        <span class="power-text" id="charge-help">按住四星球蓄力</span>
+      </span>
+    </button>
+    <div class="stage-controls">
+      <button type="button" class="audio-switch" aria-pressed="false" title="开启音效" aria-label="音效">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+      </button>
+      <button type="button" class="motion-switch" title="暂停动效" aria-label="暂停动效" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path class="pause" d="M8 6v12m8-12v12"/><path class="play" d="M7 5v14l11-7Z"/></svg>
+      </button>
+      <button type="button" class="studio-open" aria-haspopup="dialog" title="打开光绘画布">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4Zm9-9 4 4M5 3v6M2 6h6m10 9v6m-3-3h6"/></svg>光绘<span>画布</span>
+      </button>
+    </div>
+    <button type="button" class="scene-switch" aria-label="切换峡谷场景">
+      <span class="scene-no">01</span><span class="dashes"><i></i><i></i></span><span class="scene-name">落日峡谷</span>
+      <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+  <canvas class="flames" aria-hidden="true"></canvas>
+  <span class="shock" aria-hidden="true"></span>
+  <div class="opening" aria-hidden="true"></div>
+  <div class="ink-break" aria-hidden="true"></div>
+</section>
+<LightStudio />
+<section class="section picks" id="work" aria-labelledby="picks-heading">
+  <div class="section-heading">
+    <h2 class="eyebrow" id="picks-heading">代表作品 <small>SELECTED WORKS</small></h2>
+    <a href="/works/">全部作品 <span>↗</span></a>
+  </div>
+  <div class="strips">
+    {picks.map((pick, i) =>
+      <a class="panel" style={'--slot:'+i} id={i === 0 ? 'inbox' : undefined} href={pick.href} target={pick.href.startsWith('https') ? '_blank' : undefined} rel="noreferrer">
+        <div class="frame" aria-hidden="true" style={'--row:' + i}><span>0{i+1}</span></div>
+        <span class="swipe" aria-hidden="true">{['观看演示', '查看源码', '动手实验'][i]} ↗</span>
+        <div class="caption">
+          <h3>{pick.name} <span>↗</span></h3>
+          <p>{pick.description}</p>
+        </div>
+      </a>
+    )}
+  </div>
+</section>
+
+<script src="../scripts/valley.js"></script>

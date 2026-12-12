@@ -2,6 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { formatDate, readingStats } from '../lib/content';
 import { columnName } from '../data/columns.js';
+import NoteArt from './NoteArt.astro';
+import '../styles/notes.css';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -13,15 +15,20 @@ const { posts, empty } = Astro.props;
 {posts.length === 0 ? (
   <p class="empty-state">{empty}</p>
 ) : (
-  <ol class="post-list">
+  <ol class="post-list issues">
     {posts.map(post => (
       <li data-column={post.data.column}>
-        <a class="post-row spot" href={`/blog/${post.id}/`}>
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <a class="post-row" href={`/blog/${post.id}/`}>
+          <NoteArt post={post} />
           <span class="post-main">
-            <span class="post-kind">{columnName(post.data.column)}{post.data.order && ` · 第 ${post.data.order} 篇`} · 约 {readingStats(post.body).minutes} 分钟{post.data.draft && ' · 草稿'}</span>
-            <strong>{post.data.title}</strong>
+            <span class="post-kind">
+              <span>{columnName(post.data.column)}{post.data.order && ` · 第 ${post.data.order} 篇`}</span>
+              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              <span>约 {readingStats(post.body).minutes} 分钟{post.data.draft && ' · 草稿'}</span>
+            </span>
+            <strong>{post.data.title.split(/(?<=：)/).map(part => <span>{part}</span>)}</strong>
             <small>{post.data.description}</small>
+            <span class="read-issue" aria-hidden="true">阅读笔记 <svg viewBox="0 0 36 16"><path d="M0 8h34m-8-7 8 7-8 7"/></svg></span>
           </span>
           <b aria-hidden="true">↗</b>
         </a>

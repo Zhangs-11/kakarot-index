@@ -1,0 +1,217 @@
+/* 笔记封面、目录和正文共享同一张插图。 */
+.note-art {
+  display:block; position:relative; overflow:hidden; isolation:isolate; container-type:size;
+  aspect-ratio:1.68; width:100%; border-radius:5px; border:2px solid #171410; background:#e5d6b8;
+}
+.note-ink {
+  position:absolute; top:50%; left:50%; width:max(100%,150cqh); aspect-ratio:1.5;
+  translate:-50% -50%; scale:1.05; background:var(--sheet) var(--across) var(--down) / 200% 300%;
+}
+.issue-no {
+  position:absolute; top:0; left:0; display:flex; align-items:baseline; gap:4px; color:#fffaed;
+  font:400 14px/1 Anton; background:#171410; padding:9px 20px 10px 12px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
+}
+.issue-no em {font:inherit;font-size:20px}
+
+.section.page.journal {position:relative;padding-top:calc(var(--bar) + clamp(30px,3vw,48px))}
+.journal .page-head {border:none;margin:0;padding:0 155px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 26px}
+.journal .page-head::before {display:none}
+.journal .page-mark {display:none}
+.journal .page-head .eyebrow {order:1;align-self:end;color:var(--ink);font:400 clamp(19px,2vw,28px)/1 Anton;transform:skew(-10deg);margin:0 0 5px 0;gap:8px}
+.journal .page-head .eyebrow::before {width:16px;height:.87em;transform:none}
+.journal .page-head h1 {color:var(--ink);font:900 clamp(42px,4.4vw,70px)/1.2 var(--cn);letter-spacing:-.055em;transform:skew(-8deg);margin:0 0 0 3px}
+.journal .page-head h1::after {content:"";position:absolute;left:43%;bottom:-7%;width:62%;height:15%;z-index:-1;background:var(--print);clip-path:polygon(1% 49%,12% 35%,4% 30%,48% 0,100% 12%,91% 35%,98% 50%,60% 45%,4% 100%,13% 62%)}
+.journal .page-intro {order:2;margin:0;max-width:none;font-size:15px;line-height:1.7;flex:1 0 100%;color:var(--ink-2)}
+.study summary {
+  position:absolute;right:0;top:calc(var(--bar) + clamp(36px,4vw,63px));display:flex;align-items:center;gap:10px;
+  font:700 15px var(--cn);padding:11px 16px;cursor:pointer;list-style:none;border:1.5px solid var(--ink);border-radius:5px;box-shadow:3px 3px var(--ink)
+}
+.study summary::-webkit-details-marker {display:none}
+.journal svg,.read-issue svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.study summary svg:last-child {width:14px}
+.study[open] summary svg:last-child {rotate:180deg}
+.study summary:hover,.study[open] summary {background:var(--print);color:#141311}
+.journal .learning-entry {margin-bottom:0}
+.journal .blog-columns {margin:26px 0 24px;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+.journal .tl-tabs {width:100%;background:none;border:none;border-radius:0;gap:clamp(18px,2.8vw,46px);padding:0;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
+.journal .tl-tab {
+  color:var(--ink-2);background:none;position:relative;white-space:nowrap;flex:none;font:700 15px/1.5 var(--cn);
+  padding:11px 0 13px;border-radius:0
+}
+.journal .tl-tab small {font:500 12px var(--mono)}
+.journal .tl-tab[aria-selected=true],.journal .tl-tab:hover {color:var(--ink)}
+.journal .tl-tab[aria-selected=true]::after {position:absolute;content:"";bottom:0;inset-inline:0;height:5px;background:var(--print);clip-path:polygon(4% 8%,100% 0,94% 90%,0 100%)}
+.journal .tl-tab:focus-visible {outline-offset:-2px}
+.note-layout {display:flex;align-items:center;gap:3px}
+.note-layout button {display:grid;place-items:center;width:35px;height:32px;padding:0;background:none;border:none;color:var(--ink-2);cursor:pointer;border-radius:4px}
+.note-layout button[aria-pressed=true] {color:var(--bg);background:var(--ink)}
+.note-layout button:hover svg {scale:1.12}
+.note-layout svg {width:18px;height:18px}
+.note-layout button:first-child svg {fill:currentColor;stroke:none}
+.journal .column-intro {grid-column:1/-1;margin:14px 0 0;font-size:14px}
+.journal .column-empty {margin-top:24px}
+
+/* 封面目录。首篇跟随当前栏目。 */
+.issues.post-list {border:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(18px,2vw,32px)}
+.issues li {min-width:0}
+.issues li[hidden] {display:none}
+.issues .post-row,.issues .post-row:hover,.latest .issues .post-row:hover {
+  display:block;position:relative;transform:none;background:none;border:0;padding:0;color:var(--ink);border-radius:4px
+}
+.issues .post-row .post-main {display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:16px}
+.issues .post-kind {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font:500 12px/1.6 var(--sans);color:var(--ink-3);letter-spacing:0}
+.issues .post-kind span:first-child {color:var(--lime);font-weight:700}
+.issues .post-kind time {color:inherit;font:inherit;padding:0}
+.issues .post-main strong {font:900 clamp(20px,1.6vw,25px)/1.42 var(--cn);letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+.issues .post-main small {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:400 14px/1.75 var(--cn);color:var(--ink-2)}
+.issues .read-issue,.issues .post-row b {display:none}
+.issues .post-row:is(:hover,:focus-visible) strong {color:var(--lime)}
+.journal:not(:has([data-layout=compact][aria-pressed=true])) .issues li:nth-child(1 of :not([hidden])) {
+  grid-column:1/-1;
+  .post-row {
+    display:grid;grid-template-columns:51% minmax(0,1fr);overflow:hidden;background:#171512;
+    color:#fff8e9;border:2px solid light-dark(#171512,#554e43);border-radius:8px;isolation:isolate;
+    --ink-2:#efe9db;--ink-3:#d5cfc4;--lime:#ff873c
+  }
+  .post-row::before {
+    content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#fff3 .8px,transparent 1px) top right/5px 5px;mask-image:radial-gradient(ellipse 40% 100% at 107% 112%,black,transparent)
+  }
+  .note-art {height:100%;min-height:clamp(280px,24vw,385px);border:0;border-radius:0;aspect-ratio:auto;clip-path:polygon(0 0,100% 0,96% 46%,97% 42%,93% 80%,94% 78%,91% 100%,0 100%)}
+  .issue-no {font-size:19px;padding:14px 26px 14px 18px}
+  .issue-no em {font-size:29px}
+  .post-main {justify-content:center;gap:clamp(12px,1.25vw,20px);padding:clamp(22px,2.7vw,44px) 7% clamp(22px,2.7vw,44px) 2%}
+  .post-kind {font-size:14px}
+  strong {font-size:clamp(24px,2.95vw,42px);line-height:1.28;text-wrap:pretty}
+  strong span {display:inline-block;max-width:100%}
+  small {font-size:clamp(14px,1.12vw,17px);-webkit-line-clamp:3;line-height:1.75}
+  .read-issue {display:inline-flex;align-items:center;gap:16px;font:700 15px var(--cn);color:#17130d;background:#ff792d;padding:10px 21px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);margin-top:4px}
+  .read-issue svg {width:33px}
+  @media(max-width:760px) {
+    .post-row {display:block}
+    .note-art {height:auto;aspect-ratio:1.82;min-height:0;clip-path:polygon(0 0,100% 0,100% 93%,68% 96%,71% 94%,30% 98%,31% 97%,0 100%)}
+    .post-main {padding:14px 18px 22px;gap:10px}
+    .post-kind {font-size:12px;gap:4px 9px}
+    strong {font-size:clamp(20px,5.9vw,29px);line-height:1.4}
+    small {-webkit-line-clamp:2;line-height:1.6}
+    .issue-no {font-size:13px;padding:8px 19px 9px 10px}
+    .issue-no em {font-size:19px}
+    .read-issue {padding:7px 14px;font-size:13px;gap:10px}
+  }
+}
+
+/* 首页用一幅大画和三幅小画，列表视图则让每篇标题处在同一列。 */
+.latest .issues {grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 clamp(24px,3.5vw,58px)}
+.latest .issues li:first-child {grid-row:span 3}
+.latest .issues li:first-child strong {font-size:clamp(21px,2vw,30px);line-height:1.35}
+.latest .issues li:first-child .note-art {aspect-ratio:1.78}
+.latest .issues li:first-child small {display:none}
+.journal:has([data-layout=compact][aria-pressed=true]) .issues {display:block}
+.journal:has([data-layout=compact][aria-pressed=true]) .issues li,.latest .issues li:not(:first-child) {
+  border-top:1px solid var(--line);display:grid;
+  &[hidden] {display:none}
+  .post-row {display:grid;grid-template-columns:clamp(115px,14vw,182px) 1fr 24px;gap:22px;align-items:center;padding:18px 0}
+  .post-main {grid-column:auto;gap:6px;padding:0}
+  .issue-no {display:none}
+  .post-row b {display:block;font-size:21px;grid-column:auto;grid-row:auto}
+  .post-main small {-webkit-line-clamp:1}
+}
+.latest .issues li:not(:first-child) {
+  .post-row {grid-template-columns:26% 1fr 20px;gap:4%}
+  .post-main strong {font-size:clamp(17px,1.5vw,22px)}
+  .post-main small {display:none}
+}
+.latest .issues li:nth-child(2) {border-top:2px solid var(--ink)}
+.latest .issues li:last-child {border-bottom:1px solid var(--line)}
+@media(max-width:1000px) {
+  .issues.post-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .latest .issues {grid-template-columns:1fr 1.08fr}
+  .latest .issues li:not(:first-child) .post-row {grid-template-columns:26% 1fr;gap:14px}
+  .latest .issues li:not(:first-child) .post-row b,.latest .issues li:not(:first-child) time {display:none}
+}
+@media(max-width:760px) {
+  .section.page.journal {padding-top:calc(var(--bar) + 25px)}
+  .journal .page-head {padding:0;gap:13px}
+  .journal .page-head .eyebrow {display:none}
+  .journal .page-head h1 {font-size:clamp(32px,8.9vw,44px)}
+  .journal .page-intro {font-size:13px;line-height:1.6;text-wrap:balance}
+  .study summary {top:calc(var(--bar) + 27px);padding:7px 9px;gap:6px;font-size:13px;box-shadow:2px 2px var(--ink)}
+  .study summary svg {width:16px;height:16px}
+  .journal .blog-columns {margin:14px 0 17px;gap:0 8px}
+  .journal .tl-tabs {gap:0 16px;flex-wrap:wrap}
+  .journal .tl-tab {font-size:14px;gap:4px}
+  .journal .tl-tab small {font-size:11px}
+  .note-layout {box-shadow:-10px 0 8px var(--bg);position:relative}
+  .note-layout button {width:30px;height:30px}
+  .issues.post-list {gap:24px 16px}
+  .issues .post-main strong {font-size:18px}
+  .latest .issues {display:block}
+  .latest .issues li:first-child {margin-bottom:18px}
+  .latest .issues li:first-child .post-main {padding-top:12px;gap:6px}
+  .latest .issues li:nth-child(2) {border-top:1px solid var(--line)}
+  .article .issue-head {display:flex;flex-direction:column;gap:16px}
+  .issue-head .note-art {aspect-ratio:1.85}
+}
+@media(max-width:600px) {
+  .journal .tl-tabs {width:252px;max-width:100%}
+  .journal .tl-tab {padding:7px 0 9px}
+  .journal .tl-tab[aria-selected=true]::after {height:3px}
+  .journal .note-layout {align-self:start;padding-top:3px;box-shadow:none}
+  .journal .issues.post-list {grid-template-columns:1fr;gap:26px}
+  .journal .issues .post-main strong {font-size:21px}
+  .journal:has([data-layout=compact][aria-pressed=true]) .issues li,.latest .issues li:not(:first-child) {
+    .post-row {grid-template-columns:29% 1fr;gap:14px;padding:15px 0}
+    .post-main strong {font-size:16px;line-height:1.5}
+    .post-main small,.post-kind time,.post-row b {display:none}
+    .post-kind {gap:6px;font-size:11px}
+    .note-art {aspect-ratio:1.23}
+  }
+}
+@media(max-width:369px) {
+  .journal .blog-columns {grid-template-columns:1fr}
+  .journal .note-layout {grid-area:1/1;align-self:end;justify-self:end}
+  .journal .tl-tabs {grid-area:1/1}
+  .journal .tl-tab {font-size:13px}
+}
+
+/* 正文保留桌面目录和移动端底部目录。 */
+.article:has(.issue-head) {padding-top:calc(var(--bar) + clamp(20px,3.3vw,56px))}
+.issue-head {display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:4%;border-bottom:2px solid var(--ink);padding-bottom:32px;margin-bottom:32px}
+.issue-head .note-art {box-shadow:4px 4px var(--ink)}
+.issue-head .article-meta {margin-top:12px;gap:6px 15px;font-size:12px}
+.issue-head .article-column {color:var(--lime)}
+.issue-head h1 {margin-top:15px;font-size:clamp(29px,3.1vw,48px);line-height:1.28;text-wrap:balance;overflow-wrap:anywhere}
+.issue-head .article-desc {font-size:clamp(15px,1.25vw,18px);line-height:1.78}
+.issue-copy {min-width:0}
+@media(min-width:1280px) {
+  .article:has(.issue-head) {grid-template-areas:"head head head" "toc body notes"}
+  .article:has(.issue-head) :is(.toc,.article-notes) {grid-row:2;margin-top:0}
+}
+@media(min-width:761px) and (max-width:1279px) {
+  .article .issue-head {grid-template-columns:38% 1fr}
+  .issue-head .note-art {aspect-ratio:1.1}
+}
+@media(max-width:760px) {
+  .article .issue-head {padding-bottom:24px;margin-bottom:24px}
+  .issue-head .article-meta {margin-top:8px}
+  .issue-head h1 {font-size:clamp(25px,6.8vw,36px)}
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .journal .note-art {view-transition-name:var(--illustration)}
+  html:has(.journal)::view-transition-group(*) {animation-duration:.42s;animation-timing-function:var(--ease)}
+  .issue-head .note-art {animation:open-note .56s var(--ease)}
+  .issue-copy {animation:leaf-in .44s var(--ease) .09s both}
+  @keyframes open-note {from{clip-path:polygon(0 0,0 0,0 100%,0 100%)} to{clip-path:polygon(0 0,110% 0,100% 110%,0 110%)}}
+  .note-ink {transition:scale .52s var(--ease),rotate .52s var(--ease)}
+  html:not(.motion-paused) .post-row:is(:hover,:focus-visible) .note-ink {scale:1.15;rotate:-1.8deg}
+  .read-issue svg {transition:translate .35s var(--ease)}
+  .post-row:hover .read-issue svg {translate:6px 0}
+  .journal .issues li {animation:leaf-in .48s var(--ease) both}
+  .journal .issues li:nth-child(3n+2) {animation-delay:.06s}
+  .journal .issues li:nth-child(3n) {animation-delay:.12s}
+  .study[open] .learning-entry {animation:leaf-in .36s var(--ease)}
+  @keyframes leaf-in {from {opacity:0;translate:0 20px} to {opacity:1;translate:none}}
+  .journal .page-head h1::after {transform-origin:left;animation:brush-in .42s var(--ease) .18s both}
+  @keyframes brush-in {from{scale:0 1}}
+}

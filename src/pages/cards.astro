@@ -1,0 +1,538 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { interviewCards } from '../data/interview-cards.js';
+
+const topics = ['全部', '高频易混', ...new Set(interviewCards.map(c => c.topic))];
+const pitfallCount = interviewCards.filter(c => c.pitfall).length;
+---
+<Base
+  title="Agent 面试闪卡 · Kakarot Index"
+  description="面向 AI Agent 开发岗的交互式间隔复习闪卡与 3 句口播速记库：覆盖 Function Calling、MCP、上下文与 Prompt Cache、ReAct 守卫、Workflow、Eval、Multi-Agent 与 RAG，支持本机错题红绿灯标记。"
+>
+  <section class="section page cards-page" data-cards={JSON.stringify(interviewCards)}>
+    <PageHead
+      eyebrow="Spaced Recall · Interview Deck"
+      title="Agent 面试闪卡"
+      intro="不看笔记硬想 10 秒，再翻牌核对「3 句口播版 + 避坑红线」。刷卡记录自动存在当前浏览器，随时用手机或电脑把高频易错点刷成秒答。"
+    >
+      <a class="chapter-action" href="/labs/">去原理游乐场 <span>↘</span></a>
+    </PageHead>
+
+    <section class="deck-board" aria-label="复习统计与模式切换">
+      <div class="deck-stats">
+        <div class="deck-stat"><small>总题库</small><strong data-stat-total>{interviewCards.length}</strong></div>
+        <div class="deck-stat deck-stat-ok"><small>🟢 已秒答</small><strong data-stat-mastered>0</strong></div>
+        <div class="deck-stat deck-stat-err"><small>🔴 待重刷</small><strong data-stat-review>{pitfallCount}</strong></div>
+      </div>
+      <div class="deck-mode-switch" role="group" aria-label="切换浏览模式">
+        <button type="button" class="mode-btn" data-mode="flash" aria-pressed="true">⚡ 翻牌自测</button>
+        <button type="button" class="mode-btn" data-mode="sheet" aria-pressed="false">📋 考前 3 分钟速览</button>
+        <button type="button" class="mode-reset" data-reset-deck title="清空本机刷卡记录">重置进度</button>
+      </div>
+    </section>
+
+    <div class="deck-filters" role="tablist" aria-label="按主题筛选闪卡">
+      {topics.map((t, i) => (
+        <button type="button" class="tl-tab" role="tab" data-topic={t} aria-selected={i === 0 ? 'true' : 'false'}>
+          {t === '高频易混' ? `⚡ ${t}` : t}
+        </button>
+      ))}
+      <button type="button" class="tl-tab" role="tab" data-topic="待重刷" aria-selected="false">🔴 只看未掌握</button>
+    </div>
+
+    <!-- 模式一：Anki 翻牌间隔复习 -->
+    <div class="flash-stage" data-flash-stage>
+      <div class="flash-meta">
+        <span class="flash-counter" data-flash-counter>1 / {interviewCards.length}</span>
+        <div class="flash-badges">
+          <span class="flash-topic" data-flash-topic>工具与协议</span>
+          <span class="flash-hot" data-flash-hot hidden>⚡ 高频易混</span>
+          <span class="flash-status" data-flash-status>待自测</span>
+        </div>
+      </div>
+
+      <article class="flash-card" data-flash-card>
+        <p class="flash-prompt-label">INTERVIEWER ASKS · 先别翻牌，心里用 3 句话答一遍</p>
+        <h2 class="flash-q" data-flash-q></h2>
+
+        <div class="flash-reveal-bar" data-reveal-wrap>
+          <button type="button" class="btn-reveal" data-btn-reveal>翻开「3 句口播版 + 避坑点」 ↓</button>
+        </div>
+
+        <div class="flash-answer" data-flash-answer hidden>
+          <p class="answer-label">面试 3 句口播模板</p>
+          <ul class="pitch-list" data-flash-pitch></ul>
+          <div class="trap-box">
+            <strong>⚠ 高频踩坑提醒</strong>
+            <p data-flash-trap></p>
+          </div>
+          <div class="flash-source">
+            <a class="text-link" data-flash-link href="/blog/">精读对应笔记 →</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="flash-controls">
+        <button type="button" class="ctrl-nav" data-prev>← 上一题</button>
+        <div class="ctrl-grade">
+          <button type="button" class="grade-btn grade-again" data-grade="review">🔴 忘了 / 答偏（稍后再抽）</button>
+          <button type="button" class="grade-btn grade-good" data-grade="mastered">🟢 顺畅秒答（标为掌握）</button>
+        </div>
+        <button type="button" class="ctrl-nav" data-next>下一题 →</button>
+      </div>
+    </div>
+
+    <!-- 模式二：考前 3 分钟口播速览清单 -->
+    <div class="sheet-stage" data-sheet-stage hidden></div>
+  </section>
+</Base>
+
+<style>
+  .deck-board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--violet) 12%, transparent), transparent 60%), var(--surface);
+  }
+  .deck-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .deck-stat small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .deck-stat strong {
+    font-family: var(--mono);
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .deck-stat-ok strong { color: var(--lime); }
+  .deck-stat-err strong { color: var(--orange); }
+
+  .deck-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .mode-btn,
+  .mode-reset {
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  }
+  .mode-btn[aria-pressed='true'] {
+    border-color: var(--lime);
+    background: color-mix(in srgb, var(--lime) 14%, var(--surface-2));
+    color: var(--ink);
+  }
+  .mode-reset {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .mode-reset:hover { color: var(--orange); border-color: var(--orange); }
+
+  .deck-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .flash-stage {
+    margin-top: 20px;
+  }
+  .flash-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .flash-counter {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .flash-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .flash-topic,
+  .flash-hot,
+  .flash-status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+  .flash-hot {
+    border-color: color-mix(in srgb, var(--orange) 55%, var(--line));
+    background: color-mix(in srgb, var(--orange) 12%, var(--surface));
+    color: var(--orange);
+  }
+  .flash-status[data-state='mastered'] {
+    border-color: color-mix(in srgb, var(--lime) 50%, var(--line));
+    color: var(--lime);
+  }
+  .flash-status[data-state='review'] {
+    border-color: color-mix(in srgb, var(--orange) 50%, var(--line));
+    color: var(--orange);
+  }
+
+  .flash-card {
+    padding: clamp(22px, 4vw, 34px);
+    border: 1px solid color-mix(in srgb, var(--lime) 24%, var(--line-strong));
+    border-radius: var(--radius);
+    background: var(--surface);
+    min-height: 260px;
+  }
+  .flash-prompt-label {
+    margin: 0 0 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+  }
+  .flash-q {
+    margin: 0;
+    font-size: clamp(19px, 2.5vw, 25px);
+    line-height: 1.48;
+    color: var(--ink);
+  }
+  .flash-reveal-bar {
+    margin-top: 26px;
+  }
+  .btn-reveal {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px dashed color-mix(in srgb, var(--lime) 55%, var(--line));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--lime) 8%, var(--surface-2));
+    color: var(--lime);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .btn-reveal:hover {
+    background: color-mix(in srgb, var(--lime) 14%, var(--surface-2));
+    transform: translateY(-1px);
+  }
+
+  .flash-answer {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .answer-label {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--lime);
+    letter-spacing: 0.04em;
+  }
+  .pitch-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .pitch-list :global(li) {
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .trap-box {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--orange) 9%, var(--surface));
+  }
+  .trap-box strong {
+    display: block;
+    font-size: 12.5px;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  .trap-box p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .flash-source {
+    margin-top: 14px;
+  }
+
+  .flash-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .ctrl-grade {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ctrl-nav,
+  .grade-btn {
+    padding: 10px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  }
+  .ctrl-nav:hover { border-color: var(--ink-3); color: var(--ink); }
+  .grade-again:hover {
+    border-color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 12%, var(--surface));
+    color: var(--orange);
+  }
+  .grade-good:hover {
+    border-color: var(--lime);
+    background: color-mix(in srgb, var(--lime) 12%, var(--surface));
+    color: var(--lime);
+  }
+
+  .sheet-stage {
+    margin-top: 20px;
+    display: grid;
+    gap: 14px;
+  }
+  .sheet-stage :global(.sheet-card) {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .sheet-stage :global(.sheet-card-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .sheet-stage :global(.sheet-card h3) {
+    margin: 0 0 12px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .sheet-stage :global(.sheet-empty) {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-3);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 640px) {
+    .flash-controls { flex-direction: column; align-items: stretch; }
+    .ctrl-grade { flex-direction: column; }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'kakarot-interview-cards-v1';
+  const root = document.querySelector<HTMLElement>('.cards-page');
+  if (root) {
+    const allCards = JSON.parse(root.dataset.cards || '[]');
+    let progress: Record<string, 'mastered' | 'review'> = {};
+    try {
+      progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {}
+
+    // 默认把高频易混题预置为「待重刷」，用户刷过秒答即变绿
+    const getStatus = (card: any) => progress[card.id] || (card.pitfall ? 'review' : 'new');
+    const save = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {}
+    };
+
+    let activeTopic = '全部';
+    let activeMode: 'flash' | 'sheet' = 'flash';
+    let cursor = 0;
+
+    const totalEl = root.querySelector('[data-stat-total]')!;
+    const masteredEl = root.querySelector('[data-stat-mastered]')!;
+    const reviewEl = root.querySelector('[data-stat-review]')!;
+    const flashStage = root.querySelector<HTMLElement>('[data-flash-stage]')!;
+    const sheetStage = root.querySelector<HTMLElement>('[data-sheet-stage]')!;
+
+    const counterEl = root.querySelector('[data-flash-counter]')!;
+    const topicEl = root.querySelector('[data-flash-topic]')!;
+    const hotEl = root.querySelector<HTMLElement>('[data-flash-hot]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-flash-status]')!;
+    const qEl = root.querySelector('[data-flash-q]')!;
+    const revealWrap = root.querySelector<HTMLElement>('[data-reveal-wrap]')!;
+    const answerEl = root.querySelector<HTMLElement>('[data-flash-answer]')!;
+    const pitchEl = root.querySelector('[data-flash-pitch]')!;
+    const trapEl = root.querySelector('[data-flash-trap]')!;
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-flash-link]')!;
+
+    function filteredCards() {
+      if (activeTopic === '全部') return allCards;
+      if (activeTopic === '高频易混') return allCards.filter((c: any) => c.pitfall);
+      if (activeTopic === '待重刷') return allCards.filter((c: any) => getStatus(c) !== 'mastered');
+      return allCards.filter((c: any) => c.topic === activeTopic);
+    }
+
+    function updateStats() {
+      const mastered = allCards.filter((c: any) => getStatus(c) === 'mastered').length;
+      const review = allCards.filter((c: any) => getStatus(c) === 'review').length;
+      totalEl.textContent = String(allCards.length);
+      masteredEl.textContent = String(mastered);
+      reviewEl.textContent = String(review);
+    }
+
+    function renderFlash() {
+      const list = filteredCards();
+      if (list.length === 0) {
+        counterEl.textContent = '0 / 0';
+        topicEl.textContent = activeTopic;
+        hotEl.hidden = true;
+        statusEl.textContent = '已清空';
+        statusEl.dataset.state = 'mastered';
+        qEl.textContent = '这一组题目已经全部标为「🟢 已秒答」！切回「全部」再整套复盘一遍吧。';
+        revealWrap.hidden = true;
+        answerEl.hidden = true;
+        return;
+      }
+      if (cursor >= list.length) cursor = 0;
+      if (cursor < 0) cursor = list.length - 1;
+      const card = list[cursor];
+      const st = getStatus(card);
+
+      counterEl.textContent = `${cursor + 1} / ${list.length}`;
+      topicEl.textContent = card.topic;
+      hotEl.hidden = !card.pitfall;
+      statusEl.dataset.state = st;
+      statusEl.textContent = st === 'mastered' ? '🟢 已掌握' : st === 'review' ? '🔴 待重刷' : '⚪ 待自测';
+      qEl.textContent = card.q;
+      pitchEl.innerHTML = card.pitch.map((line: string) => `<li>${line}</li>`).join('');
+      trapEl.textContent = card.trap;
+      linkEl.href = card.url;
+      linkEl.textContent = card.label;
+      revealWrap.hidden = false;
+      answerEl.hidden = true;
+    }
+
+    function renderSheet() {
+      const list = filteredCards();
+      if (list.length === 0) {
+        sheetStage.innerHTML = '<div class="sheet-empty">当前筛选下没有待重刷题目啦，切回「全部」查看完整口播清单。</div>';
+        return;
+      }
+      sheetStage.innerHTML = list.map((card: any, idx: number) => {
+        const st = getStatus(card);
+        const badge = st === 'mastered' ? '🟢 已掌握' : st === 'review' ? '🔴 待重刷' : '⚪ 待自测';
+        return `
+          <article class="sheet-card">
+            <div class="sheet-card-head">
+              <div class="flash-badges">
+                <span class="flash-topic">${String(idx + 1).padStart(2, '0')} · ${card.topic}</span>
+                ${card.pitfall ? '<span class="flash-hot">⚡ 高频易混</span>' : ''}
+                <span class="flash-status" data-state="${st}">${badge}</span>
+              </div>
+              <a class="text-link" href="${card.url}">${card.label}</a>
+            </div>
+            <h3>${card.q}</h3>
+            <ul class="pitch-list">${card.pitch.map((l: string) => `<li>${l}</li>`).join('')}</ul>
+            <div class="trap-box"><strong>⚠ 高频踩坑提醒</strong><p>${card.trap}</p></div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      updateStats();
+      flashStage.hidden = activeMode !== 'flash';
+      sheetStage.hidden = activeMode !== 'sheet';
+      if (activeMode === 'flash') renderFlash();
+      else renderSheet();
+    }
+
+    root.querySelector('[data-btn-reveal]')?.addEventListener('click', () => {
+      revealWrap.hidden = true;
+      answerEl.hidden = false;
+    });
+    root.querySelector('[data-prev]')?.addEventListener('click', () => { cursor -= 1; renderFlash(); });
+    root.querySelector('[data-next]')?.addEventListener('click', () => { cursor += 1; renderFlash(); });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = filteredCards();
+        const card = list[cursor];
+        if (!card) return;
+        progress[card.id] = btn.dataset.grade as 'mastered' | 'review';
+        save();
+        cursor += 1;
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTopic = btn.dataset.topic || '全部';
+        cursor = 0;
+        root.querySelectorAll('[data-topic]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        render();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMode = (btn.dataset.mode as 'flash' | 'sheet') || 'flash';
+        root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        render();
+      });
+    });
+
+    root.querySelector('[data-reset-deck]')?.addEventListener('click', () => {
+      progress = {};
+      save();
+      cursor = 0;
+      render();
+    });
+
+    render();
+  }
+</script>

@@ -1,37 +1,16 @@
 ---
-// 全站 ⌘K Agent 命令面板：离线秒搜笔记/术语/实验台/作品 + 快捷动作 + 随机面试自测
-const interviewQuestions = [
-  {
-    q: 'MCP 和 Function Calling 到底是什么关系？用了 MCP 还需要 Function Calling 吗？',
-    a: '两者不是替代关系，而是上下游。Function Calling 是模型侧能力（决定调哪个工具、填什么参数）；MCP 是工程协议层（规范宿主如何发现、连接、调用外部工具）。宿主先通过 MCP 的 tools/list 拿到菜单，再交给模型做 Function Calling 决策，最后通过 MCP 的 tools/call 去执行。',
-    url: '/blog/mcp/',
-    label: '精读《MCP：工具怎么统一接入》→',
-  },
-  {
-    q: '线上用户反馈 RAG 回答经常漏掉关键前提，你排查的第一步是什么？',
-    a: '先沿着「解析 → 切块 → 粗排 Top-K → ReRank 精排 → 生成」看中间日志，分清是「没找到（检索问题）」还是「找到了没答对（生成问题）」。重点检查 PDF/表格有没有解析错位、Chunk 边界是否切断语义（是否需要加 overlap）、以及正确片段进没进粗排 Top-20。',
-    url: '/blog/rag/',
-    label: '精读《Agent 怎么查知识库：RAG》→',
-  },
-  {
-    q: '模型上下文窗口已经支持 200K 了，为什么还需要做上下文压缩和折叠？',
-    a: '三个现实原因：1) 成本与首字延迟随长度线性飙升；2)「上下文腐烂」——塞入大量无关原始日志会稀释注意力；3) 早期试错报错留在桌上会误导后续推理。最佳实践是固定保留目标约束、优先折叠大段旧工具输出，并把跨会话经验沉淀到外部长期记忆。',
-    url: '/blog/agent-memory/',
-    label: '精读《记忆与上下文管理》→',
-  },
-  {
-    q: '为什么 Function Calling 要把「选函数」和「执行函数」拆开，不让模型直接跑代码？',
-    a: '为了安全、可控和通用。模型输出天然存在概率性错误，把执行权留在宿主代码层，才能在真正触碰数据库或外部 API 前做 Schema 校验、权限白名单过滤、计费或高危操作的人工审批，同时模型只需会写 JSON 指令就能驱动任意工具。',
-    url: '/blog/function-calling/',
-    label: '精读《Function Calling 是怎么一回事》→',
-  },
-  {
-    q: '为什么线上 RAG 常见「双塔模型粗排 + ReRank 精排」，而不是全用 ReRank？',
-    a: '双塔模型（Bi-Encoder）把 Query 和文档分别独立编码，百万文档可离线预计算向量，线上毫秒级召回 Top-20~50 保召回率；ReRank（Cross-Encoder）把 Query 和候选块拼在一起做词级交叉精读，极准但慢，只适合对粗排出的几十条做精排截断。',
-    url: '/blog/rag/',
-    label: '精读《Agent 怎么查知识库：RAG》→',
-  },
-];
+// 全站 ⌘K Agent 命令面板：离线秒搜笔记/术语/实验台/面试闪卡/作品 + 快捷动作 + 随机面试自测
+import { interviewCards } from '../data/interview-cards.js';
+
+// 优先把高频易混题排在前列，并合成「3 句口播 + 避坑提醒」供 ⌘K 快问快答展示
+const interviewQuestions = [...interviewCards]
+  .sort((a, b) => Number(b.pitfall) - Number(a.pitfall))
+  .map(c => ({
+    q: `${c.pitfall ? '[高频易混] ' : ''}${c.q}`,
+    a: `${c.pitch.join(' ')}\n⚠ 避坑：${c.trap}`,
+    url: c.url,
+    label: c.label,
+  }));
 ---
 <div class="cmd-backdrop" id="cmd-palette" hidden aria-hidden="true" data-questions={JSON.stringify(interviewQuestions)}>
   <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="全站命令面板">
@@ -64,9 +43,9 @@ const interviewQuestions = [
     <div class="cmd-body">
       <div class="cmd-actions" data-cmd-actions>
         <button type="button" class="cmd-chip" data-cmd-act="quiz">🎲 随机 Agent 面试题</button>
-        <button type="button" class="cmd-chip" data-cmd-act="theme">◐ 切换深浅主题</button>
+        <button type="button" class="cmd-chip" data-cmd-act="cards">🃏 面试闪卡与口播</button>
         <button type="button" class="cmd-chip" data-cmd-act="labs">⚡ AI 原理游乐场</button>
-        <button type="button" class="cmd-chip" data-cmd-act="copy-github">⧉ 复制 GitHub</button>
+        <button type="button" class="cmd-chip" data-cmd-act="theme">◐ 切换深浅主题</button>
       </div>
       <p class="cmd-meta" data-cmd-meta>快捷直达 · 也可直接输入关键词（如 MCP、RAG、RoPE、上下文）</p>
       <ul class="cmd-list" role="listbox" data-cmd-list></ul>
@@ -174,7 +153,7 @@ const interviewQuestions = [
   .cmd-quiz-top button:hover { color: var(--ink); border-color: var(--lime); }
   .cmd-quiz-q { margin: 8px 0 10px; font-size: 14.5px; font-weight: 700; line-height: 1.6; color: var(--ink); }
   .cmd-quiz-a summary { cursor: pointer; font-size: 13px; color: var(--lime); }
-  .cmd-quiz-a p { margin: 8px 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+  .cmd-quiz-a p { margin: 8px 0 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); white-space: pre-line; }
   .cmd-quiz-link { font-size: 13px; color: var(--lime); text-decoration: none; }
   .cmd-quiz-link:hover { text-decoration: underline; }
 
@@ -420,6 +399,7 @@ const interviewQuestions = [
       if (actBtn) {
         const act = actBtn.dataset.cmdAct;
         if (act === 'quiz') showQuiz();
+        else if (act === 'cards') { closePalette(); location.href = '/cards/'; }
         else if (act === 'labs') { closePalette(); location.href = '/labs/'; }
         else if (act === 'copy-github') {
           navigator.clipboard?.writeText('https://github.com/Zhangs-11').then(() => flash('✓ 已复制 GitHub 链接'));

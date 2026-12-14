@@ -2,13 +2,26 @@
 const root = document.querySelector('#blog-columns');
 const tabs = root.querySelectorAll('.tl-tab');
 const intros = root.querySelectorAll('.column-intro');
-const rows = document.querySelectorAll('.post-list > li');
+const list = document.querySelector('.post-list');
+const rows = [...document.querySelectorAll('.post-list > li')];
 const empty = document.querySelector('.column-empty');
-const hasPosts = Boolean(document.querySelector('.post-list'));
+const hasPosts = Boolean(list);
 
 function pick(column) {
   tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.column === column)));
   intros.forEach(intro => { intro.hidden = intro.dataset.column !== column; });
+  // 选中具体系列栏目时按 NO.01 → NO.08 顺序排；切回「全部」时恢复最新优先顺序
+  if (list) {
+    const ordered = [...rows].sort((a, b) => {
+      if (column) {
+        const ao = a.dataset.order ? Number(a.dataset.order) : Infinity;
+        const bo = b.dataset.order ? Number(b.dataset.order) : Infinity;
+        if (ao !== bo) return ao - bo;
+      }
+      return Number(a.dataset.index) - Number(b.dataset.index);
+    });
+    ordered.forEach(row => list.appendChild(row));
+  }
   let visible = 0;
   rows.forEach(row => {
     row.hidden = Boolean(column) && row.dataset.column !== column;

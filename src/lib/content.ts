@@ -1,9 +1,13 @@
 import { getCollection } from 'astro:content';
 
-// 草稿只在本地预览时出现，正式构建时过滤掉；结果按发布时间从新到旧
+// 草稿只在本地预览时出现，正式构建时过滤掉；结果按发布时间从新到旧，同一天发布的按序号倒序防乱序
 export async function getPublishedPosts() {
   const entries = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
-  return entries.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return entries.sort((a, b) =>
+    b.data.pubDate.valueOf() - a.data.pubDate.valueOf() ||
+    (b.data.order ?? 0) - (a.data.order ?? 0) ||
+    a.id.localeCompare(b.id)
+  );
 }
 
 // 字数 = 中文字符数 + 英文单词数；阅读时间按每分钟 400 字估，最少 1 分钟

@@ -16,8 +16,8 @@ const { posts, empty } = Astro.props;
   <p class="empty-state">{empty}</p>
 ) : (
   <ol class="post-list issues">
-    {posts.map(post => (
-      <li data-column={post.data.column}>
+    {posts.map((post, index) => (
+      <li data-column={post.data.column} data-order={post.data.order ?? ''} data-index={index}>
         <a class="post-row" href={`/blog/${post.id}/`}>
           <NoteArt post={post} />
           <span class="post-main">

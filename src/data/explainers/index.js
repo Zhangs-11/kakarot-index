@@ -11,6 +11,7 @@ import agentMemory from './agent-memory.js';
 import reactLoop from './react-loop.js';
 import planningWorkflow from './planning-workflow.js';
 import agentEval from './agent-eval.js';
+import multiAgentHitl from './multi-agent-hitl.js';
 
 // 动画讲解：文章里写 <Explainer name="..." />，name 对应这里的键
 export const explainers = {
@@ -27,4 +28,5 @@ export const explainers = {
   'react-loop': reactLoop,
   'planning-workflow': planningWorkflow,
   'agent-eval': agentEval,
+  'multi-agent-hitl': multiAgentHitl,
 };

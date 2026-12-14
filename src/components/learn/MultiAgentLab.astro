@@ -1,0 +1,480 @@
+---
+// 多 Agent 协作与人机协同实验台：Part A 体验拓扑选型（何时该拆/不该拆）；Part B 动手演练版本强制线防 TOCTOU 与挂起唤醒机制
+const topologies = [
+  {
+    id: 'multi-domain',
+    label: '场景 1：多角色业务接待',
+    desc: '官网同时面临三类访客：了解产品的普通用户、想接入 API 的开发者、寻求商业合作的客户，知识库与可执行动作完全不同。',
+    best: 'router',
+    verdicts: {
+      single: {
+        level: 'warn',
+        title: '△ 单 Agent + 全量工具（容易串台与越权）',
+        detail: '把产品文档、开发者 SDK 和商务建单工具全塞进一个提示词，不仅上下文臃肿、容易话术串台，普通访客还可能诱导模型误调商务内部工具。',
+        metrics: { isolation: 30, simplicity: 85, safety: 40 },
+      },
+      router: {
+        level: 'ok',
+        title: '✓ 最优解：Router / Handoff 路由分流',
+        detail: '入口用轻量小模型识别意图，分别移交给「产品引导」「开发者支持」「商务合作」三个专职 Agent。领域记忆不混乱、工具权限最小化、响应更快更省钱。',
+        metrics: { isolation: 95, simplicity: 80, safety: 95 },
+      },
+      subagent: {
+        level: 'warn',
+        title: '△ Subagent 隔离（略绕弯）',
+        detail: '访客后续会围绕同一角色连续追问多轮，用总控反复派短命子分身不如直接把对话控制权 Handoff 给专职 Agent 顺滑。',
+        metrics: { isolation: 80, simplicity: 55, safety: 85 },
+      },
+      supervisor: {
+        level: 'warn',
+        title: '△ Supervisor 并发总控（杀鸡用牛刀）',
+        detail: '单次访客通常只属于一个业务线，没必要并发唤醒三个 Agent 再汇总，徒增延迟与 Token 账单。',
+        metrics: { isolation: 85, simplicity: 45, safety: 80 },
+      },
+    },
+  },
+  {
+    id: 'tight-coding',
+    label: '场景 2：边写代码边修报错',
+    desc: '根据一个复杂报错堆栈定位 Bug、修改两处核心逻辑、跑单测再按失败输出继续微调，每一步都高度依赖上一轮完整现场。',
+    best: 'single',
+    verdicts: {
+      single: {
+        level: 'ok',
+        title: '✓ 最优解：单 Agent + 清晰工具与 Skill',
+        detail: '修改与调试高度耦合，单 Agent 在同一上下文里直接看报错、改代码、跑测试，信息零损耗，避免来回“传话筒”失真。',
+        metrics: { isolation: 65, simplicity: 95, safety: 85 },
+      },
+      router: {
+        level: 'err',
+        title: '✕ 不推荐：Router 分流（状态断裂）',
+        detail: '把「写代码」和「修 Bug」拆成两个路由 Agent 来回切换，每切一次就丢一半排查直觉，越修越乱。',
+        metrics: { isolation: 50, simplicity: 40, safety: 60 },
+      },
+      subagent: {
+        level: 'warn',
+        title: '△ 局部可用：仅把“大范围读文件”外包给 Subagent',
+        detail: '主写码循环保持单 Agent，只有当需要一次性翻几十个文件查依赖时，才临时派一个只读 Subagent 拿回精炼摘要。',
+        metrics: { isolation: 85, simplicity: 72, safety: 88 },
+      },
+      supervisor: {
+        level: 'err',
+        title: '✕ 典型反模式：Coder 与 Reviewer 无限踢皮球',
+        detail: '盲目拆成写手 + 挑错官两个 Agent 互相发消息，很容易在细节上反复打回，烧掉 3 倍 Token 还没收敛。',
+        metrics: { isolation: 70, simplicity: 30, safety: 55 },
+      },
+    },
+  },
+  {
+    id: 'repo-research',
+    label: '场景 3：改前扫 50 个文件影响面',
+    desc: '主 Agent 正在推进一个核心重构，需要先翻遍 50 个关联文件和日志确认改动影响面，但直接读进主窗口会把 128k 桌面瞬间塞爆。',
+    best: 'subagent',
+    verdicts: {
+      single: {
+        level: 'warn',
+        title: '△ 单 Agent 硬扛（上下文被脏日志污染）',
+        detail: '把 50 个文件源码全塞进主对话后，前面定下的设计约束容易被淹没（注意力稀释），后续改代码质量明显下降。',
+        metrics: { isolation: 25, simplicity: 85, safety: 70 },
+      },
+      router: {
+        level: 'err',
+        title: '✕ 不合适：Router 是转交，不是帮手',
+        detail: '主任务还没结束，不需要把用户整段移交给别人，而是需要一个“帮手”查完立刻把结论交回主线。',
+        metrics: { isolation: 60, simplicity: 45, safety: 65 },
+      },
+      subagent: {
+        level: 'ok',
+        title: '✓ 最优解：Subagent 分身隔离（只读探索）',
+        detail: '派一个只有只读权限的 Subagent 在独立上下文里翻完 50 个文件，脏过程随子窗口销毁，只把 200 字结构化影响面清单带回主 Agent！',
+        metrics: { isolation: 98, simplicity: 82, safety: 95 },
+      },
+      supervisor: {
+        level: 'warn',
+        title: '△ 偏重：简单探索无需完整多层总控',
+        detail: '单次只读扫描用轻量 Subagent 即可；只有文件跨越多个完全独立的子系统时才需要并发多路。',
+        metrics: { isolation: 90, simplicity: 55, safety: 85 },
+      },
+    },
+  },
+  {
+    id: 'parallel-audit',
+    label: '场景 4：上线前三维度并发审查',
+    desc: '一个大版本发布前，需要同时独立完成「前端兼容性审查」「后端数据库锁风险审查」「安全越权与凭据扫描」，最后合成一份放行报告。',
+    best: 'supervisor',
+    verdicts: {
+      single: {
+        level: 'warn',
+        title: '△ 单 Agent 串行查（慢且容易顾此失彼）',
+        detail: '把三套完全不同的审查清单塞进一个窗口串行跑，不仅总耗时 3 倍，后半段还容易漏检细节。',
+        metrics: { isolation: 35, simplicity: 80, safety: 65 },
+      },
+      router: {
+        level: 'err',
+        title: '✕ 不适用：三件事都要做，不是三选一',
+        detail: 'Router 适合互斥分流，这里需要三个专业视角同时出结果，再统一汇总成发版门禁结论。',
+        metrics: { isolation: 60, simplicity: 40, safety: 55 },
+      },
+      subagent: {
+        level: 'warn',
+        title: '△ 接近：本质是并发化的多路 Subagent',
+        detail: '如果只是单路串行派分身，耗时依然叠加；把三路 Subagent 改成并行扇出（Fan-out）+ 统一汇总，就是标准 Supervisor。',
+        metrics: { isolation: 90, simplicity: 75, safety: 85 },
+      },
+      supervisor: {
+        level: 'ok',
+        title: '✓ 最优解：Supervisor 并发扇出 + 汇总门禁',
+        detail: '总控并发派发前端、后端、安全三个只读专职 Worker，各自按独立 Rubric 产出结构化结论，总控汇总后交由人工拍板放行！',
+        metrics: { isolation: 96, simplicity: 76, safety: 96 },
+      },
+    },
+  },
+];
+
+const waitModes = {
+  memory: {
+    tag: '反面教材',
+    level: 'err',
+    summary: '进程常驻内存死等（while sleep）：挂起 2 小时白占容器内存与连接池，一旦发版重启或超时断连，上下文瞬间蒸发。',
+  },
+  polling: {
+    tag: '折中方案',
+    level: 'warn',
+    summary: '定时轮询监控（每 5 分钟查库）：释放了常驻内存，但人工点同意后最慢要干等 5 分钟才恢复，且上万条挂起任务会带来持续空查询。',
+  },
+  checkpoint: {
+    tag: '生产推荐',
+    level: 'ok',
+    summary: 'Checkpoint 落盘 + 事件回调唤醒（Resume）：挂起时把上下文和动作摘要持久化到数据库并立即释放 Worker；人工点同意后经强制线校验秒级推送唤醒事件，任意无状态节点断点续跑（定时任务只负责 24h 超时清理）。',
+  },
+};
+---
+<figure class="lab multi-lab" data-topos={JSON.stringify(topologies)} data-waits={JSON.stringify(waitModes)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>多 Agent 拓扑选型台 + 人机协同（强制线防串版）沙盒</strong>
+  </figcaption>
+
+  <div class="ma-block">
+    <p class="ma-sub">Part A · 选一个真实业务场景，测试不同协作拓扑会不会踩进「传话筒」或「越权串台」的坑</p>
+    <div class="heads-switch" role="group" aria-label="选择业务场景">
+      {topologies.map((t, i) => (
+        <button type="button" data-ma-scene={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>{t.label}</button>
+      ))}
+    </div>
+    <p class="ma-desc" data-ma-desc>{topologies[0].desc}</p>
+
+    <div class="heads-switch" role="group" aria-label="选择协作架构">
+      <button type="button" data-ma-arch="single" aria-pressed="true">单 Agent + Skill</button>
+      <button type="button" data-ma-arch="router" aria-pressed="false">Router / Handoff 分流</button>
+      <button type="button" data-ma-arch="subagent" aria-pressed="false">Subagent 分身隔离</button>
+      <button type="button" data-ma-arch="supervisor" aria-pressed="false">Supervisor 并发总控</button>
+    </div>
+
+    <div class="ma-verdict" data-ma-verdict></div>
+    <div class="ma-bars">
+      <div class="ma-bar-row"><span>上下文隔离</span><div class="ma-track"><i data-bar="isolation"></i></div><output data-val="isolation">30%</output></div>
+      <div class="ma-bar-row"><span>架构简洁度</span><div class="ma-track"><i data-bar="simplicity"></i></div><output data-val="simplicity">85%</output></div>
+      <div class="ma-bar-row"><span>权限与边界安全</span><div class="ma-track"><i data-bar="safety"></i></div><output data-val="safety">40%</output></div>
+    </div>
+  </div>
+
+  <div class="ma-block">
+    <p class="ma-sub">Part B · 模拟「人工审批等了 2 小时、期间需求升到 v2」的并发事故现场（TOCTOU 防护）</p>
+
+    <div class="ma-state-strip">
+      <div class="ma-chip">
+        <small>Agent 绑定依据</small>
+        <strong data-hitl-agent-ver>v1（已锁定快照）</strong>
+      </div>
+      <div class="ma-chip">
+        <small>系统最新强制线</small>
+        <strong data-hitl-baseline>v1</strong>
+      </div>
+      <div class="ma-chip">
+        <small>当前运行态</small>
+        <strong data-hitl-status>执行中</strong>
+      </div>
+    </div>
+
+    <div class="heads-switch ma-actions" role="group" aria-label="演练操作">
+      <button type="button" data-hitl-act="trigger">① 触发高危动作（合并 main）</button>
+      <button type="button" data-hitl-act="bump">② 突发：需求升版到 v2</button>
+      <button type="button" data-hitl-act="approve">③ 2h 后在旧弹窗点「同意」</button>
+      <button type="button" data-hitl-act="reset">↺ 重置演练</button>
+    </div>
+
+    <div class="ma-log" data-hitl-log>点击「① 触发高危动作」开始演练。试着分别在「不升版」和「中途升版到 v2」两种情况下点同意，观察强制线如何防住旧审批放行旧代码！</div>
+
+    <p class="ma-sub ma-sub-inner">挂起等待 2 小时期间，系统怎么不空转？切换对比三种实现：</p>
+    <div class="heads-switch" role="group" aria-label="选择挂起等待策略">
+      <button type="button" data-wait-mode="memory" aria-pressed="false">内存死等</button>
+      <button type="button" data-wait-mode="polling" aria-pressed="false">每 5 分钟定时轮询</button>
+      <button type="button" data-wait-mode="checkpoint" aria-pressed="true">Checkpoint 落盘 + 事件唤醒</button>
+    </div>
+    <div class="ma-wait-box" data-wait-box></div>
+  </div>
+</figure>
+
+<style>
+  .ma-block {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .ma-sub {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+  }
+  .ma-sub-inner {
+    margin-top: 14px;
+  }
+  .ma-desc {
+    margin: 10px 0 12px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .ma-verdict {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .ma-verdict strong { display: block; margin-bottom: 4px; font-size: 14.5px; }
+  .ma-verdict[data-level="ok"] { border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); background: color-mix(in srgb, var(--lime) 9%, var(--surface)); color: var(--ink); }
+  .ma-verdict[data-level="ok"] strong { color: var(--lime); }
+  .ma-verdict[data-level="warn"] { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); background: color-mix(in srgb, var(--amber) 9%, var(--surface)); color: var(--ink); }
+  .ma-verdict[data-level="warn"] strong { color: var(--amber); }
+  .ma-verdict[data-level="err"] { border-color: color-mix(in srgb, var(--orange) 50%, var(--line)); background: color-mix(in srgb, var(--orange) 10%, var(--surface)); color: var(--ink); }
+  .ma-verdict[data-level="err"] strong { color: var(--orange); }
+
+  .ma-bars {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .ma-bar-row {
+    display: grid;
+    grid-template-columns: 112px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .ma-bar-row output {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    text-align: right;
+  }
+  .ma-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .ma-track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--lime);
+    transition: width 0.3s var(--ease);
+  }
+
+  .ma-state-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ma-chip {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .ma-chip small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .ma-chip strong {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .ma-chip strong.is-bump { color: var(--orange); }
+  .ma-chip strong.is-ok { color: var(--lime); }
+  .ma-chip strong.is-wait { color: var(--amber); }
+
+  .ma-log,
+  .ma-wait-box {
+    margin-top: 10px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .ma-log[data-level="ok"],
+  .ma-wait-box[data-level="ok"] {
+    border-color: color-mix(in srgb, var(--lime) 45%, var(--line));
+    background: color-mix(in srgb, var(--lime) 8%, var(--surface));
+    color: var(--ink);
+  }
+  .ma-log[data-level="warn"],
+  .ma-wait-box[data-level="warn"] {
+    border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+    background: color-mix(in srgb, var(--amber) 8%, var(--surface));
+    color: var(--ink);
+  }
+  .ma-log[data-level="err"],
+  .ma-wait-box[data-level="err"] {
+    border-color: color-mix(in srgb, var(--orange) 50%, var(--line));
+    background: color-mix(in srgb, var(--orange) 10%, var(--surface));
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .ma-state-strip { grid-template-columns: 1fr; }
+    .ma-bar-row { grid-template-columns: 96px 1fr 40px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.multi-lab').forEach(root => {
+    const topos = JSON.parse(root.dataset.topos || '[]');
+    const waits = JSON.parse(root.dataset.waits || '{}');
+
+    // Part A: 拓扑选型
+    const sceneBtns = root.querySelectorAll('[data-ma-scene]');
+    const archBtns = root.querySelectorAll('[data-ma-arch]');
+    const descEl = root.querySelector('[data-ma-desc]');
+    const verdictEl = root.querySelector('[data-ma-verdict]');
+    let curScene = topos[0]?.id || 'multi-domain';
+    let curArch = 'single';
+
+    function renderTopo() {
+      const s = topos.find(x => x.id === curScene) || topos[0];
+      if (!s) return;
+      const v = s.verdicts[curArch] || s.verdicts.single;
+      descEl.textContent = s.desc;
+      verdictEl.dataset.level = v.level;
+      verdictEl.innerHTML = `<strong>${v.title}</strong><span>${v.detail}</span>`;
+      ['isolation', 'simplicity', 'safety'].forEach(k => {
+        const val = v.metrics[k] ?? 50;
+        const bar = root.querySelector(`[data-bar="${k}"]`);
+        const out = root.querySelector(`[data-val="${k}"]`);
+        if (bar) {
+          bar.style.width = `${val}%`;
+          bar.style.background = val >= 80 ? 'var(--lime)' : val >= 55 ? 'var(--amber)' : 'var(--orange)';
+        }
+        if (out) out.textContent = `${val}%`;
+      });
+    }
+
+    sceneBtns.forEach(btn => btn.addEventListener('click', () => {
+      curScene = btn.dataset.maScene;
+      sceneBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderTopo();
+    }));
+    archBtns.forEach(btn => btn.addEventListener('click', () => {
+      curArch = btn.dataset.maArch;
+      archBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderTopo();
+    }));
+    renderTopo();
+
+    // Part B: 强制线与挂起唤醒
+    const baselineEl = root.querySelector('[data-hitl-baseline]');
+    const statusEl = root.querySelector('[data-hitl-status]');
+    const logEl = root.querySelector('[data-hitl-log]');
+    const actBtns = root.querySelectorAll('[data-hitl-act]');
+
+    let state = { paused: false, baseline: 1, done: false };
+
+    function syncHitlUI(msg, level = '') {
+      baselineEl.textContent = state.baseline === 1 ? 'v1（当前基线）' : 'v2（已升版！）';
+      baselineEl.className = state.baseline > 1 ? 'is-bump' : '';
+      if (state.done) {
+        statusEl.textContent = state.baseline > 1 ? '已硬拦截作废' : '已校验放行';
+        statusEl.className = state.baseline > 1 ? 'is-bump' : 'is-ok';
+      } else if (state.paused) {
+        statusEl.textContent = '挂起待审批（Checkpoint）';
+        statusEl.className = 'is-wait';
+      } else {
+        statusEl.textContent = '执行中（依据 v1）';
+        statusEl.className = '';
+      }
+      logEl.dataset.level = level;
+      logEl.textContent = msg;
+    }
+
+    actBtns.forEach(btn => btn.addEventListener('click', () => {
+      const act = btn.dataset.hitlAct;
+      if (act === 'reset') {
+        state = { paused: false, baseline: 1, done: false };
+        syncHitlUI('已重置演练现场。点击「① 触发高危动作」开始模拟！', '');
+      } else if (act === 'trigger') {
+        state.paused = true;
+        state.done = false;
+        syncHitlUI(
+          '⏸ 高危拦截生效：Agent 申请执行 merge_to_main，系统立即生成审批单（强绑定 version=v1 与 action_hash=9f4a），并将当前上下文 Checkpoint 落盘释放 Worker 内存。',
+          'warn'
+        );
+      } else if (act === 'bump') {
+        state.baseline = 2;
+        syncHitlUI(
+          '⚡ 突发变更：需求负责人刚刚审批发布了 v2 方案！系统最新强制线已从 v1 抬升到 v2，但审批人手里还开着刚才 v1 的旧待办弹窗……现在试着点「③ 同意」！',
+          'warn'
+        );
+      } else if (act === 'approve') {
+        if (!state.paused) {
+          syncHitlUI('请先点击「① 触发高危动作」，让 Agent 进入待审批挂起态。', 'warn');
+          return;
+        }
+        state.done = true;
+        if (state.baseline === 1) {
+          syncHitlUI(
+            '✓ 强制线校验通过（approval.version=v1 == baseline=v1）：后端触发 Resume 回调事件，从数据库恢复 Checkpoint，安全完成合并！',
+            'ok'
+          );
+        } else {
+          syncHitlUI(
+            '✕ 强制线硬拦截（approval.version=v1 < baseline=v2）：即使旧弹窗点了同意，后端 CAS 版本比对直接拒绝执行并作废旧审批单！系统通知 Agent 拉取最新 v2 生效快照重新执行，成功防住 TOCTOU 串版事故！',
+            'err'
+          );
+        }
+      }
+    }));
+
+    // 挂起等待策略对比
+    const waitBtns = root.querySelectorAll('[data-wait-mode]');
+    const waitBox = root.querySelector('[data-wait-box]');
+    function renderWait(mode) {
+      const w = waits[mode] || waits.checkpoint;
+      waitBox.dataset.level = w.level;
+      waitBox.innerHTML = `<strong>[${w.tag}]</strong> ${w.summary}`;
+    }
+    waitBtns.forEach(btn => btn.addEventListener('click', () => {
+      waitBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderWait(btn.dataset.waitMode);
+    }));
+    renderWait('checkpoint');
+  });
+</script>

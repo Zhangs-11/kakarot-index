@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import LearningBar from '../components/LearningBar.astro';
 import NoteArt from '../components/NoteArt.astro';
 import '../styles/notes.css';
 import { getPublishedPosts, formatDate, readingStats } from '../lib/content';
@@ -22,6 +23,7 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
 <Base title="学习地图 · Kakarot Index" description="四个栏目的笔记按先后排成一条线：从 Transformer 讲到 Agent，每一篇接着上一篇。">
   <section class="section page atlas">
     <PageHead eyebrow="Learning map" title="学习地图" intro={`四个栏目，从 Transformer 讲到 Agent。按顺序读，每一篇都接着上一篇。目前 ${total} 篇，读完大约 ${minutes} 分钟。`} />
+    <LearningBar active="map" />
 
     <section class="progress-board" data-total={total} aria-label="本地学习进度">
       <div class="progress-ring-wrap">

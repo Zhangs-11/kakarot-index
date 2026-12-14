@@ -38,7 +38,7 @@ body {transition:none}
 .brand strong {font:400 27px/1 Anton,sans-serif;transform:skew(-9deg);letter-spacing:-.025em;text-transform:uppercase}
 .brand img {width:39px;height:auto;transition:rotate .45s var(--ease)}
 .brand:hover img {rotate:90deg}
-.site-header nav {position:absolute;left:50%;transform:translateX(-50%);gap:clamp(16px,2.4vw,40px)}
+.site-header nav {position:absolute;left:50%;transform:translateX(-50%);gap:clamp(14px,2vw,32px)}
 .site-header nav a {color:var(--ink);font-size:15px;padding:8px 0;font-weight:700}
 .site-header nav a:is([aria-current],:hover) {color:var(--ink);background:none}
 .site-header nav a::after {

@@ -14,7 +14,7 @@ const latest = (await getPublishedPosts()).slice(0, 4);
 
       <Cover />
       <section id="notes" class="section latest" aria-labelledby="latest-title">
-        <div class="section-heading"><h2 class="eyebrow" id="latest-title">最近的笔记 <small>NOTES</small></h2><span class="heading-links"><a href="/blog/">全部笔记 ↗</a><a href="/daily/">AI 日报 ↗</a></span></div>
+        <div class="section-heading"><h2 class="eyebrow" id="latest-title">最近的笔记 <small>NOTES</small></h2><span class="heading-links"><a href="/blog/">全部笔记 ↗</a><a href="/map/">学习地图 ↗</a><a href="/cards/">面试闪卡 ↗</a><a href="/daily/">AI 日报 ↗</a></span></div>
         <PostList posts={latest} empty="第一篇笔记正在写，先去看看作品和 GitHub。" />
       </section>
 

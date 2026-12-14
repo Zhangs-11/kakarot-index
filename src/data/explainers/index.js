@@ -10,6 +10,7 @@ import rag from './rag.js';
 import agentMemory from './agent-memory.js';
 import reactLoop from './react-loop.js';
 import planningWorkflow from './planning-workflow.js';
+import agentEval from './agent-eval.js';
 
 // 动画讲解：文章里写 <Explainer name="..." />，name 对应这里的键
 export const explainers = {
@@ -25,4 +26,5 @@ export const explainers = {
   'agent-memory': agentMemory,
   'react-loop': reactLoop,
   'planning-workflow': planningWorkflow,
+  'agent-eval': agentEval,
 };

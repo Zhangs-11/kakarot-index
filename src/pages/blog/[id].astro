@@ -17,6 +17,7 @@ import RagChunkLab from '../../components/learn/RagChunkLab.astro';
 import ContextWindowLab from '../../components/learn/ContextWindowLab.astro';
 import ReactLoopLab from '../../components/learn/ReactLoopLab.astro';
 import WorkflowVsAgentLab from '../../components/learn/WorkflowVsAgentLab.astro';
+import EvalLab from '../../components/learn/EvalLab.astro';
 import { getPublishedPosts } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -29,5 +30,5 @@ const { Content, headings } = await render(post);
 ---
 <Article post={post} headings={headings}>
   <!-- .mdx 文章里可以直接写这些组件，不用在文章里 import -->
-  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, SampleLab, ToolCallLab, McpLab, RagChunkLab, ContextWindowLab, ReactLoopLab, WorkflowVsAgentLab, Explainer }} />
+  <Content components={{ Think, Quiz, Confusing, AttentionLab, HeadsLab, ClockLab, RopeLab, NormLab, SampleLab, ToolCallLab, McpLab, RagChunkLab, ContextWindowLab, ReactLoopLab, WorkflowVsAgentLab, EvalLab, Explainer }} />
 </Article>

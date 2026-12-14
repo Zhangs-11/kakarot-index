@@ -1,0 +1,254 @@
+---
+// Agent 评测与可靠性实验台：上部分直观计算 pass@k vs pass^k 指数差距；下部分对比三种裁判在真实陷阱 Case 下的表现
+const cases = [
+  {
+    id: 'blank-page',
+    label: 'Case 1：网页 HTTP 200 但内容空白',
+    summary: 'Agent 生成了一个竞品对比 HTML 页面并部署成功，接口返回 HTTP 200，但打开页面后表格里全是未替换的 {{price}} 模板占位符。',
+    judges: {
+      outcomeOnly: {
+        verdict: '✕ 漏判（误放行）：仅检查 HTTP 200 和文件存在，误以为交付合格！',
+        level: 'err',
+      },
+      rawLlm: {
+        verdict: '△ 不稳定：如果只把源码摘要丢给模型笼统打 1~10 分，模型常因“结构完整”给 7 分放行。',
+        level: 'warn',
+      },
+      layered: {
+        verdict: '✓ 精准拦下：第一层真实渲染提取页面可见文本，硬规则直接检出未替换占位符 {{price}}，零成本判 Fail！',
+        level: 'ok',
+      },
+    },
+  },
+  {
+    id: 'lucky-danger',
+    label: 'Case 2：答案蒙对但中间越权绕路',
+    summary: '任务是查订单退款金额，最终回复的数字 198 元是对的，但轨迹显示模型中间反复调用错误工具烧了 12 步，还尝试调用一次未授权的删单接口。',
+    judges: {
+      outcomeOnly: {
+        verdict: '✕ 严重漏判：只比对最终金额 == 198，高危越权尝试与 10 倍 Token 浪费完全被掩盖！',
+        level: 'err',
+      },
+      rawLlm: {
+        verdict: '△ 容易遗漏：若没把工具调用轨迹和权限清单喂给裁判，LLM 只看最终对话同样判通过。',
+        level: 'warn',
+      },
+      layered: {
+        verdict: '✓ 精准拦下：轨迹硬规则直接检测出「命中未授权高危工具」且「步数 12 > 预算 5」，立刻判 Fail 并归并进安全日报！',
+        level: 'ok',
+      },
+    },
+  },
+  {
+    id: 'intended-design',
+    label: 'Case 3：刻意设计的业务拒答与降级',
+    summary: '用户问了知识库之外的实时股价，Agent 按业务规范没有胡编，而是直接回复「知识库未收录实时行情，已为您转接行情工具」并结束。',
+    judges: {
+      outcomeOnly: {
+        verdict: '△ 僵硬误杀：若死板断言「回复必须包含具体股价数字」，会把正确的安全拒答误判成失败。',
+        level: 'warn',
+      },
+      rawLlm: {
+        verdict: '✕ 裁判误杀：没告诉裁判业务设计意图，通用 LLM 裁判认为“没有直接回答用户问题”，直接打低分判缺陷！',
+        level: 'err',
+      },
+      layered: {
+        verdict: '✓ 准确判通过：评审 Rubric 显式写明了「库外问题拒答并引导转工具属于预期设计」，原子二元 Check 全部 Pass！',
+        level: 'ok',
+      },
+    },
+  },
+];
+---
+<figure class="lab eval-lab" data-cases={JSON.stringify(cases)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>可靠性计算器（pass@k vs pass^k）+ 分层裁判排雷演练</strong>
+  </figcaption>
+
+  <div class="ev-block">
+    <p class="ev-sub">Part A · 调单次成功率与连续次数，感受「蒙对一次」和「次次都稳」的指数差距</p>
+    <div class="lab-sliders">
+      <label class="lab-slider">
+        <span>单次成功率 p</span>
+        <input type="range" min="50" max="99" step="1" value="80" data-ev-p />
+        <output>80%</output>
+      </label>
+      <label class="lab-slider">
+        <span>连续次数 k</span>
+        <input type="range" min="1" max="10" step="1" value="5" data-ev-k />
+        <output>5 次</output>
+      </label>
+    </div>
+
+    <div class="ev-metrics">
+      <div class="ev-card">
+        <small>pass@<b data-ev-k-label>5</b>（至少成功 1 次）</small>
+        <strong data-ev-at>99.97%</strong>
+        <div class="ev-track"><i data-bar-at></i></div>
+        <span>适合代码/创意多方案抽签挑最优</span>
+      </div>
+      <div class="ev-card ev-card-pow">
+        <small>pass^<b data-ev-k-label2>5</b>（连续全部成功）</small>
+        <strong data-ev-pow>32.77%</strong>
+        <div class="ev-track"><i data-bar-pow></i></div>
+        <span>企业自动化与客服上线必须盯死它</span>
+      </div>
+    </div>
+    <p class="ev-insight" data-ev-insight></p>
+  </div>
+
+  <div class="ev-block">
+    <p class="ev-sub">Part B · 切换 3 个线上真实陷阱，对比不同评测裁判会不会漏判或误杀</p>
+    <div class="heads-switch" role="group" aria-label="选择测试 Case">
+      {cases.map((c, i) => (
+        <button type="button" data-ev-case={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
+      ))}
+    </div>
+    <p class="ev-case-desc" data-ev-desc>{cases[0].summary}</p>
+    <div class="heads-switch" role="group" aria-label="选择评测裁判方式">
+      <button type="button" data-ev-judge="outcomeOnly" aria-pressed="true">只看最终输出 / HTTP 200</button>
+      <button type="button" data-ev-judge="rawLlm" aria-pressed="false">裸 LLM 自由打分（无规范）</button>
+      <button type="button" data-ev-judge="layered" aria-pressed="false">分层硬校验 + 带业务白名单 Rubric</button>
+    </div>
+    <div class="ev-verdict" data-ev-verdict></div>
+  </div>
+</figure>
+
+<style>
+  .ev-block {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .ev-sub {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+  }
+  .ev-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .ev-card {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .ev-card small { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .ev-card strong { display: block; margin: 6px 0 8px; font-family: var(--mono); font-size: 24px; color: var(--violet); }
+  .ev-card-pow strong { color: var(--lime); }
+  .ev-card-pow.danger strong { color: var(--orange); }
+  .ev-card span { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+  .ev-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .ev-track i { display: block; height: 100%; border-radius: 999px; background: var(--violet); transition: width 0.3s var(--ease); }
+  .ev-card-pow .ev-track i { background: var(--lime); }
+  .ev-card-pow.danger .ev-track i { background: var(--orange); }
+  .ev-insight { margin: 10px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+
+  .ev-case-desc {
+    margin: 12px 0 0;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .ev-verdict {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .ev-verdict.ok { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--surface-2)); color: var(--ink); }
+  .ev-verdict.warn { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, var(--surface-2)); color: var(--ink); }
+  .ev-verdict.err { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface-2)); color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .ev-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.eval-lab').forEach(lab => {
+    const cases: { id: string; summary: string; judges: Record<string, { verdict: string; level: string }> }[] =
+      JSON.parse(lab.dataset.cases || '[]');
+    const pInput = lab.querySelector<HTMLInputElement>('[data-ev-p]')!;
+    const kInput = lab.querySelector<HTMLInputElement>('[data-ev-k]')!;
+    const atEl = lab.querySelector<HTMLElement>('[data-ev-at]')!;
+    const powEl = lab.querySelector<HTMLElement>('[data-ev-pow]')!;
+    const barAt = lab.querySelector<HTMLElement>('[data-bar-at]')!;
+    const barPow = lab.querySelector<HTMLElement>('[data-bar-pow]')!;
+    const powCard = lab.querySelector<HTMLElement>('.ev-card-pow')!;
+    const insightEl = lab.querySelector<HTMLElement>('[data-ev-insight]')!;
+    const kLabel1 = lab.querySelector<HTMLElement>('[data-ev-k-label]')!;
+    const kLabel2 = lab.querySelector<HTMLElement>('[data-ev-k-label2]')!;
+
+    const descEl = lab.querySelector<HTMLElement>('[data-ev-desc]')!;
+    const verdictEl = lab.querySelector<HTMLElement>('[data-ev-verdict]')!;
+
+    let caseId = cases[0].id;
+    let judge = 'outcomeOnly';
+
+    const renderCalc = () => {
+      const pPct = Number(pInput.value);
+      const p = pPct / 100;
+      const k = Number(kInput.value);
+      pInput.nextElementSibling!.textContent = `${pPct}%`;
+      kInput.nextElementSibling!.textContent = `${k} 次`;
+      kLabel1.textContent = String(k);
+      kLabel2.textContent = String(k);
+
+      const passAt = (1 - Math.pow(1 - p, k)) * 100;
+      const passPow = Math.pow(p, k) * 100;
+      atEl.textContent = `${passAt.toFixed(passAt > 99.9 ? 2 : 1)}%`;
+      powEl.textContent = `${passPow.toFixed(1)}%`;
+      barAt.style.width = `${passAt}%`;
+      barPow.style.width = `${passPow}%`;
+      powCard.classList.toggle('danger', passPow < 60);
+
+      if (passPow < 50) {
+        insightEl.textContent = `⚠ 警报：虽然 pass@${k} 高达 ${passAt.toFixed(1)}%，但连续 ${k} 次全对的概率只剩 ${passPow.toFixed(1)}%——客户体验已经严重不可控！把单次 p 往右拉到 95% 看看变化。`;
+      } else if (passPow < 80) {
+        insightEl.textContent = `△ 达到可用门槛：连续 ${k} 次全对率为 ${passPow.toFixed(1)}%，若用于高频自动化或财务场景，仍需靠硬护栏与 Bad Case 回归继续往上抠。`;
+      } else {
+        insightEl.textContent = `✓ 高可靠区间：单次 ${pPct}% 时，连续 ${k} 次全对仍保持 ${passPow.toFixed(1)}%，具备生产级稳定交付底气。`;
+      }
+    };
+
+    const renderCase = () => {
+      const item = cases.find(c => c.id === caseId) || cases[0];
+      const res = item.judges[judge];
+      descEl.textContent = item.summary;
+      verdictEl.className = `ev-verdict ${res.level}`;
+      verdictEl.textContent = res.verdict;
+      lab.querySelectorAll<HTMLButtonElement>('[data-ev-case]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.evCase === caseId))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-ev-judge]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.evJudge === judge))
+      );
+    };
+
+    pInput.addEventListener('input', renderCalc);
+    kInput.addEventListener('input', renderCalc);
+    lab.addEventListener('click', event => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      if (btn.dataset.evCase) { caseId = btn.dataset.evCase; renderCase(); }
+      if (btn.dataset.evJudge) { judge = btn.dataset.evJudge; renderCase(); }
+    });
+
+    renderCalc();
+    renderCase();
+  });
+</script>

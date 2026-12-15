@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import LearningBar from '../components/LearningBar.astro';
 import { interviewCards } from '../data/interview-cards.js';
 
 const topics = ['全部', '高频易混', ...new Set(interviewCards.map(c => c.topic))];
@@ -9,48 +8,45 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
 ---
 <Base
   title="Agent 面试闪卡 · Kakarot Index"
-  description="面向 AI Agent 开发岗的交互式间隔复习闪卡与 3 句口播速记库：覆盖 Function Calling、MCP、上下文与 Prompt Cache、ReAct 守卫、Workflow、Eval、Multi-Agent 与 RAG，支持本机错题红绿灯标记。"
+  description="面向 AI Agent 开发岗的交互式间隔复习闪卡与 3 句口播速记库：覆盖 Function Calling、MCP、上下文与 Prompt Cache、ReAct 守卫、Workflow、Eval、Multi-Agent、沙箱安全与 RAG。"
 >
   <section class="section page cards-page" data-cards={JSON.stringify(interviewCards)}>
     <PageHead
-      eyebrow="Spaced Recall · Interview Deck"
-      title="Agent 面试闪卡"
-      intro="不看笔记硬想 10 秒，再翻牌核对「3 句口播版 + 避坑红线」。刷卡记录自动存在当前浏览器，随时用手机或电脑把高频易错点刷成秒答。"
-    >
-      <a class="chapter-action" href="/labs/">去原理游乐场 <span>↘</span></a>
-    </PageHead>
-    <LearningBar active="cards" />
+      eyebrow="Flashcards"
+      title="面试闪卡"
+      intro="不看笔记硬想 10 秒，再翻牌核对「3 句口播版 + 避坑红线」。刷卡进度自动存在当前浏览器。"
+    />
 
     <section class="deck-board" aria-label="复习统计与模式切换">
       <div class="deck-stats">
         <div class="deck-stat"><small>总题库</small><strong data-stat-total>{interviewCards.length}</strong></div>
-        <div class="deck-stat deck-stat-ok"><small>🟢 已秒答</small><strong data-stat-mastered>0</strong></div>
-        <div class="deck-stat deck-stat-err"><small>🔴 待重刷</small><strong data-stat-review>{pitfallCount}</strong></div>
+        <div class="deck-stat deck-stat-ok"><small>已秒答</small><strong data-stat-mastered>0</strong></div>
+        <div class="deck-stat deck-stat-err"><small>待重刷</small><strong data-stat-review>{pitfallCount}</strong></div>
       </div>
       <div class="deck-mode-switch" role="group" aria-label="切换浏览模式">
-        <button type="button" class="mode-btn" data-mode="flash" aria-pressed="true">⚡ 翻牌自测</button>
-        <button type="button" class="mode-btn" data-mode="sheet" aria-pressed="false">📋 考前 3 分钟速览</button>
-        <button type="button" class="mode-reset" data-reset-deck title="清空本机刷卡记录">重置进度</button>
+        <button type="button" class="deck-tab" data-mode="flash" aria-pressed="true">翻牌自测</button>
+        <button type="button" class="deck-tab" data-mode="sheet" aria-pressed="false">考前 3 分钟速览</button>
+        <button type="button" class="deck-reset" data-reset-deck title="清空本机刷卡记录">重置进度</button>
       </div>
     </section>
 
     <div class="deck-filters" role="tablist" aria-label="按主题筛选闪卡">
       {topics.map((t, i) => (
-        <button type="button" class="tl-tab" role="tab" data-topic={t} aria-selected={i === 0 ? 'true' : 'false'}>
+        <button type="button" class="deck-tab" role="tab" data-topic={t} aria-selected={i === 0 ? 'true' : 'false'}>
           {t === '高频易混' ? `⚡ ${t}` : t}
         </button>
       ))}
-      <button type="button" class="tl-tab" role="tab" data-topic="待重刷" aria-selected="false">🔴 只看未掌握</button>
+      <button type="button" class="deck-tab" role="tab" data-topic="待重刷" aria-selected="false">仅看未掌握</button>
     </div>
 
     <!-- 模式一：Anki 翻牌间隔复习 -->
     <div class="flash-stage" data-flash-stage>
       <div class="flash-meta">
-        <span class="flash-counter" data-flash-counter>1 / {interviewCards.length}</span>
+        <span class="flash-counter" data-flash-counter>01 / {String(interviewCards.length).padStart(2, '0')}</span>
         <div class="flash-badges">
-          <span class="flash-topic" data-flash-topic>工具与协议</span>
-          <span class="flash-hot" data-flash-hot hidden>⚡ 高频易混</span>
-          <span class="flash-status" data-flash-status>待自测</span>
+          <span class="flash-badge" data-flash-topic>工具与协议</span>
+          <span class="flash-badge is-hot" data-flash-hot hidden>⚡ 高频易混</span>
+          <span class="flash-badge" data-flash-status>待自测</span>
         </div>
       </div>
 
@@ -76,12 +72,12 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       </article>
 
       <div class="flash-controls">
-        <button type="button" class="ctrl-nav" data-prev>← 上一题</button>
+        <button type="button" class="ctrl-btn" data-prev>← 上一题</button>
         <div class="ctrl-grade">
-          <button type="button" class="grade-btn grade-again" data-grade="review">🔴 忘了 / 答偏（稍后再抽）</button>
-          <button type="button" class="grade-btn grade-good" data-grade="mastered">🟢 顺畅秒答（标为掌握）</button>
+          <button type="button" class="ctrl-btn grade-again" data-grade="review">忘了 / 答偏（稍后再抽）</button>
+          <button type="button" class="ctrl-btn grade-good" data-grade="mastered">顺畅秒答（标为掌握）</button>
         </div>
-        <button type="button" class="ctrl-nav" data-next>下一题 →</button>
+        <button type="button" class="ctrl-btn" data-next>下一题 →</button>
       </div>
     </div>
 
@@ -97,15 +93,14 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-top: 24px;
     padding: 18px 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--violet) 12%, transparent), transparent 60%), var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--bg-2);
   }
   .deck-stats {
     display: flex;
-    gap: 20px;
+    gap: 28px;
     flex-wrap: wrap;
   }
   .deck-stat small {
@@ -113,14 +108,17 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     font-family: var(--mono);
     font-size: 11px;
     color: var(--ink-3);
+    letter-spacing: 0.04em;
   }
   .deck-stat strong {
-    font-family: var(--mono);
-    font-size: 24px;
+    display: inline-block;
+    margin-top: 2px;
+    font: 400 28px/1.1 Anton, sans-serif;
+    transform: skew(-8deg);
     color: var(--ink);
   }
-  .deck-stat-ok strong { color: var(--lime); }
-  .deck-stat-err strong { color: var(--orange); }
+  .deck-stat-ok strong { color: light-dark(#007268, #70dfd2); }
+  .deck-stat-err strong { color: var(--print); }
 
   .deck-mode-switch {
     display: flex;
@@ -128,38 +126,55 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     gap: 8px;
     align-items: center;
   }
-  .mode-btn,
-  .mode-reset {
-    padding: 8px 14px;
+
+  /* 与实验室 .tl-tab 保持完全一致的漫画锐角印刷风格 */
+  .deck-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface-2);
+    border-radius: 4px;
+    background: var(--bg);
     color: var(--ink-2);
-    font: inherit;
-    font-size: 13px;
+    font: 700 13.5px/1.2 var(--sans);
     cursor: pointer;
-    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    transition: border-color 0.18s, background-color 0.18s, color 0.18s;
   }
-  .mode-btn[aria-pressed='true'] {
-    border-color: var(--lime);
-    background: color-mix(in srgb, var(--lime) 14%, var(--surface-2));
+  .deck-tab:hover {
+    border-color: var(--print);
     color: var(--ink);
   }
-  .mode-reset {
-    font-size: 12px;
-    color: var(--ink-3);
+  .deck-tab[aria-selected='true'],
+  .deck-tab[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
   }
-  .mode-reset:hover { color: var(--orange); border-color: var(--orange); }
+  .deck-reset {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-3);
+    font: 600 12.5px/1.2 var(--sans);
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s;
+  }
+  .deck-reset:hover {
+    color: var(--print);
+    border-color: var(--print);
+  }
 
   .deck-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 16px;
+    margin-top: 20px;
   }
 
   .flash-stage {
-    margin-top: 20px;
+    margin-top: 22px;
   }
   .flash-meta {
     display: flex;
@@ -167,12 +182,13 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .flash-counter {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--ink-3);
+    font: 400 22px/1 Anton, sans-serif;
+    transform: skew(-8deg);
+    color: var(--print);
+    letter-spacing: 0.03em;
   }
   .flash-badges {
     display: flex;
@@ -180,37 +196,37 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     gap: 8px;
     align-items: center;
   }
-  .flash-topic,
-  .flash-hot,
-  .flash-status {
-    padding: 3px 10px;
-    border-radius: 999px;
+  .flash-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
     font-family: var(--mono);
     font-size: 11.5px;
+    font-weight: 600;
     border: 1px solid var(--line-strong);
-    background: var(--surface-2);
+    background: var(--bg-2);
     color: var(--ink-2);
   }
-  .flash-hot {
-    border-color: color-mix(in srgb, var(--orange) 55%, var(--line));
-    background: color-mix(in srgb, var(--orange) 12%, var(--surface));
-    color: var(--orange);
+  .flash-badge.is-hot {
+    border-color: var(--print);
+    background: color-mix(in srgb, var(--print) 14%, var(--bg));
+    color: var(--print);
   }
-  .flash-status[data-state='mastered'] {
-    border-color: color-mix(in srgb, var(--lime) 50%, var(--line));
-    color: var(--lime);
+  .flash-badge[data-state='mastered'] {
+    border-color: light-dark(#007268, #70dfd2);
+    color: light-dark(#007268, #70dfd2);
   }
-  .flash-status[data-state='review'] {
-    border-color: color-mix(in srgb, var(--orange) 50%, var(--line));
-    color: var(--orange);
+  .flash-badge[data-state='review'] {
+    border-color: var(--print);
+    color: var(--print);
   }
 
   .flash-card {
-    padding: clamp(22px, 4vw, 34px);
-    border: 1px solid color-mix(in srgb, var(--lime) 24%, var(--line-strong));
-    border-radius: var(--radius);
-    background: var(--surface);
-    min-height: 260px;
+    padding: clamp(22px, 3.6vw, 34px);
+    border: 1.5px solid var(--ink);
+    border-top: 4px solid var(--print);
+    border-radius: 6px;
+    background: var(--bg-2);
+    min-height: 250px;
   }
   .flash-prompt-label {
     margin: 0 0 12px;
@@ -221,8 +237,8 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
   }
   .flash-q {
     margin: 0;
-    font-size: clamp(19px, 2.5vw, 25px);
-    line-height: 1.48;
+    font: 900 clamp(19px, 2.3vw, 25px)/1.45 var(--cn);
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   .flash-reveal-bar {
@@ -230,32 +246,36 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
   }
   .btn-reveal {
     width: 100%;
-    padding: 14px 18px;
-    border: 1px dashed color-mix(in srgb, var(--lime) 55%, var(--line));
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--lime) 8%, var(--surface-2));
-    color: var(--lime);
-    font: inherit;
-    font-size: 14.5px;
-    font-weight: 600;
+    padding: 13px 18px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: 4px 4px var(--print);
+    font: 700 14.5px/1.3 var(--sans);
     cursor: pointer;
-    transition: background-color 0.2s, transform 0.2s;
+    transition: transform 0.18s, box-shadow 0.18s;
   }
   .btn-reveal:hover {
-    background: color-mix(in srgb, var(--lime) 14%, var(--surface-2));
-    transform: translateY(-1px);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px var(--print);
+  }
+  .btn-reveal:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
   }
 
   .flash-answer {
     margin-top: 22px;
     padding-top: 20px;
-    border-top: 1px solid var(--line);
+    border-top: 1.5px solid var(--line-strong);
   }
   .answer-label {
     margin: 0 0 10px;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--lime);
+    font-weight: 700;
+    color: var(--print);
     letter-spacing: 0.04em;
   }
   .pitch-list {
@@ -266,25 +286,26 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     gap: 10px;
   }
   .pitch-list :global(li) {
-    padding: 11px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface-2);
+    padding: 12px 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg);
     font-size: 14.5px;
-    line-height: 1.7;
+    line-height: 1.72;
     color: var(--ink);
   }
   .trap-box {
     margin-top: 14px;
     padding: 12px 15px;
-    border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line));
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--orange) 9%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--print) 55%, var(--line));
+    border-left: 4px solid var(--print);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--print) 8%, var(--bg));
   }
   .trap-box strong {
     display: block;
     font-size: 12.5px;
-    color: var(--orange);
+    color: var(--print);
     margin-bottom: 4px;
   }
   .trap-box p {
@@ -303,47 +324,60 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-top: 14px;
+    margin-top: 16px;
   }
   .ctrl-grade {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
-  .ctrl-nav,
-  .grade-btn {
+  .ctrl-btn {
     padding: 10px 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 13.5px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 700 13.5px/1.2 var(--sans);
     cursor: pointer;
-    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    transition: border-color 0.18s, background-color 0.18s, color 0.18s;
   }
-  .ctrl-nav:hover { border-color: var(--ink-3); color: var(--ink); }
+  .ctrl-btn:hover {
+    border-color: var(--ink);
+    background: var(--bg-2);
+  }
+  .grade-again {
+    border-color: color-mix(in srgb, var(--print) 60%, var(--line));
+    color: var(--print);
+  }
   .grade-again:hover {
-    border-color: var(--orange);
-    background: color-mix(in srgb, var(--orange) 12%, var(--surface));
-    color: var(--orange);
+    background: var(--print);
+    border-color: var(--print);
+    color: #fff;
+  }
+  .grade-good {
+    border-color: light-dark(#007268, #70dfd2);
+    color: light-dark(#007268, #70dfd2);
   }
   .grade-good:hover {
-    border-color: var(--lime);
-    background: color-mix(in srgb, var(--lime) 12%, var(--surface));
-    color: var(--lime);
+    background: light-dark(#007268, #70dfd2);
+    border-color: light-dark(#007268, #70dfd2);
+    color: #141311;
   }
 
   .sheet-stage {
-    margin-top: 20px;
+    margin-top: 22px;
     display: grid;
-    gap: 14px;
+    gap: 18px;
   }
   .sheet-stage :global(.sheet-card) {
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: 20px 22px;
+    border: 1.5px solid var(--line-strong);
+    border-top: 4px solid var(--ink);
+    border-radius: 6px;
+    background: var(--bg-2);
+  }
+  .sheet-stage :global(.sheet-card.is-hot-card) {
+    border-top-color: var(--print);
   }
   .sheet-stage :global(.sheet-card-head) {
     display: flex;
@@ -351,25 +385,25 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .sheet-stage :global(.sheet-card h3) {
     margin: 0 0 12px;
-    font-size: 17px;
-    line-height: 1.5;
+    font: 900 18px/1.5 var(--cn);
     color: var(--ink);
   }
   .sheet-stage :global(.sheet-empty) {
     padding: 36px 20px;
     text-align: center;
     color: var(--ink-3);
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 6px;
   }
 
   @media (max-width: 640px) {
     .flash-controls { flex-direction: column; align-items: stretch; }
     .ctrl-grade { flex-direction: column; }
+    .deck-tab { padding: 8px 10px; font-size: 12.5px; }
   }
 </style>
 
@@ -383,7 +417,6 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     } catch {}
 
-    // 默认把高频易混题预置为「待重刷」，用户刷过秒答即变绿
     const getStatus = (card: any) => progress[card.id] || (card.pitfall ? 'review' : 'new');
     const save = () => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {}
@@ -428,12 +461,12 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     function renderFlash() {
       const list = filteredCards();
       if (list.length === 0) {
-        counterEl.textContent = '0 / 0';
+        counterEl.textContent = '00 / 00';
         topicEl.textContent = activeTopic;
         hotEl.hidden = true;
-        statusEl.textContent = '已清空';
+        statusEl.textContent = '已通关';
         statusEl.dataset.state = 'mastered';
-        qEl.textContent = '这一组题目已经全部标为「🟢 已秒答」！切回「全部」再整套复盘一遍吧。';
+        qEl.textContent = '这一组题目已经全部标为「已秒答」！切回「全部」再整套复盘一遍吧。';
         revealWrap.hidden = true;
         answerEl.hidden = true;
         return;
@@ -443,11 +476,11 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       const card = list[cursor];
       const st = getStatus(card);
 
-      counterEl.textContent = `${cursor + 1} / ${list.length}`;
+      counterEl.textContent = `${String(cursor + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
       topicEl.textContent = card.topic;
       hotEl.hidden = !card.pitfall;
       statusEl.dataset.state = st;
-      statusEl.textContent = st === 'mastered' ? '🟢 已掌握' : st === 'review' ? '🔴 待重刷' : '⚪ 待自测';
+      statusEl.textContent = st === 'mastered' ? '已秒答' : st === 'review' ? '待重刷' : '待自测';
       qEl.textContent = card.q;
       pitchEl.innerHTML = card.pitch.map((line: string) => `<li>${line}</li>`).join('');
       trapEl.textContent = card.trap;
@@ -465,14 +498,14 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       }
       sheetStage.innerHTML = list.map((card: any, idx: number) => {
         const st = getStatus(card);
-        const badge = st === 'mastered' ? '🟢 已掌握' : st === 'review' ? '🔴 待重刷' : '⚪ 待自测';
+        const badge = st === 'mastered' ? '已秒答' : st === 'review' ? '待重刷' : '待自测';
         return `
-          <article class="sheet-card">
+          <article class="sheet-card ${card.pitfall ? 'is-hot-card' : ''}">
             <div class="sheet-card-head">
               <div class="flash-badges">
-                <span class="flash-topic">${String(idx + 1).padStart(2, '0')} · ${card.topic}</span>
-                ${card.pitfall ? '<span class="flash-hot">⚡ 高频易混</span>' : ''}
-                <span class="flash-status" data-state="${st}">${badge}</span>
+                <span class="flash-badge">${String(idx + 1).padStart(2, '0')} · ${card.topic}</span>
+                ${card.pitfall ? '<span class="flash-badge is-hot">⚡ 高频易混</span>' : ''}
+                <span class="flash-badge" data-state="${st}">${badge}</span>
               </div>
               <a class="text-link" href="${card.url}">${card.label}</a>
             </div>

@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import LearningBar from '../../components/LearningBar.astro';
 import PostList from '../../components/PostList.astro';
 import AttentionPreview from '../../components/AttentionPreview.astro';
 import { getPublishedPosts } from '../../lib/content';
@@ -14,7 +13,6 @@ const agentCount = posts.filter(post => post.data.column === 'agent').length;
 <Base title="笔记 · Kakarot Index" description="Kakarot 的 AI 技术笔记：AI 发展史、Agent 原理、源码拆解和新技术速览。">
   <section class="section page journal">
     <PageHead eyebrow="Notes" title="修行笔记" intro="从 Transformer 讲到 Agent，拆开看看它们怎么工作。" />
-    <LearningBar active="blog" />
     <details class="study">
       <summary>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import LearningBar from '../components/LearningBar.astro';
 import ToolCallLab from '../components/learn/ToolCallLab.astro';
 import McpLab from '../components/learn/McpLab.astro';
 import RagChunkLab from '../components/learn/RagChunkLab.astro';
@@ -43,7 +42,6 @@ const catalog = [
     >
       <button type="button" class="chapter-action" data-draw-lab>随机挑个实验 <span>↘</span></button>
     </PageHead>
-    <LearningBar active="labs" />
 
     <div class="labs-toolbar" id="catalog">
       <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">

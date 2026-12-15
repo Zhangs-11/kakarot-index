@@ -7,26 +7,37 @@ const topics = ['全部', '高频易混', ...new Set(interviewCards.map(c => c.t
 const pitfallCount = interviewCards.filter(c => c.pitfall).length;
 ---
 <Base
-  title="Agent 面试闪卡 · Kakarot Index"
-  description="面向 AI Agent 开发岗的交互式间隔复习闪卡与 3 句口播速记库：覆盖 Function Calling、MCP、上下文与 Prompt Cache、ReAct 守卫、Workflow、Eval、Multi-Agent、沙箱安全与 RAG。"
+  title="Agent 面试闪卡道场 · Kakarot Index"
+  description="面向 AI Agent 开发岗的 3D 翻牌间隔复习闪卡与 3 句口播速记库：支持连击打卡、高频易混筛查与考前 3 分钟折叠速览。"
 >
   <section class="section page cards-page" data-cards={JSON.stringify(interviewCards)}>
     <PageHead
       eyebrow="Flashcards"
-      title="面试闪卡"
-      intro="不看笔记硬想 10 秒，再翻牌核对「3 句口播版 + 避坑红线」。刷卡进度自动存在当前浏览器。"
+      title="面试闪卡道场"
+      intro="看题默想 10 秒，点卡片或按空格 3D 翻牌核对「3 句口播 + 避坑红线」。刷卡记录保存在当前浏览器。"
     />
 
-    <section class="deck-board" aria-label="复习统计与模式切换">
-      <div class="deck-stats">
-        <div class="deck-stat"><small>总题库</small><strong data-stat-total>{interviewCards.length}</strong></div>
-        <div class="deck-stat deck-stat-ok"><small>已秒答</small><strong data-stat-mastered>0</strong></div>
-        <div class="deck-stat deck-stat-err"><small>待重刷</small><strong data-stat-review>{pitfallCount}</strong></div>
+    <!-- 战力与进度仪表盘 -->
+    <section class="dojo-hud" aria-label="复习战力与模式切换">
+      <div class="hud-left">
+        <div class="hud-stats">
+          <div class="hud-stat"><small>总题库</small><strong data-stat-total>{interviewCards.length}</strong></div>
+          <div class="hud-stat is-ok"><small>已秒答</small><strong data-stat-mastered>0</strong></div>
+          <div class="hud-stat is-hot"><small>待重刷</small><strong data-stat-review>{pitfallCount}</strong></div>
+          <div class="hud-stat is-combo"><small>连击</small><strong data-stat-combo>×0</strong></div>
+        </div>
+        <div class="hud-bar-wrap">
+          <div class="hud-bar"><i data-hud-fill style="width:0%"></i></div>
+          <span class="hud-pct" data-hud-pct>通关率 0%</span>
+        </div>
       </div>
-      <div class="deck-mode-switch" role="group" aria-label="切换浏览模式">
-        <button type="button" class="deck-tab" data-mode="flash" aria-pressed="true">翻牌自测</button>
-        <button type="button" class="deck-tab" data-mode="sheet" aria-pressed="false">考前 3 分钟速览</button>
-        <button type="button" class="deck-reset" data-reset-deck title="清空本机刷卡记录">重置进度</button>
+
+      <div class="hud-right">
+        <div class="mode-seg" role="group" aria-label="切换模式">
+          <button type="button" class="seg-btn" data-mode="flash" aria-pressed="true">3D 翻牌道场</button>
+          <button type="button" class="seg-btn" data-mode="sheet" aria-pressed="false">考前速览清单</button>
+        </div>
+        <button type="button" class="hud-reset" data-reset-deck title="清空本机刷卡记录">重置进度</button>
       </div>
     </section>
 
@@ -39,7 +50,7 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       <button type="button" class="deck-tab" role="tab" data-topic="待重刷" aria-selected="false">仅看未掌握</button>
     </div>
 
-    <!-- 模式一：Anki 翻牌间隔复习 -->
+    <!-- 模式一：3D 立体翻牌道场 -->
     <div class="flash-stage" data-flash-stage>
       <div class="flash-meta">
         <span class="flash-counter" data-flash-counter>01 / {String(interviewCards.length).padStart(2, '0')}</span>
@@ -50,158 +61,233 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
         </div>
       </div>
 
-      <article class="flash-card" data-flash-card>
-        <p class="flash-prompt-label">INTERVIEWER ASKS · 先别翻牌，心里用 3 句话答一遍</p>
-        <h2 class="flash-q" data-flash-q></h2>
-
-        <div class="flash-reveal-bar" data-reveal-wrap>
-          <button type="button" class="btn-reveal" data-btn-reveal>翻开「3 句口播版 + 避坑点」 ↓</button>
-        </div>
-
-        <div class="flash-answer" data-flash-answer hidden>
-          <p class="answer-label">面试 3 句口播模板</p>
-          <ul class="pitch-list" data-flash-pitch></ul>
-          <div class="trap-box">
-            <strong>⚠ 高频踩坑提醒</strong>
-            <p data-flash-trap></p>
+      <div class="flip-scene">
+        <div class="flip-card" data-flip-card>
+          <!-- 正面：极简漫画题面 -->
+          <div class="flip-face card-front" data-flip-trigger role="button" tabindex="0" aria-label="点击翻牌查看答案">
+            <span class="front-bg-num" data-front-num aria-hidden="true">01</span>
+            <div class="front-top">
+              <span class="front-kicker">INTERVIEWER ASKS</span>
+              <span class="front-stamp" data-front-stamp hidden>⚡ 高频易混</span>
+            </div>
+            <h2 class="front-q" data-flash-q></h2>
+            <div class="front-cue">
+              <span>先心里默答 3 句话，再点卡片或按 <kbd>Space</kbd> 翻牌</span>
+              <b>↻</b>
+            </div>
           </div>
-          <div class="flash-source">
-            <a class="text-link" data-flash-link href="/blog/">精读对应笔记 →</a>
+
+          <!-- 背面：3 句口播色块 + 避坑红线 -->
+          <div class="flip-face card-back">
+            <div class="back-head">
+              <span class="answer-label">✦ 面试 3 句口播模板</span>
+              <button type="button" class="flip-back-btn" data-flip-back>↻ 翻回题面</button>
+            </div>
+            <p class="back-mini-q" data-back-q></p>
+            <ol class="pitch-grid" data-flash-pitch></ol>
+            <div class="trap-box">
+              <strong>⚠ 高频踩坑红线</strong>
+              <p data-flash-trap></p>
+            </div>
+            <div class="back-foot">
+              <a class="text-link" data-flash-link href="/blog/">精读对应笔记 →</a>
+            </div>
           </div>
         </div>
-      </article>
+      </div>
 
       <div class="flash-controls">
         <button type="button" class="ctrl-btn" data-prev>← 上一题</button>
         <div class="ctrl-grade">
-          <button type="button" class="ctrl-btn grade-again" data-grade="review">忘了 / 答偏（稍后再抽）</button>
-          <button type="button" class="ctrl-btn grade-good" data-grade="mastered">顺畅秒答（标为掌握）</button>
+          <button type="button" class="ctrl-btn grade-again" data-grade="review"><kbd>1</kbd> 忘了 / 答偏（重刷）</button>
+          <button type="button" class="ctrl-btn grade-good" data-grade="mastered"><kbd>2</kbd> 顺畅秒答（通关）</button>
         </div>
         <button type="button" class="ctrl-btn" data-next>下一题 →</button>
       </div>
+      <p class="kbd-hint">快捷键：<kbd>Space</kbd> 翻牌 · <kbd>1</kbd> 标记重刷 · <kbd>2</kbd> 标记秒答 · <kbd>←</kbd><kbd>→</kbd> 切题</p>
     </div>
 
-    <!-- 模式二：考前 3 分钟口播速览清单 -->
-    <div class="sheet-stage" data-sheet-stage hidden></div>
+    <!-- 模式二：考前 3 分钟折叠速览清单（默认收起拒绝文字墙） -->
+    <div class="sheet-wrap" data-sheet-wrap hidden>
+      <div class="sheet-toolbar">
+        <span>点击任意题目展开「3 句口播 + 避坑红线」，告别整屏文字墙</span>
+        <button type="button" class="deck-tab" data-toggle-all>全部展开</button>
+      </div>
+      <div class="sheet-stage" data-sheet-stage></div>
+    </div>
   </section>
 </Base>
 
 <style>
-  .deck-board {
+  /* 紧致版道场头部，保证打开页面第一屏就能完整看到 3D 翻牌闪卡 */
+  .cards-page :global(.page-head) {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+  .cards-page :global(.page-head h1) {
+    font-size: clamp(28px, 3.6vw, 48px);
+  }
+  .cards-page :global(.page-head .page-intro) {
+    margin-top: 8px;
+    font-size: 14.5px;
+  }
+  .cards-page :global(.page-mark) {
+    top: 10%;
+    font-size: min(7vw, 96px);
+  }
+
+  .dojo-hud {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 18px 22px;
-    border: 1.5px solid var(--ink);
+    gap: 14px;
+    padding: 12px 18px;
+    border: 2px solid var(--ink);
     border-radius: 6px;
     background: var(--bg-2);
+    box-shadow: 4px 4px var(--line);
   }
-  .deck-stats {
+  .hud-left {
+    flex: 1 1 360px;
+    display: grid;
+    gap: 8px;
+  }
+  .hud-stats {
     display: flex;
-    gap: 28px;
     flex-wrap: wrap;
+    gap: 20px;
   }
-  .deck-stat small {
-    display: block;
+  .hud-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .hud-stat small {
     font-family: var(--mono);
     font-size: 11px;
     color: var(--ink-3);
-    letter-spacing: 0.04em;
   }
-  .deck-stat strong {
+  .hud-stat strong {
     display: inline-block;
-    margin-top: 2px;
-    font: 400 28px/1.1 Anton, sans-serif;
+    font: 400 22px/1 Anton, sans-serif;
     transform: skew(-8deg);
     color: var(--ink);
+    transition: transform 0.2s var(--ease);
   }
-  .deck-stat-ok strong { color: light-dark(#007268, #70dfd2); }
-  .deck-stat-err strong { color: var(--print); }
+  .hud-stat.is-ok strong { color: light-dark(#007268, #70dfd2); }
+  .hud-stat.is-hot strong { color: var(--print); }
+  .hud-stat.is-combo strong { color: var(--amber); }
+  .hud-stat.is-combo.pop strong { transform: skew(-8deg) scale(1.25); }
 
-  .deck-mode-switch {
+  .hud-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hud-bar {
+    flex: 1;
+    height: 10px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .hud-bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--print), #ffbe3b);
+    transition: width 0.35s var(--ease);
+  }
+  .hud-pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .hud-right {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
     align-items: center;
+    gap: 10px;
   }
-
-  /* 与实验室 .tl-tab 保持完全一致的漫画锐角印刷风格 */
-  .deck-tab {
+  .mode-seg {
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    overflow: hidden;
     background: var(--bg);
+  }
+  .seg-btn {
+    padding: 8px 14px;
+    border: 0;
+    background: transparent;
     color: var(--ink-2);
-    font: 700 13.5px/1.2 var(--sans);
+    font: 700 13px/1.2 var(--cn);
     cursor: pointer;
-    transition: border-color 0.18s, background-color 0.18s, color 0.18s;
+    transition: background-color 0.16s, color 0.16s;
   }
-  .deck-tab:hover {
-    border-color: var(--print);
-    color: var(--ink);
-  }
-  .deck-tab[aria-selected='true'],
-  .deck-tab[aria-pressed='true'] {
+  .seg-btn[aria-pressed='true'] {
     background: var(--ink);
     color: var(--bg);
-    border-color: var(--ink);
   }
-  .deck-reset {
-    padding: 9px 12px;
-    border: 1px solid var(--line);
+  .hud-reset {
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
     border-radius: 4px;
     background: transparent;
     color: var(--ink-3);
     font: 600 12.5px/1.2 var(--sans);
     cursor: pointer;
-    transition: border-color 0.18s, color 0.18s;
   }
-  .deck-reset:hover {
-    color: var(--print);
-    border-color: var(--print);
-  }
+  .hud-reset:hover { color: var(--print); border-color: var(--print); }
 
   .deck-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 20px;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .deck-tab {
+    padding: 6px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font: 700 12.5px/1.2 var(--cn);
+    cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+  }
+  .deck-tab:hover { border-color: var(--print); color: var(--ink); }
+  .deck-tab[aria-selected='true'] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
   }
 
-  .flash-stage {
-    margin-top: 22px;
-  }
+  .flash-stage { margin-top: 14px; }
   .flash-meta {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .flash-counter {
-    font: 400 22px/1 Anton, sans-serif;
+    font: 400 24px/1 Anton, sans-serif;
     transform: skew(-8deg);
     color: var(--print);
-    letter-spacing: 0.03em;
   }
-  .flash-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
+  .flash-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .flash-badge {
     padding: 4px 10px;
     border-radius: 4px;
     font-family: var(--mono);
     font-size: 11.5px;
-    font-weight: 600;
+    font-weight: 700;
     border: 1px solid var(--line-strong);
     background: var(--bg-2);
     color: var(--ink-2);
@@ -215,98 +301,194 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     border-color: light-dark(#007268, #70dfd2);
     color: light-dark(#007268, #70dfd2);
   }
-  .flash-badge[data-state='review'] {
-    border-color: var(--print);
-    color: var(--print);
+  .flash-badge[data-state='review'] { border-color: var(--print); color: var(--print); }
+
+  /* 3D 翻牌核心容器 */
+  .flip-scene {
+    perspective: 1400px;
+  }
+  .flip-card {
+    position: relative;
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.52s cubic-bezier(0.22, 0.85, 0.3, 1);
+  }
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 8px;
   }
 
-  .flash-card {
-    padding: clamp(22px, 3.6vw, 34px);
-    border: 1.5px solid var(--ink);
-    border-top: 4px solid var(--print);
-    border-radius: 6px;
-    background: var(--bg-2);
+  /* 卡片正面：暗墨漫画分镜风 */
+  .card-front {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     min-height: 250px;
-  }
-  .flash-prompt-label {
-    margin: 0 0 12px;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
-    color: var(--ink-3);
-  }
-  .flash-q {
-    margin: 0;
-    font: 900 clamp(19px, 2.3vw, 25px)/1.45 var(--cn);
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .flash-reveal-bar {
-    margin-top: 26px;
-  }
-  .btn-reveal {
-    width: 100%;
-    padding: 13px 18px;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    background: var(--ink);
-    color: var(--bg);
-    box-shadow: 4px 4px var(--print);
-    font: 700 14.5px/1.3 var(--sans);
-    cursor: pointer;
-    transition: transform 0.18s, box-shadow 0.18s;
-  }
-  .btn-reveal:hover {
-    transform: translate(-2px, -2px);
+    padding: clamp(22px, 3.2vw, 34px);
+    background: radial-gradient(#fff4d91c 1px, transparent 1.3px) 0 0 / 7px 7px, #171614;
+    color: #faf7eb;
+    border: 2px solid #171614;
     box-shadow: 6px 6px var(--print);
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.2s;
   }
-  .btn-reveal:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
+  .card-front:hover {
+    box-shadow: 8px 8px var(--print);
+  }
+  .front-bg-num {
+    position: absolute;
+    right: 22px;
+    bottom: -14px;
+    font: 400 clamp(96px, 14vw, 160px)/0.9 Anton, sans-serif;
+    transform: skew(-10deg);
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 248, 233, 0.14);
+    pointer-events: none;
+    user-select: none;
+  }
+  .front-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .front-kicker {
+    font: 400 16px/1 Anton, sans-serif;
+    letter-spacing: 0.06em;
+    color: #ffda3c;
+    transform: skew(-8deg);
+  }
+  .front-stamp {
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: var(--print);
+    color: #141311;
+    font: 900 12px/1.2 var(--cn);
+    transform: rotate(-2deg);
+  }
+  .front-q {
+    position: relative;
+    z-index: 1;
+    margin: 24px 0;
+    font: 900 clamp(21px, 2.7vw, 31px)/1.42 var(--cn);
+    letter-spacing: -0.02em;
+    color: #fffaf0;
+    text-wrap: balance;
+  }
+  .front-cue {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 248, 233, 0.24);
+    font-size: 13px;
+    color: #d6cfc2;
+  }
+  .front-cue kbd {
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 248, 233, 0.35);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #ffda3c;
+  }
+  .front-cue b {
+    font-size: 20px;
+    color: #ffda3c;
   }
 
-  .flash-answer {
-    margin-top: 22px;
-    padding-top: 20px;
-    border-top: 1.5px solid var(--line-strong);
+  /* 卡片背面：清晰 3 步色块口播 */
+  .card-back {
+    transform: rotateY(180deg);
+    padding: clamp(20px, 3.2vw, 32px);
+    background: var(--bg-2);
+    border: 2px solid var(--ink);
+    border-top: 5px solid var(--print);
+    box-shadow: 6px 6px var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .back-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
   .answer-label {
-    margin: 0 0 10px;
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 700;
+    font: 900 13px/1.2 var(--cn);
     color: var(--print);
     letter-spacing: 0.04em;
   }
-  .pitch-list {
+  .flip-back-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font: 700 12px/1.2 var(--cn);
+    cursor: pointer;
+  }
+  .flip-back-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .back-mini-q {
+    margin: 0;
+    font: 700 14.5px/1.5 var(--cn);
+    color: var(--ink-3);
+  }
+  .pitch-grid {
     margin: 0;
     padding: 0;
     list-style: none;
     display: grid;
     gap: 10px;
   }
-  .pitch-list :global(li) {
-    padding: 12px 15px;
+  .pitch-grid :global(li) {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 14px;
     border: 1px solid var(--line-strong);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--bg);
     font-size: 14.5px;
-    line-height: 1.72;
+    line-height: 1.7;
     color: var(--ink);
   }
+  .pitch-grid :global(li b) {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 400 15px/1 Anton, sans-serif;
+    transform: skew(-8deg);
+    margin-top: 2px;
+  }
   .trap-box {
-    margin-top: 14px;
-    padding: 12px 15px;
-    border: 1px solid color-mix(in srgb, var(--print) 55%, var(--line));
+    padding: 11px 14px;
+    border: 1px solid color-mix(in srgb, var(--print) 50%, var(--line));
     border-left: 4px solid var(--print);
     border-radius: 4px;
     background: color-mix(in srgb, var(--print) 8%, var(--bg));
   }
   .trap-box strong {
     display: block;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--print);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .trap-box p {
     margin: 0;
@@ -314,8 +496,9 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     line-height: 1.65;
     color: var(--ink-2);
   }
-  .flash-source {
-    margin-top: 14px;
+  .back-foot {
+    display: flex;
+    justify-content: flex-end;
   }
 
   .flash-controls {
@@ -324,73 +507,96 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 18px;
   }
-  .ctrl-grade {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+  .ctrl-grade { display: flex; flex-wrap: wrap; gap: 10px; }
   .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     padding: 10px 16px;
     border: 1.5px solid var(--line-strong);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--bg);
     color: var(--ink);
-    font: 700 13.5px/1.2 var(--sans);
+    font: 700 13.5px/1.2 var(--cn);
     cursor: pointer;
-    transition: border-color 0.18s, background-color 0.18s, color 0.18s;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s, transform 0.16s;
   }
-  .ctrl-btn:hover {
-    border-color: var(--ink);
-    background: var(--bg-2);
+  .ctrl-btn kbd {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    font-family: var(--mono);
+    font-size: 11px;
+    opacity: 0.75;
   }
-  .grade-again {
-    border-color: color-mix(in srgb, var(--print) 60%, var(--line));
-    color: var(--print);
+  .ctrl-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .grade-again { border-color: var(--print); color: var(--print); }
+  .grade-again:hover { background: var(--print); color: #fff; }
+  .grade-good { border-color: light-dark(#007268, #70dfd2); color: light-dark(#007268, #70dfd2); }
+  .grade-good:hover { background: light-dark(#007268, #70dfd2); color: #141311; }
+
+  .kbd-hint {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-3);
   }
-  .grade-again:hover {
-    background: var(--print);
-    border-color: var(--print);
-    color: #fff;
-  }
-  .grade-good {
-    border-color: light-dark(#007268, #70dfd2);
-    color: light-dark(#007268, #70dfd2);
-  }
-  .grade-good:hover {
-    background: light-dark(#007268, #70dfd2);
-    border-color: light-dark(#007268, #70dfd2);
-    color: #141311;
+  .kbd-hint kbd {
+    padding: 1px 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
   }
 
-  .sheet-stage {
-    margin-top: 22px;
-    display: grid;
-    gap: 18px;
-  }
-  .sheet-stage :global(.sheet-card) {
-    padding: 20px 22px;
-    border: 1.5px solid var(--line-strong);
-    border-top: 4px solid var(--ink);
-    border-radius: 6px;
-    background: var(--bg-2);
-  }
-  .sheet-stage :global(.sheet-card.is-hot-card) {
-    border-top-color: var(--print);
-  }
-  .sheet-stage :global(.sheet-card-head) {
+  /* 折叠速览模式 */
+  .sheet-wrap { margin-top: 20px; }
+  .sheet-toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    color: var(--ink-2);
   }
-  .sheet-stage :global(.sheet-card h3) {
-    margin: 0 0 12px;
-    font: 900 18px/1.5 var(--cn);
+  .sheet-stage { display: grid; gap: 10px; }
+  .sheet-stage :global(.sheet-item) {
+    border: 1.5px solid var(--line-strong);
+    border-left: 4px solid var(--ink);
+    border-radius: 5px;
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .sheet-stage :global(.sheet-item.is-hot-card) { border-left-color: var(--print); }
+  .sheet-stage :global(.sheet-item summary) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    list-style: none;
+    font: 900 15.5px/1.45 var(--cn);
     color: var(--ink);
+  }
+  .sheet-stage :global(.sheet-item summary::-webkit-details-marker) { display: none; }
+  .sheet-stage :global(.sheet-item summary:hover) { background: var(--bg); }
+  .sheet-stage :global(.sheet-num) {
+    font: 400 20px/1 Anton, sans-serif;
+    transform: skew(-8deg);
+    color: var(--print);
+    min-width: 26px;
+  }
+  .sheet-stage :global(.sheet-title) { flex: 1; }
+  .sheet-stage :global(.sheet-body) {
+    padding: 0 16px 16px;
+    display: grid;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
   }
   .sheet-stage :global(.sheet-empty) {
     padding: 36px 20px;
@@ -403,7 +609,8 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
   @media (max-width: 640px) {
     .flash-controls { flex-direction: column; align-items: stretch; }
     .ctrl-grade { flex-direction: column; }
-    .deck-tab { padding: 8px 10px; font-size: 12.5px; }
+    .kbd-hint { display: none; }
+    .card-front { min-height: 260px; }
   }
 </style>
 
@@ -413,35 +620,44 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
   if (root) {
     const allCards = JSON.parse(root.dataset.cards || '[]');
     let progress: Record<string, 'mastered' | 'review'> = {};
-    try {
-      progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch {}
+    try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
 
     const getStatus = (card: any) => progress[card.id] || (card.pitfall ? 'review' : 'new');
-    const save = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {}
-    };
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {} };
 
     let activeTopic = '全部';
     let activeMode: 'flash' | 'sheet' = 'flash';
     let cursor = 0;
+    let combo = 0;
+    let allOpen = false;
 
     const totalEl = root.querySelector('[data-stat-total]')!;
     const masteredEl = root.querySelector('[data-stat-mastered]')!;
     const reviewEl = root.querySelector('[data-stat-review]')!;
-    const flashStage = root.querySelector<HTMLElement>('[data-flash-stage]')!;
-    const sheetStage = root.querySelector<HTMLElement>('[data-sheet-stage]')!;
+    const comboEl = root.querySelector('[data-stat-combo]')!;
+    const comboWrap = comboEl.closest('.hud-stat')!;
+    const hudFill = root.querySelector<HTMLElement>('[data-hud-fill]')!;
+    const hudPct = root.querySelector('[data-hud-pct]')!;
 
+    const flashStage = root.querySelector<HTMLElement>('[data-flash-stage]')!;
+    const sheetWrap = root.querySelector<HTMLElement>('[data-sheet-wrap]')!;
+    const sheetStage = root.querySelector<HTMLElement>('[data-sheet-stage]')!;
+    const toggleAllBtn = root.querySelector<HTMLButtonElement>('[data-toggle-all]')!;
+
+    const flipCard = root.querySelector<HTMLElement>('[data-flip-card]')!;
     const counterEl = root.querySelector('[data-flash-counter]')!;
+    const frontNum = root.querySelector('[data-front-num]')!;
+    const frontStamp = root.querySelector<HTMLElement>('[data-front-stamp]')!;
     const topicEl = root.querySelector('[data-flash-topic]')!;
     const hotEl = root.querySelector<HTMLElement>('[data-flash-hot]')!;
     const statusEl = root.querySelector<HTMLElement>('[data-flash-status]')!;
     const qEl = root.querySelector('[data-flash-q]')!;
-    const revealWrap = root.querySelector<HTMLElement>('[data-reveal-wrap]')!;
-    const answerEl = root.querySelector<HTMLElement>('[data-flash-answer]')!;
+    const backQ = root.querySelector('[data-back-q]')!;
     const pitchEl = root.querySelector('[data-flash-pitch]')!;
     const trapEl = root.querySelector('[data-flash-trap]')!;
     const linkEl = root.querySelector<HTMLAnchorElement>('[data-flash-link]')!;
+
+    const cleanStep = (line: string) => line.replace(/^[①②③④⑤]\s*/, '');
 
     function filteredCards() {
       if (activeTopic === '全部') return allCards;
@@ -453,41 +669,54 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     function updateStats() {
       const mastered = allCards.filter((c: any) => getStatus(c) === 'mastered').length;
       const review = allCards.filter((c: any) => getStatus(c) === 'review').length;
+      const pct = allCards.length ? Math.round((mastered / allCards.length) * 100) : 0;
       totalEl.textContent = String(allCards.length);
       masteredEl.textContent = String(mastered);
       reviewEl.textContent = String(review);
+      comboEl.textContent = combo >= 3 ? `×${combo} 🔥` : `×${combo}`;
+      hudFill.style.width = `${pct}%`;
+      hudPct.textContent = `通关率 ${pct}%`;
+    }
+
+    function setFlipped(flipped: boolean) {
+      flipCard.classList.toggle('is-flipped', flipped);
     }
 
     function renderFlash() {
+      setFlipped(false);
       const list = filteredCards();
       if (list.length === 0) {
         counterEl.textContent = '00 / 00';
+        frontNum.textContent = 'OK';
+        frontStamp.hidden = true;
         topicEl.textContent = activeTopic;
         hotEl.hidden = true;
-        statusEl.textContent = '已通关';
+        statusEl.textContent = '全部通关';
         statusEl.dataset.state = 'mastered';
-        qEl.textContent = '这一组题目已经全部标为「已秒答」！切回「全部」再整套复盘一遍吧。';
-        revealWrap.hidden = true;
-        answerEl.hidden = true;
+        qEl.textContent = '这一组题目已经全部秒答通关！切回「全部」再整套复盘一遍吧。';
         return;
       }
       if (cursor >= list.length) cursor = 0;
       if (cursor < 0) cursor = list.length - 1;
       const card = list[cursor];
       const st = getStatus(card);
+      const numStr = String(cursor + 1).padStart(2, '0');
 
-      counterEl.textContent = `${String(cursor + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      counterEl.textContent = `${numStr} / ${String(list.length).padStart(2, '0')}`;
+      frontNum.textContent = numStr;
+      frontStamp.hidden = !card.pitfall;
       topicEl.textContent = card.topic;
       hotEl.hidden = !card.pitfall;
       statusEl.dataset.state = st;
       statusEl.textContent = st === 'mastered' ? '已秒答' : st === 'review' ? '待重刷' : '待自测';
       qEl.textContent = card.q;
-      pitchEl.innerHTML = card.pitch.map((line: string) => `<li>${line}</li>`).join('');
+      backQ.textContent = card.q;
+      pitchEl.innerHTML = card.pitch
+        .map((line: string, i: number) => `<li><b>0${i + 1}</b><span>${cleanStep(line)}</span></li>`)
+        .join('');
       trapEl.textContent = card.trap;
       linkEl.href = card.url;
       linkEl.textContent = card.label;
-      revealWrap.hidden = false;
-      answerEl.hidden = true;
     }
 
     function renderSheet() {
@@ -500,19 +729,19 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
         const st = getStatus(card);
         const badge = st === 'mastered' ? '已秒答' : st === 'review' ? '待重刷' : '待自测';
         return `
-          <article class="sheet-card ${card.pitfall ? 'is-hot-card' : ''}">
-            <div class="sheet-card-head">
-              <div class="flash-badges">
-                <span class="flash-badge">${String(idx + 1).padStart(2, '0')} · ${card.topic}</span>
-                ${card.pitfall ? '<span class="flash-badge is-hot">⚡ 高频易混</span>' : ''}
-                <span class="flash-badge" data-state="${st}">${badge}</span>
-              </div>
-              <a class="text-link" href="${card.url}">${card.label}</a>
+          <details class="sheet-item ${card.pitfall ? 'is-hot-card' : ''}"${allOpen ? ' open' : ''}>
+            <summary>
+              <span class="sheet-num">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="sheet-title">${card.q}</span>
+              ${card.pitfall ? '<span class="flash-badge is-hot">⚡ 易混</span>' : ''}
+              <span class="flash-badge" data-state="${st}">${badge}</span>
+            </summary>
+            <div class="sheet-body">
+              <ol class="pitch-grid">${card.pitch.map((l: string, i: number) => `<li><b>0${i + 1}</b><span>${cleanStep(l)}</span></li>`).join('')}</ol>
+              <div class="trap-box"><strong>⚠ 高频踩坑红线</strong><p>${card.trap}</p></div>
+              <div class="back-foot"><a class="text-link" href="${card.url}">${card.label}</a></div>
             </div>
-            <h3>${card.q}</h3>
-            <ul class="pitch-list">${card.pitch.map((l: string) => `<li>${l}</li>`).join('')}</ul>
-            <div class="trap-box"><strong>⚠ 高频踩坑提醒</strong><p>${card.trap}</p></div>
-          </article>
+          </details>
         `;
       }).join('');
     }
@@ -520,28 +749,35 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     function render() {
       updateStats();
       flashStage.hidden = activeMode !== 'flash';
-      sheetStage.hidden = activeMode !== 'sheet';
+      sheetWrap.hidden = activeMode !== 'sheet';
       if (activeMode === 'flash') renderFlash();
       else renderSheet();
     }
 
-    root.querySelector('[data-btn-reveal]')?.addEventListener('click', () => {
-      revealWrap.hidden = true;
-      answerEl.hidden = false;
-    });
+    function gradeCurrent(grade: 'mastered' | 'review') {
+      const list = filteredCards();
+      const card = list[cursor];
+      if (!card) return;
+      progress[card.id] = grade;
+      save();
+      if (grade === 'mastered') {
+        combo += 1;
+        comboWrap.classList.add('pop');
+        setTimeout(() => comboWrap.classList.remove('pop'), 240);
+      } else {
+        combo = 0;
+      }
+      cursor += 1;
+      render();
+    }
+
+    root.querySelector('[data-flip-trigger]')?.addEventListener('click', () => setFlipped(true));
+    root.querySelector('[data-flip-back]')?.addEventListener('click', () => setFlipped(false));
     root.querySelector('[data-prev]')?.addEventListener('click', () => { cursor -= 1; renderFlash(); });
     root.querySelector('[data-next]')?.addEventListener('click', () => { cursor += 1; renderFlash(); });
 
     root.querySelectorAll<HTMLButtonElement>('[data-grade]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const list = filteredCards();
-        const card = list[cursor];
-        if (!card) return;
-        progress[card.id] = btn.dataset.grade as 'mastered' | 'review';
-        save();
-        cursor += 1;
-        render();
-      });
+      btn.addEventListener('click', () => gradeCurrent(btn.dataset.grade as 'mastered' | 'review'));
     });
 
     root.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach(btn => {
@@ -561,11 +797,35 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       });
     });
 
+    toggleAllBtn.addEventListener('click', () => {
+      allOpen = !allOpen;
+      toggleAllBtn.textContent = allOpen ? '全部收起' : '全部展开';
+      sheetStage.querySelectorAll<HTMLDetailsElement>('.sheet-item').forEach(d => { d.open = allOpen; });
+    });
+
     root.querySelector('[data-reset-deck]')?.addEventListener('click', () => {
       progress = {};
+      combo = 0;
       save();
       cursor = 0;
       render();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (activeMode !== 'flash' || document.querySelector('#cmd-palette:not([hidden])')) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard.classList.toggle('is-flipped');
+      } else if (e.key === 'ArrowRight') {
+        cursor += 1; renderFlash();
+      } else if (e.key === 'ArrowLeft') {
+        cursor -= 1; renderFlash();
+      } else if (e.key === '1') {
+        gradeCurrent('review');
+      } else if (e.key === '2') {
+        gradeCurrent('mastered');
+      }
     });
 
     render();

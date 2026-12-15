@@ -32,6 +32,7 @@ const ogPath = `/og/blog/${post.id}.png`;
 const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
 ---
 <Base title={`${title} · Kakarot Index`} description={description} type="article" image={image} imageAlt={image ? title : undefined}>
+  <div class="read-progress-track" aria-hidden="true"><i data-top-progress></i></div>
   <article class="article" data-post-id={post.id}>
     <header class="article-head issue-head">
       <NoteArt post={post} />
@@ -103,6 +104,12 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
     )}
 
     <div class="article-body">
+      <div class="read-toolbar" aria-label="阅读辅助工具">
+        <button type="button" class="rt-btn" data-highlight-toggle aria-pressed="false">🖍️ 荧光笔速读</button>
+        <button type="button" class="rt-btn" data-jump-explainer hidden>▶ 看两分钟动画</button>
+        <button type="button" class="rt-btn" data-jump-lab hidden>🧪 直达交互实验台</button>
+        <a class="rt-btn rt-link" href="/cards/">🃏 刷面试闪卡 ↗</a>
+      </div>
       <div class="prose">
         <slot />
       </div>
@@ -211,14 +218,36 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
       }
     };
     const bodyEl = document.querySelector<HTMLElement>('.article-body');
+    const topBar = document.querySelector<HTMLElement>('[data-top-progress]');
     const checkScroll = () => {
       if (!bodyEl) return;
       const rect = bodyEl.getBoundingClientRect();
-      const ratio = (innerHeight - rect.top) / Math.max(1, rect.height);
+      const ratio = Math.min(1, Math.max(0, (innerHeight - rect.top) / Math.max(1, rect.height)));
+      if (topBar) topBar.style.width = `${Math.round(ratio * 100)}%`;
       if (ratio >= 0.8) markRead();
     };
     addEventListener('scroll', checkScroll, { passive: true });
     checkScroll();
+
+    // 阅读辅助条：荧光笔速读 + 动画/实验台一键直达
+    const hlBtn = document.querySelector<HTMLButtonElement>('[data-highlight-toggle]');
+    hlBtn?.addEventListener('click', () => {
+      const on = articleEl.classList.toggle('is-highlight');
+      hlBtn.setAttribute('aria-pressed', String(on));
+      hlBtn.textContent = on ? '🖍️ 已开启荧光笔速读' : '🖍️ 荧光笔速读';
+    });
+    const explainerEl = bodyEl?.querySelector<HTMLElement>('.explainer');
+    const expBtn = document.querySelector<HTMLButtonElement>('[data-jump-explainer]');
+    if (explainerEl && expBtn) {
+      expBtn.hidden = false;
+      expBtn.addEventListener('click', () => explainerEl.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    }
+    const labEl = bodyEl?.querySelector<HTMLElement>('.lab');
+    const labBtn = document.querySelector<HTMLButtonElement>('[data-jump-lab]');
+    if (labEl && labBtn) {
+      labBtn.hidden = false;
+      labBtn.addEventListener('click', () => labEl.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
 
     const quizzes = [...document.querySelectorAll<HTMLElement>('.quiz')];
     if (quizzes.length > 0) {

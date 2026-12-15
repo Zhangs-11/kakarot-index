@@ -215,3 +215,122 @@
   .journal .page-head h1::after {transform-origin:left;animation:brush-in .42s var(--ease) .18s both}
   @keyframes brush-in {from{scale:0 1}}
 }
+
+/* ===== 长文告别文字墙：进度条、阅读辅助条、漫画分回标题与重点卡片 ===== */
+.read-progress-track {
+  position:fixed; left:0; right:0; top:0; height:3px; z-index:115;
+  background:transparent; pointer-events:none;
+}
+.read-progress-track i {
+  display:block; height:100%; width:0%;
+  background:linear-gradient(90deg,var(--print),#ffbe3b);
+  transition:width .1s linear;
+}
+
+.read-toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  margin-bottom:24px; padding:10px 12px;
+  border:1.5px solid var(--ink); border-radius:6px;
+  background:var(--bg-2);
+}
+.rt-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 12px; border:1px solid var(--line-strong); border-radius:4px;
+  background:var(--bg); color:var(--ink); text-decoration:none;
+  font:700 12.5px/1.2 var(--cn); cursor:pointer;
+  transition:border-color .16s,background-color .16s,color .16s,transform .16s;
+}
+.rt-btn:hover {border-color:var(--print); color:var(--print); transform:translateY(-1px)}
+.rt-btn[aria-pressed="true"] {
+  background:var(--print); border-color:var(--print); color:#141311;
+}
+.rt-link {margin-left:auto}
+
+/* 荧光笔速读模式：只高亮正文段落/列表/表格里的重点词，绝不误伤动画或实验台标题 */
+.article.is-highlight .prose > p,
+.article.is-highlight .prose > ul li,
+.article.is-highlight .prose > ol li {color:var(--ink-3)}
+.article.is-highlight .prose :is(p, li, td, blockquote) > strong {
+  color:var(--ink);
+  padding:1px 4px; border-radius:3px;
+  background:linear-gradient(transparent 36%, color-mix(in srgb, #ffcf40 48%, transparent) 36%);
+}
+
+/* 漫画分回章节标题 & 呼吸感排版 */
+.article .prose {font-size:16px; line-height:1.88}
+.article .prose h2 {
+  position:relative; margin-top:52px; margin-bottom:18px; padding-top:22px;
+  border-top:2px solid var(--ink);
+  font:900 clamp(21px,2.1vw,27px)/1.35 var(--cn); letter-spacing:-.025em;
+}
+.article .prose h2::before {
+  content:""; display:inline-block; width:10px; height:.82em; margin-right:10px;
+  vertical-align:-.06em; background:var(--print); transform:skew(-14deg);
+}
+.article .prose h3 {
+  margin-top:30px; margin-bottom:12px;
+  font:900 18px/1.4 var(--cn); color:var(--ink);
+}
+.article .prose ul,
+.article .prose ol {display:grid; gap:10px; margin-block:16px}
+.article .prose li {line-height:1.82}
+
+/* 印刷风表格：告别单调线框 */
+.article .prose table {
+  border-collapse:collapse; width:100%; margin-block:24px;
+  border-block:2px solid var(--ink); background:var(--bg);
+  font-size:14.5px;
+}
+.article .prose thead th {
+  background:var(--ink); color:var(--bg);
+  font:700 13.5px/1.4 var(--cn); text-align:left; padding:11px 14px;
+}
+.article .prose tbody td {
+  padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.65;
+}
+.article .prose tbody tr:nth-child(even) {background:var(--bg-2)}
+.article .prose tbody tr:hover {background:color-mix(in srgb, var(--print) 7%, var(--bg))}
+
+/* 读完你会知道：升级为编号要点卡片 */
+.article .notes-card {
+  border:1.5px solid var(--ink); border-top:4px solid var(--print);
+  border-radius:6px; background:var(--bg-2);
+}
+.article .notes-card ul {
+  counter-reset:takeaway; list-style:none; padding:0; display:grid; gap:10px;
+}
+.article .notes-card ul li {
+  counter-increment:takeaway; position:relative; padding-left:28px;
+  font-size:13.5px; line-height:1.65; color:var(--ink-2);
+}
+.article .notes-card ul li::before {
+  content:"0" counter(takeaway); position:absolute; left:0; top:1px;
+  font:400 16px/1 Anton,sans-serif; transform:skew(-9deg); color:var(--print);
+}
+
+/* Think / Confusing / Quiz 升级为鲜明漫画提示块 */
+.article .think {
+  border:1.5px solid var(--line-strong); border-left:5px solid var(--violet);
+  border-radius:6px; background:color-mix(in srgb, var(--violet) 7%, var(--bg-2));
+}
+.article .confusing {
+  border:1.5px solid color-mix(in srgb, var(--print) 55%, var(--line));
+  border-left:5px solid var(--print);
+  border-radius:6px; background:color-mix(in srgb, var(--print) 7%, var(--bg-2));
+}
+.article .confusing .confusing-label {
+  display:inline-block; padding:2px 8px; border-radius:3px;
+  background:var(--print); color:#141311; font:900 11.5px/1.3 var(--cn);
+}
+.article .quiz {
+  border:1.5px solid var(--ink); border-top:4px solid var(--ink);
+  border-radius:6px; background:var(--bg-2); box-shadow:4px 4px var(--line);
+}
+.article .quiz-option {border-radius:5px; transition:border-color .16s,transform .16s,background-color .16s}
+.article .quiz-option:not(:disabled):hover {transform:translateX(3px); border-color:var(--print)}
+
+@media(max-width:640px) {
+  .rt-link {margin-left:0}
+  .article .prose {font-size:15.5px}
+  .article .prose h2 {margin-top:38px}
+}

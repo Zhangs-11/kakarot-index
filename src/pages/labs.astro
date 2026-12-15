@@ -17,42 +17,75 @@ import NormLab from '../components/learn/NormLab.astro';
 import SampleLab from '../components/learn/SampleLab.astro';
 
 const catalog = [
-  { id: 'lab-tool-call', group: 'agent', num: '01', name: 'Tool Calling 与高危拦截', note: '/blog/function-calling/', noteTitle: 'Function Calling 是怎么一回事' },
-  { id: 'lab-mcp', group: 'agent', num: '02', name: 'MCP 握手与权限过滤', note: '/blog/mcp/', noteTitle: 'MCP：工具怎么统一接入' },
-  { id: 'lab-rag-chunk', group: 'agent', num: '03', name: 'RAG 切块与 Overlap 重叠', note: '/blog/rag/', noteTitle: 'RAG 从切块到重排' },
-  { id: 'lab-context-window', group: 'agent', num: '04', name: '16k 上下文办公桌模拟器', note: '/blog/agent-memory/', noteTitle: '记忆与上下文管理' },
-  { id: 'lab-react-loop', group: 'agent', num: '05', name: 'ReAct 循环与守卫模拟器', note: '/blog/react-loop/', noteTitle: 'Agent 核心循环与 ReAct' },
-  { id: 'lab-workflow-agent', group: 'agent', num: '06', name: 'Workflow vs Agent 架构选型台', note: '/blog/planning-workflow/', noteTitle: '规划、反思与 Workflow' },
-  { id: 'lab-eval', group: 'agent', num: '07', name: 'Eval 可靠性与分层裁判实验台', note: '/blog/agent-eval/', noteTitle: 'Agent 评测与可观测性' },
-  { id: 'lab-multi-agent', group: 'agent', num: '08', name: '多 Agent 拓扑与强制线审批沙盒', note: '/blog/multi-agent-hitl/', noteTitle: '多 Agent 协作与人机协同' },
-  { id: 'lab-attention', group: 'transformer', num: '09', name: '注意力打分与加权求和', note: '/blog/attention-qkv/', noteTitle: '注意力分数：Q、K、V' },
-  { id: 'lab-heads', group: 'transformer', num: '10', name: '单头 vs 多头注意力对比', note: '/blog/multi-head-attention/', noteTitle: '多头注意力' },
-  { id: 'lab-clock', group: 'transformer', num: '11', name: '正弦余弦位置编码钟面', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
-  { id: 'lab-rope', group: 'transformer', num: '12', name: 'RoPE 旋转角与相对位置', note: '/blog/positional-encoding/', noteTitle: '位置编码与 RoPE' },
-  { id: 'lab-norm', group: 'transformer', num: '13', name: 'LayerNorm 层归一化实验', note: '/blog/transformer-layer/', noteTitle: '残差、层归一化与 FFN' },
-  { id: 'lab-sample', group: 'transformer', num: '14', name: '温度与 Top-K 采样抽签', note: '/blog/gpt-decoder/', noteTitle: 'GPT 解码器与预测下一个词' },
+  { id: 'lab-tool-call', group: 'agent', num: '01', tag: '安全拦截', name: 'Tool Calling 链路', hook: '切正常查询与删库指令，看宿主如何拦死高危调用', note: '/blog/function-calling/' },
+  { id: 'lab-mcp', group: 'agent', num: '02', tag: 'JSON-RPC', name: 'MCP 握手与权限', hook: '勾选工具授权，实时看 tools/list 过滤与报文', note: '/blog/mcp/' },
+  { id: 'lab-rag-chunk', group: 'agent', num: '03', tag: '切块滑块', name: 'RAG 切块与重叠', hook: '拖动 Chunk 与 Overlap，看关键前提会不会被切碎', note: '/blog/rag/' },
+  { id: 'lab-context-window', group: 'agent', num: '04', tag: '16k 桌面', name: '上下文办公桌模拟', hook: '窗口塞爆时对比截断、日志折叠与分层记忆', note: '/blog/agent-memory/' },
+  { id: 'lab-react-loop', group: 'agent', num: '05', tag: '循环守卫', name: 'ReAct 熔断与收口', hook: '演练报错自纠、同参死循环熔断与 JSON 重交', note: '/blog/react-loop/' },
+  { id: 'lab-workflow-agent', group: 'agent', num: '06', tag: '架构选型', name: 'Workflow vs Agent', hook: '4 大场景对比纯流程、纯 Agent 与混合编排', note: '/blog/planning-workflow/' },
+  { id: 'lab-eval', group: 'agent', num: '07', tag: 'pass^k', name: 'Eval 可靠性与裁判', hook: '拖成功率算 pass^k 断崖，抓出漏判与误杀裁判', note: '/blog/agent-eval/' },
+  { id: 'lab-multi-agent', group: 'agent', num: '08', tag: '强制线审批', name: '多 Agent 与防串版', hook: '演练 2 小时后需求升 v2，看强制线如何拦旧审批', note: '/blog/multi-agent-hitl/' },
+  { id: 'lab-attention', group: 'transformer', num: '09', tag: 'QKV 点积', name: '注意力打分与求和', hook: '调相关性权重，直观感受 Softmax 聚焦效应', note: '/blog/attention-qkv/' },
+  { id: 'lab-heads', group: 'transformer', num: '10', tag: '多头分工', name: '单头 vs 多头注意力', hook: '拆开三个头，看模型同时盯住语法与指代关系', note: '/blog/multi-head-attention/' },
+  { id: 'lab-clock', group: 'transformer', num: '11', tag: '三角钟面', name: '正弦余弦位置钟面', hook: '拨动词位号，看高低频指针如何唯一编码顺序', note: '/blog/positional-encoding/' },
+  { id: 'lab-rope', group: 'transformer', num: '12', tag: '旋转夹角', name: 'RoPE 相对位置旋转', hook: '挪动两个词的距离，验证夹角差只取决于相对位移', note: '/blog/positional-encoding/' },
+  { id: 'lab-norm', group: 'transformer', num: '13', tag: '分布稳定', name: 'LayerNorm 层归一化', hook: '拉爆特征数值，看归一化如何瞬间稳住梯度分布', note: '/blog/transformer-layer/' },
+  { id: 'lab-sample', group: 'transformer', num: '14', tag: '温度抽签', name: '温度与 Top-K 采样', hook: '调温度连抽 20 次，体验严谨复读与放飞创意', note: '/blog/gpt-decoder/' },
 ];
 ---
 <Base title="AI 原理游乐场 · Kakarot Index" description="14 个纯前端可动手交互实验台：亲手试一试 Tool Calling、MCP 权限过滤、RAG 切块、上下文压缩、ReAct 循环守卫、Workflow 选型、Agent Eval、多 Agent 与强制线审批、注意力机制、RoPE 与采样温度。">
-  <section class="section page lab-book">
+  <section class="section page lab-book arcade-mode" data-view-mode="focus">
     <PageHead
       eyebrow="Interactive Labs"
       title="AI 原理游乐场"
-      intro="动手调参数，看结果怎样变化。每个实验都可以回到笔记里找原理。"
+      intro="挑一张实验卡带插进工作台，动手调参数看结果怎么变。告别干啃长文，每一台都能一键跳回对应笔记。"
     >
-      <button type="button" class="chapter-action" data-draw-lab>随机挑个实验 <span>↘</span></button>
+      <button type="button" class="chapter-action" data-draw-lab>盲盒抽一台 <span>↘</span></button>
     </PageHead>
 
     <div class="labs-toolbar" id="catalog">
-      <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">
-        <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部实验<small>14</small></button>
-        <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 原理<small>8</small></button>
-        <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="transformer">Transformer 基础<small>6</small></button>
+      <div class="labs-bar-top">
+        <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">
+          <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部卡带<small>14</small></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 原理<small>8</small></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="transformer">Transformer 基础<small>6</small></button>
+        </div>
+        <div class="view-toggle" role="group" aria-label="切换展示方式">
+          <button type="button" class="vt-btn" data-view-btn="focus" aria-pressed="true">单台聚焦</button>
+          <button type="button" class="vt-btn" data-view-btn="all" aria-pressed="false">全部平铺</button>
+        </div>
       </div>
-      <div class="labs-jump">
-        {catalog.map(item => (
-          <a href={`#${item.id}`} data-lab-group={item.group}><span>{item.num}</span>{item.name}<i aria-hidden="true">↘</i></a>
+
+      <div class="labs-deck" role="list" aria-label="选择实验卡带">
+        {catalog.map((item, idx) => (
+          <a
+            href={`#${item.id}`}
+            class="cartridge"
+            data-lab-group={item.group}
+            data-target-id={item.id}
+            aria-current={idx === 0 ? 'true' : undefined}
+          >
+            <div class="cart-top">
+              <span class="cart-num">{item.num}</span>
+              <em class="cart-tag">{item.tag}</em>
+              <i class="cart-live" aria-hidden="true">PLAYING</i>
+            </div>
+            <strong class="cart-name">{item.name}</strong>
+            <small class="cart-hook">{item.hook}</small>
+          </a>
         ))}
+      </div>
+    </div>
+
+    <div class="stage-bar" id="arcade-stage" data-stage-bar>
+      <div class="stage-now">
+        <span class="stage-dot" aria-hidden="true"></span>
+        <strong data-stage-title>01 · Tool Calling 链路</strong>
+      </div>
+      <div class="stage-nav">
+        <button type="button" class="stage-btn" data-stage-prev>← 上一台</button>
+        <button type="button" class="stage-btn stage-btn-accent" data-stage-random>🎲 随机换台</button>
+        <button type="button" class="stage-btn" data-stage-next>下一台 →</button>
       </div>
     </div>
 
@@ -173,114 +206,326 @@ const catalog = [
 </Base>
 
 <style>
-  @layer labDefaults {
-  .labs-toolbar {
-    margin-top: 28px;
-    padding: 20px 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--lime) 10%, transparent), transparent 60%), var(--surface);
+  .labs-bar-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .labs-jump {
+  .view-toggle {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .vt-btn {
+    padding: 8px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 700 13px/1.2 var(--cn);
+    cursor: pointer;
+    transition: background-color 0.16s, color 0.16s;
+  }
+  .vt-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* 漫画实验卡带架 */
+  .labs-deck {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .cartridge {
+    --group: var(--print);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 14px 14px;
+    border: 1.5px solid var(--line-strong);
+    border-top: 4px solid var(--group);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s, background-color 0.18s;
+  }
+  .cartridge[data-lab-group='transformer'] {
+    --group: light-dark(#007268, #70dfd2);
+  }
+  .cartridge[hidden] { display: none; }
+  .cartridge:hover {
+    border-color: var(--ink);
+    background: var(--bg-2);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px var(--group);
+  }
+  .cartridge[aria-current='true'] {
+    border-color: var(--ink);
+    background: var(--bg-2);
+    box-shadow: 4px 4px var(--group);
+    transform: translate(-1px, -1px);
+  }
+  .cart-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cart-num {
+    font: 400 22px/1 Anton, sans-serif;
+    transform: skew(-9deg);
+    color: var(--group);
+  }
+  .cart-tag {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--group) 14%, var(--bg));
+    color: var(--group);
+    border: 1px solid color-mix(in srgb, var(--group) 35%, transparent);
+  }
+  .cart-live {
+    display: none;
+    margin-left: auto;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--bg);
+    background: var(--group);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .cartridge[aria-current='true'] .cart-live {
+    display: inline-block;
+  }
+  .cart-name {
+    font: 900 15px/1.35 var(--cn);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .cart-hook {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 聚焦工作台控制栏 */
+  .stage-bar {
+    scroll-margin-top: calc(var(--bar) + 16px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 12px 16px;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .stage-bar[hidden] { display: none; }
+  .stage-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 900 15px/1.3 var(--cn);
+  }
+  .stage-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--print);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--print) 35%, transparent);
+  }
+  .stage-nav {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 16px;
   }
-  .labs-jump a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .stage-btn {
     padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--ink-2);
-    font-size: 13px;
-    text-decoration: none;
-    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    border: 1px solid color-mix(in srgb, var(--bg) 30%, transparent);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--bg);
+    font: 700 12.5px/1.2 var(--cn);
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
   }
-  .labs-jump a span {
-    color: var(--lime);
-    font-family: var(--mono);
-    font-size: 11px;
+  .stage-btn:hover {
+    background: color-mix(in srgb, var(--bg) 14%, transparent);
+    border-color: var(--bg);
   }
-  .labs-jump a:hover {
-    border-color: var(--lime);
-    color: var(--ink);
-    transform: translateY(-1px);
+  .stage-btn-accent {
+    background: var(--print);
+    border-color: var(--print);
+    color: #141311;
   }
-  .labs-jump a[hidden],
-  .lab-showcase[hidden] { display: none; }
+  .stage-btn-accent:hover {
+    background: #ff853d;
+    border-color: #ff853d;
+    color: #141311;
+  }
 
-  .labs-stack {
-    display: grid;
-    gap: 28px;
-    margin-top: 32px;
+  .arcade-mode[data-view-mode='focus'] .labs-stack {
+    margin-top: 0;
+    gap: 0;
   }
-  .lab-showcase {
-    scroll-margin-top: 96px;
-    padding: clamp(18px, 3vw, 28px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-2);
+  .arcade-mode[data-view-mode='focus'] .lab-showcase {
+    border-radius: 0 0 6px 6px;
+    border: 2px solid var(--ink);
+    border-top: 4px solid var(--group);
+    box-shadow: 5px 5px var(--line);
+    animation: stage-pop 0.24s var(--ease);
   }
-  .lab-showcase-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 12px;
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
+  @keyframes stage-pop {
+    from { opacity: 0.4; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
   }
-  .lab-showcase-head span {
-    display: block;
-    color: var(--lime);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+
+  .lab-showcase[hidden] { display: none; }
+  .lab-showcase :global(.lab) { margin-block: 0; }
+
+  @media (max-width: 1080px) {
+    .labs-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  .lab-showcase-head h2 {
-    margin: 4px 0 0;
-    font-size: clamp(19px, 2.2vw, 24px);
-    letter-spacing: -0.02em;
-  }
-  .lab-showcase :global(.lab) {
-    margin-block: 0;
-  }
+  @media (max-width: 760px) {
+    .labs-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .cartridge { padding: 10px 11px; }
+    .cart-hook { display: none; }
   }
 </style>
 
 <script>
+  const section = document.querySelector<HTMLElement>('.lab-book');
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-lab-filter]')];
+  const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
   const cards = [...document.querySelectorAll<HTMLElement>('.lab-showcase')];
-  const jumps = [...document.querySelectorAll<HTMLAnchorElement>('.labs-jump a')];
+  const cartridges = [...document.querySelectorAll<HTMLAnchorElement>('.cartridge')];
+  const stageBar = document.querySelector<HTMLElement>('[data-stage-bar]')!;
+  const stageTitle = document.querySelector<HTMLElement>('[data-stage-title]')!;
 
-  const applyFilter = (group: string) => {
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.labFilter === group)));
-    cards.forEach(c => { c.hidden = group !== 'all' && c.dataset.labGroup !== group; });
-    jumps.forEach(j => { j.hidden = group !== 'all' && j.dataset.labGroup !== group; });
+  let activeGroup = 'all';
+  let viewMode: 'focus' | 'all' = 'focus';
+  let activeId = cards[0]?.id || 'lab-tool-call';
+
+  function visibleCartridges() {
+    return cartridges.filter(c => activeGroup === 'all' || c.dataset.labGroup === activeGroup);
+  }
+
+  function render(scrollToStage = false) {
+    section?.setAttribute('data-view-mode', viewMode);
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.labFilter === activeGroup)));
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === viewMode)));
+
+    const pool = visibleCartridges();
+    if (!pool.some(c => c.dataset.targetId === activeId) && pool[0]) {
+      activeId = pool[0].dataset.targetId || activeId;
+    }
+
+    cartridges.forEach(c => {
+      c.hidden = activeGroup !== 'all' && c.dataset.labGroup !== activeGroup;
+      if (viewMode === 'focus' && c.dataset.targetId === activeId) {
+        c.setAttribute('aria-current', 'true');
+      } else {
+        c.removeAttribute('aria-current');
+      }
+    });
+
+    stageBar.hidden = viewMode !== 'focus';
+    const activeCart = cartridges.find(c => c.dataset.targetId === activeId);
+    if (activeCart) {
+      const num = activeCart.querySelector('.cart-num')?.textContent || '';
+      const name = activeCart.querySelector('.cart-name')?.textContent || '';
+      stageTitle.textContent = `${num} · ${name}`;
+    }
+
+    cards.forEach(card => {
+      if (viewMode === 'focus') {
+        card.hidden = card.id !== activeId;
+      } else {
+        card.hidden = activeGroup !== 'all' && card.dataset.labGroup !== activeGroup;
+      }
+    });
+
+    if (scrollToStage) {
+      const target = viewMode === 'focus' ? stageBar : document.getElementById(activeId);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function selectLab(id: string, scroll = true) {
+    const targetCard = cards.find(c => c.id === id);
+    if (!targetCard) return;
+    if (activeGroup !== 'all' && targetCard.dataset.labGroup !== activeGroup) {
+      activeGroup = 'all';
+    }
+    activeId = id;
+    history.replaceState(null, '', `#${id}`);
+    render(scroll);
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => {
+    activeGroup = t.dataset.labFilter || 'all';
+    render(false);
+  }));
+
+  viewBtns.forEach(b => b.addEventListener('click', () => {
+    viewMode = (b.dataset.viewBtn as 'focus' | 'all') || 'focus';
+    render(false);
+  }));
+
+  cartridges.forEach(cart => cart.addEventListener('click', e => {
+    e.preventDefault();
+    const id = cart.dataset.targetId;
+    if (id) selectLab(id, true);
+  }));
+
+  const stepLab = (delta: number) => {
+    const pool = visibleCartridges();
+    if (!pool.length) return;
+    const idx = Math.max(0, pool.findIndex(c => c.dataset.targetId === activeId));
+    const next = pool[(idx + delta + pool.length) % pool.length];
+    if (next?.dataset.targetId) selectLab(next.dataset.targetId, false);
   };
 
-  tabs.forEach(t => t.addEventListener('click', () => applyFilter(t.dataset.labFilter || 'all')));
-  document.querySelector('[data-draw-lab]')!.addEventListener('click', () => {
-    const pool = jumps.filter(link => !link.hidden && link.hash !== location.hash);
-    pool[Math.floor(Math.random() * pool.length)].click();
-  });
-  for (const card of cards) {
-    const link = document.createElement('a');
-    link.href = '#catalog';
-    link.className = 'return-labs';
-    link.textContent = '返回实验目录 ↑';
-    card.append(link);
-  }
-  window.addEventListener('hashchange', () => {
-    const target = cards.find(card => '#' + card.id === location.hash);
-    if (target?.hidden) {
-      applyFilter('all');
-      target.scrollIntoView();
+  const randomLab = (scroll: boolean) => {
+    const pool = visibleCartridges().filter(c => c.dataset.targetId !== activeId);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || visibleCartridges()[0];
+    if (pick?.dataset.targetId) selectLab(pick.dataset.targetId, scroll);
+  };
+
+  document.querySelector('[data-stage-prev]')?.addEventListener('click', () => stepLab(-1));
+  document.querySelector('[data-stage-next]')?.addEventListener('click', () => stepLab(1));
+  document.querySelector('[data-stage-random]')?.addEventListener('click', () => randomLab(false));
+  document.querySelector('[data-draw-lab]')?.addEventListener('click', () => randomLab(true));
+
+  // 支持从外部带 #lab-xxx 哈希直达并自动聚焦对应实验台
+  const initFromHash = (scroll: boolean) => {
+    const id = location.hash.slice(1);
+    if (id && cards.some(c => c.id === id)) {
+      selectLab(id, scroll);
+    } else {
+      render(false);
     }
-  });
+  };
+  window.addEventListener('hashchange', () => initFromHash(true));
+  initFromHash(false);
 </script>

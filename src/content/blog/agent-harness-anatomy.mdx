@@ -1,0 +1,182 @@
+---
+title: 从框架到 Harness：拆解 4 大开源 Agent 运行时源码
+description: 源码拆解第 1 篇：先划清开发框架（Spring AI / LangGraph）、Agent Harness（DeepSeek dsh / OpenAI Codex / Claude Agent SDK / Gemini CLI）与企业托管平台三层边界，再沿统一 5 维解剖刀逐行拆解四大标杆开源源码的真实工程取舍。
+pubDate: 2026-12-17
+tags: [源码拆解, Agent Harness, DeepSeek, Codex, Claude Code, LangGraph, Spring AI]
+column: source
+order: 1
+draft: false
+takeaways:
+  - 先划清 AI Agent 技术栈三层定位：L1 开发编排框架（Spring AI / LangChain / LangGraph）≠ L2 Agent Harness（dsh / Codex / Claude SDK / Gemini CLI）≠ L3 企业多租户托管平台
+  - DeepSeek Harness（dsh）核心：Cordis 微内核一切皆插件、只追加 Session Log 事件溯源、spill/ 外溢防单步爆窗 + tool-registry-ptc 代码批量调工具
+  - OpenAI Codex（codex-rs）核心：Rust 端核分离（core + JSON-RPC app-server）、压缩时拆 prefix 死保 Prompt Cache 并留用户原话、Fail-Closed 人工检查点与子 Agent 洗前缀防套娃
+  - Claude Agent SDK 核心：极简薄循环 + 电脑原语（Bash/文件）、严格拆开 tools（可见）与 allowed_tools（免审）、10 个宿主硬 Hook（PreToolUse 最高优先级硬拦与 PreCompact 归档）
+  - 早期 Gemini CLI 的反面警示：强模型配弱 Harness（编辑匹配脆弱雪崩、三层死循环检测高频误杀、压缩丢约束）同样会翻车，证明 Agent = Model + Harness
+terms:
+  - term: Agent Harness（运行时外壳 / 马具）
+    desc: 套在裸大模型之外的完整执行环境，负责主循环、上下文防爆与压缩、工具与沙箱执行、持久化日志、权限审批和子 Agent 调度。
+  - term: Cordis 微内核（DeepSeek Harness）
+    desc: dsh 底层的依赖注入插件内核，让模型适配器、工具注册表、会话日志甚至 agent-loop 主循环本身都能像插件一样热替换。
+  - term: Spill（超长工具输出外溢）
+    desc: 在工具吐出超大文本进入上下文前拦截落盘，仅向模型返回精简预览与文件路径定位，既防单步爆窗又保零信息损失可回溯。
+  - term: PTC（Programmatic Tool Calling）
+    desc: 程序化工具调用。不让模型每轮只发一个 JSON 调单个工具，而是让模型写一小段代码一次性循环编排多个工具调用，大幅减少往返轮数。
+  - term: Fail-Closed 人工检查点
+    desc: 命中高危命令规则时必须获得新鲜的人工确认且不可绕过；若此时没有任何支持审批的客户端在线，默认直接拒绝执行而非放行。
+  - term: PreToolUse / PreCompact Hook
+    desc: 跑在宿主代码层的确定性生命周期钩子：前者可在工具执行前硬拦截或改写入参，后者可在上下文压缩前归档完整原始对话。
+---
+
+学完前面 8 篇「Agent 原理」，很多人一打开 GitHub 还是会发懵：一会儿看到 Spring AI、LangChain、LangGraph，一会儿又刷到 DeepSeek Harness（`dsh`）、OpenAI Codex（`codex-rs`）、Claude Agent SDK、Gemini CLI——它们名字都带着 Agent，到底谁和谁是一回事？谁设计得更好？
+
+这一篇是 **「源码拆解」专栏第 1 篇**。我们不背二手营销文，直接**先划清三层抽象边界**，再用同一把 **5 维源码解剖刀**，把这几个 2026 年最具代表性的真实开源仓库扒开来看清它们的底牌。
+
+先看两分钟动画，把整张技术版图装进脑子。
+
+<Explainer name="agent-harness-anatomy" />
+
+## 一、先划清三层边界：框架、Harness 和托管平台根本不是同类东西
+
+讨论“哪个更好”之前，最容易犯的错就是把**不同抽象层**的产品硬拉到一张表里打架。在现代 AI Agent 工程栈里，它们清晰地分成三层：
+
+| 层级 | 定位（干嘛的） | 代表项目 | 形象类比 |
+|---|---|---|---|
+| **L1 · 开发与编排框架** | 提供写 AI 业务代码的**积木、抽象和状态机引擎**；你需要自己 `import` 进来写业务逻辑、接库和前端 | **Spring AI**（Java/Spring Boot 原生）、**LangChain**、**LangGraph**（Pregel 状态图）、**OpenAI Agents SDK** | **汽车零部件 + 底盘骨架** |
+| **L2 · Agent Harness** | 套在裸模型外的**完整开箱即用执行壳子**：自带循环、上下文防爆、电脑级工具、沙箱审批和会话日志 | **DeepSeek Harness (`dsh`)**、**OpenAI Codex (`codex-rs`)**、**Claude Code / Agent SDK**、**Gemini CLI** | **配齐方向盘和刹车的整车** |
+| **L3 · 企业托管平台** | 面向**非技术企业团队**的云端交付产品：在 Harness 之上叠加**多租户云端沙箱池、组织隔离、跨仓权限、实时计费与交付 Eval** | 各类企业级多租户 Agent 任务平台与智能应用平台 | **带调度、计费和安监的网约车平台** |
+
+顺带提一句 **L1 层的两个关键代表**：
+- **Spring AI** 的价值在于让 Java / Spring Cloud 团队用最熟悉的 `@Tool`、`ChatClient` 和类似 AOP 的 **`Advisor` 拦截链**把大模型直接揉进现有鉴权与事务体系，不用推倒重写成 Python；
+- **LangGraph**（`langchain-ai/langgraph`）底层则是一个借鉴 Google Pregel 的 **BSP 超步状态机（`pregel/main.py`）**：每个节点挂 `RetryPolicy / TimeoutPolicy / CachePolicy`，每跳一步自动 `Checkpoint` 落库，遇到 `interrupt()` 挂起释放进程内存，等人工带着 `Command(resume=...)` 回来再续跑，还支持 `Send(node, arg)` 动态并发扇出。
+
+划清 L1 之后，下面我们聚焦 **L2 层（真正的 Agent Harness）**，用完全相同的 **5 个工程切面**逐个扒真实开源源码。
+
+## 二、解剖 #1：DeepSeek Harness（`deepseek-ai/deepseek-harness`）
+
+翻开 `deepseek-ai/deepseek-harness`（简称 `dsh`）的 `packages/` 与 `docs/architecture.zh.md`，你会立刻感受到一股极致的「操作系统微内核」气质：
+
+1. **总体架构：Cordis 微内核 + 一切皆插件**
+   没有写死的“特权内核”，运行中的 `dsh` 就是一棵由插件组成的树。模型适配器（`ctx.llm`）、会话日志（`ctx.sessions`）、提示词组装（`ctx.systemPrompt`）、工具注册表（`ctx.tools`），**甚至 `agent-loop` 主循环本身（`ctx.agentLoop`）都是可按配置热替换的插件**。
+2. **主循环与状态管理：`Turn / Step` + 只追加事件日志**
+   看 `packages/core/agent-loop/src/agent.ts` 开头注释：**`Every request is derived from the session log.`**。它把每次对话事实只追加写入不可变日志，每次发请求前实时做增量投影（`LoopProjections`），天然支持任意历史节点 **`fork` 分叉、回放和对照 Eval**；主循环严格划分 `idle` / `maintenance`（压缩维护）/ `running` 三态并绑定 `AbortController`。
+3. **长对话与上下文长度：三层防爆组合拳（`spill/` + `compaction/`）**
+   - **第一道（`packages/spill/`）**：超大工具输出超过 `maxInlineTokens` 时，压根不让上桌——直接落盘到本机会话文件（`spill-local`），只往上下文塞一小段预览与取回路径；
+   - **第二道（`compaction-tool-result-pruner` / `compaction-image-offload`）**：压缩前先修剪旧工具大输出，发图超预算时监听 `agent/request-error` 自动降级占位文本；
+   - **第三道（`compaction-basic` + `/compact`）**：逼近上限切入 `maintenance` 态自动摘要。
+4. **工具与守卫：`Native` + `PTC` 双注册表 + 独立 `guard/` 插件**
+   除了传统 JSON 调用（`tool-registry-native`），它专门做了 **`tool-registry-ptc`（Programmatic Tool Calling）**——给模型一个 `run_code` 工具和自动生成的 SDK 提示词，让模型写一段小代码一次性批量调完多个工具，省掉大量往返轮数；循环守卫拆成独立小插件 `repeat-tool-reminder` 与 `timeout-policy`。
+5. **多 Agent 与 Subagent（`packages/subagent/`）**
+   把子智能体做成统一委派总线 `ctx.subagents`：既支持进程内全新派生（`spawn`）和带历史分叉（`fork`），甚至能通过官方协议直接把 **Codex**、**Claude Code** 或任意 **ACP** 运行时当作自己的子 Agent 来调度。
+
+<Think q="dsh 处理长对话时，为什么不直接只做一个「快满了就自动总结」，非要在最前面单独加一层 spill/（超大工具输出落盘只留预览）？">
+
+三个硬理由：第一，**防单步直接爆窗**——万一某个查日志工具一口气吐出 30 万字，还没等到下一轮触发总结，单条请求就已经把 API 撑爆报 400 了；第二，**摘要是有损压缩，外溢零失真**——日志原文完好留在文件里，真要查第 482 行报错时随时精准回读；第三，**保 Prompt Cache 前缀缓存**——尽量延迟触发全局摘要重算，省钱又降延迟。
+
+</Think>
+
+## 三、解剖 #2：OpenAI Codex（`openai/codex` Rust `codex-rs`）
+
+翻开 `openai/codex` 的 `codex-rs/` 目录，完全是另一种极度硬核的系统工程美学：
+
+1. **总体架构：Rust 端核彻底分离（`core` + `app-server`）**
+   `codex-rs/core` 是纯 Rust Agent 引擎；`codex-rs/app-server` 把它包成长生命周期常驻进程，经 **JSON-RPC 2.0**（Stdio / WebSocket / Unix Socket）同时驱动 CLI、VS Code、JetBrains 和 Web 端。客户端断线后调 `thread/resume` 重连时，服务端会自动补推未完成任务的流式文本与最近 20,000 字符命令输出，再无缝接上实时流。
+2. **主循环与状态管理：`Thread → Turn → Item` + 异步队列**
+   外部投递走 `Submission`，引擎广播走 `EventMsg`，并做了 `startup_prewarm.rs`（启动预热）降首字延迟；所有历史作为 `RolloutItem` 持久化落盘。
+3. **长对话与上下文长度（`compact.rs`）：死保前缀缓存 + 留用户原话**
+   支持本地总结与服务端远程压缩（`compact_remote_v2`）双实现；更精妙的是 `assemble_compaction_history`：
+   - 用 **`split_prefix_updates`** 把静态前缀死死钉在最开头（保 **Prompt Cache**）；
+   - 把动态环境更新插到“最后一条真实用户消息或摘要之前”，并且专门保留用户真实原话（上限 `20,000` tokens），绝不把用户亲口提的要求全压成模糊摘要；
+   - 压缩前后触发 `PreCompactHook` / `PostCompactHook`。
+4. **工具与安全：Fail-Closed「不可绕过的人类强制检查点」**
+   在 `requirements.toml` 里配 `decision = "prompt-user"` 的高危命令，**即使开了自动审批或点过“永久允许”也不能绕过**，每次必须拿到新鲜人工确认；且若此刻没有任何支持审批的客户端在线，服务端直接拒绝执行（**Fail-Closed**）。文件操作内置反符号链接越狱与 `..` 路径拦截。
+5. **多 Agent 与 Subagent（`core/src/agent/`）**
+   两个源码函数极其传神：子线程从父级分叉时，专门调用 **`sanitize_agent_fork_prefix`** 清洗掉父级指令前缀（防止子 Agent 身份错乱误以为自己是父 Agent），并用 **`exceeds_thread_spawn_depth_limit`** 硬卡派生深度上限防止无限套娃。
+
+## 四、解剖 #3：Claude Code / Claude Agent SDK（Anthropic）
+
+打开 `anthropics/claude-agent-sdk-python` 的 `src/claude_agent_sdk/types.py`，你会看到 Anthropic 极度克制的极简哲学：
+
+1. **总体架构：薄循环 + 电脑工具观 + 10 个硬钩子**
+   SDK 对外核心入口只有极简的 `query()` 与 `ClaudeAgentOptions`，把主循环包得极薄，押注**给模型一台完整电脑（Bash + 文件 Read/Edit/Write + Glob/Grep + Skill + MCP）**，而不是塞 100 个零碎专用 API。
+2. **主循环与上下文治理：`exclude_dynamic_sections` + `PreCompact`**
+   `SystemPromptPreset` 里直接内置了 `exclude_dynamic_sections: bool` 用来剥离动态段稳住 Prompt Cache，`TaskBudget` 硬卡总预算；长对话触发自动压缩前一秒派发 **`PreCompact` 钩子**，方便宿主先把完整原始记录归档落库再允许做有损摘要；记忆清晰拆成 `user / project / local` 三层。
+3. **工具、权限与守卫：严格拆开「可见」与「免审」+ `PreToolUse` 硬拦**
+   - **`tools`（模型能看到哪些工具）** 与 **`allowed_tools`（哪些不用问人直接放行）** 彻底拆开，形成“无权不可见 / 高危可见需批 / 低危免审放行”三档安全台阶；
+   - 提供 6 档 `permission_mode`（`plan` / `default` / `acceptEdits` / `dontAsk` / `bypassPermissions` / `auto` AI 分类器），且 `auto` 模式下如果分类器没跑成（`auto_mode_unchecked`），强制降级弹给人审；
+   - **10 个确定性 `HookEvent`**：跑在宿主进程里（模型绕不过），其中 **`PreToolUse`** 不仅能 `allow / deny / ask`、当场用 `updated_input` 改写入参，而且**就算开了 `bypassPermissions`，`PreToolUse` 返回 `deny` 照样硬拦死！**
+4. **多 Agent 与 Subagent（`AgentDefinition`）**
+   子 Agent 默认开**全新干净上下文窗口**（不继承父级冗长历史），独立配置最小 `tools` 子集、更便宜的 `model`、专属 `skills` 与 `effort` 思考深度，且所有 Hook 都携带 `agent_id` 方便追踪。
+
+## 五、反面教材：为什么早期 Gemini CLI 被吐槽「强模型配弱 Harness」？
+
+2025～2026 年开发者圈最常拿来论证 `Agent = Model + Harness` 的反例，就是 Google 早期开源的 **`google-gemini/gemini-cli`**。模型本身智商、多模态与长窗都很能打，但翻开 `packages/core/src/`，你能直接看到 4 个真实的工程病根：
+
+1. **编辑工具（`edit.ts`）容错脆弱引发失败雪崩**：精准字符串替换动辄因为空格/缩进差一点就报 `0 occurrences found for old_string`，更糟的是把一次次失败尝试直接滚回上下文，越改越乱白烧 Token（源码里甚至专门写了 `omissionPlaceholderDetector.ts` 抓模型偷懒写 `// ... rest of code` 吞代码）；
+2. **过度激进的三层死循环检测（`loopDetectionService.ts`）引发高频误杀**：它连上了三道检测——工具+入参 SHA-256 连续重复 5 次、50 字符内容切片重复 10 次、以及跑满 30 轮后每 5～15 轮调一次裁判模型判死循环（置信度 `>= 0.9` 直接熔断）——结果在正常批量处理多个类似文件时频繁误判熔断，一刀砍死好端端的长任务；
+3. **压缩机制与交互细节粗糙**：早期坐拥 1M 大窗却没做细粒度压缩治理，一旦压缩容易把关键约束压丢；CLI 键位无二次确认极易误触中断；
+4. **安全校验与协同训练不足**：安全审计曾曝出自动模式下解析器与白名单校验漏洞；本质上是模型与自家 Harness 的编辑格式、工具调用缺少深度后训练协同——**就像给顶级赛车手配了一辆方向盘松动、动不动自己猛踩刹车的车**。
+
+<Confusing q="面试高频追问：既然已经有了 dsh、Codex、Claude Agent SDK 这些顶级开源 Harness，为什么企业落地还要建自己的「L3 托管平台」？">
+
+因为 **L2 开源 Harness 服务的是程序员本机终端或二次开发毛坯底座**，默认假设你自己懂报错、自己配环境、自己付 API 账单；而 **L3 企业级托管平台服务的是千人并发的普通业务团队**——必须补齐开源单机 Harness 不会替你做的重型基建：多租户云端沙箱（gVisor 隔离 + 预热池 + 秒级快照休眠唤醒）、跨仓统一 MCP 权限过滤与实时计费确认、坏第三方 Schema 自动预检摘除、慢工具前后台异步切换占位，以及把失败轨迹归并成日报并校验真实页面可见内容的 Eval 闭环。
+
+</Confusing>
+
+下面用交互实验台，按 4 个核心切面横向透视这 6 套方案，再做一次三层选型演练！
+
+<HarnessLab />
+
+## 检验一下
+
+<Quiz
+  q="关于 Spring AI、LangGraph、DeepSeek Harness（dsh）和企业级多租户托管平台的定位，以下哪种划分最准确？"
+  options={[
+    "它们四个完全是同一类竞品，选了其中一个就彻底不需要另外三个",
+    "Spring AI 和 LangGraph 属于 L1 开发/编排框架（代码积木），dsh 属于 L2 Agent Harness（开箱即用的执行外壳），企业级多租户托管平台属于 L3 云端业务交付平台",
+    "LangGraph 属于大模型底座，dsh 属于前端 UI 组件库",
+    "Spring AI 只能用来做 RAG，不能做 Tool Calling 或 MCP"
+  ]}
+  answer={1}
+>
+
+先分清抽象层级再横向对比，是面试展示架构视野的关键：L1 提供代码积木与状态机，L2 封装完整的模型执行环境，L3 面向企业非技术团队补齐多租户沙箱、权限计费与交付观测。
+
+</Quiz>
+
+<Quiz
+  q="DeepSeek Harness（dsh）在自动摘要压缩（compaction）之前，为什么专门多设计了一层 spill/（超大工具输出外溢落盘）？"
+  options={[
+    "因为模型 API 不允许传输任何英文日志",
+    "既防止单条超大工具输出直接撑爆上下文报错，又把原文无损留在文件里按需精准回读，同时减少触发全局摘要从而保护 Prompt Cache",
+    "因为本机硬盘读写速度比内存还快",
+    "只是为了把日志文件同步备份到 GitHub"
+  ]}
+  answer={1}
+>
+
+摘要是有损压缩且会击穿前面的前缀缓存；spill/ 在入桌前把超大文本落盘只留预览和路径，兼顾防单步爆窗、零失真回溯与缓存命中率。
+
+</Quiz>
+
+<Quiz
+  q="OpenAI Codex（codex-rs）在 Subagent 从父线程 Fork 历史时，专门实现 sanitize_agent_fork_prefix 和 exceeds_thread_spawn_depth_limit 是为了解决什么问题？"
+  options={[
+    "把中文对话自动翻译成英文",
+    "清洗掉不该带给子 Agent 的父级指令前缀防止身份错乱，并硬性限制派生深度上限防止子 Agent 无限套娃失控",
+    "加快 Rust 编译器的编译速度",
+    "绕过所有高危命令的人工审批检查点"
+  ]}
+  answer={1}
+>
+
+多 Agent 分叉最常见的两个线上事故就是「子 Agent 带着父级人设精神分裂」和「子生孙无限套娃烧光预算」，这两个函数正是精准封死这两类风险的硬守卫。
+
+</Quiz>
+
+## 想深入可以看
+
+- DeepSeek Harness 开源仓库：[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（重点看 `docs/architecture.zh.md`、`packages/core/`、`packages/spill/`、`packages/compaction/`）
+- OpenAI Codex 开源仓库：[openai/codex](https://github.com/openai/codex)（重点看 `codex-rs/core/src/compact.rs`、`codex-rs/core/src/agent/`、`codex-rs/app-server/`）
+- Anthropic Claude Agent SDK：[anthropics/claude-agent-sdk-python](https://github.com/anthropics/claude-agent-sdk-python)（重点看 `src/claude_agent_sdk/types.py` 的 `HookEvent` 与 `ClaudeAgentOptions`）
+- Google Gemini CLI：[google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli)（可对照看 `packages/core/src/services/loopDetectionService.ts`）
+- LangGraph 开源仓库：[langchain-ai/langgraph](https://github.com/langchain-ai/langgraph)（重点看 `libs/langgraph/langgraph/pregel/` 与 `types.py`）

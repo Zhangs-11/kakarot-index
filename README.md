@@ -1,126 +1,144 @@
-# Kakarot Index
+<div align="center">
 
-个人网站，线上地址 https://kakarotlab.pages.dev/ 。用 [Astro](https://docs.astro.build/zh-cn/) 生成静态页面，部署到 Cloudflare Pages。
+# 🐉 Kakarot Index
 
-## 日常维护
+**把 AI Agent 原理与开源 Harness 源码，做成能直接动手调参的漫画风交互图鉴。**
 
-第一次使用先安装依赖：
+[![Live Site](https://img.shields.io/badge/Live_Demo-kakarotlab.pages.dev-ff570d?style=for-the-badge)](https://kakarotlab.pages.dev/)
+[![Labs](https://img.shields.io/badge/Interactive_Labs-15_台实验-141311?style=for-the-badge)](https://kakarotlab.pages.dev/labs/)
+[![Flashcards](https://img.shields.io/badge/3D_Flashcards-24_张闪卡-007268?style=for-the-badge)](https://kakarotlab.pages.dev/cards/)
+[![Astro](https://img.shields.io/badge/Built_with-Astro_5-BC52EE?style=for-the-badge)](https://astro.build/)
+
+[**在线逛全站**](https://kakarotlab.pages.dev/) · [**15 台交互实验室**](https://kakarotlab.pages.dev/labs/) · [**3D 面试闪卡道场**](https://kakarotlab.pages.dev/cards/) · [**开源 Harness 源码拆解**](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) · [**学习路线地图**](https://kakarotlab.pages.dev/map/)
+
+</div>
+
+---
+
+## ✨ 为什么做这个项目？
+
+很多 AI / Agent 教程满屏都是概念和公式，读完当下觉得“懂了”，隔两天面试一追问全忘光。
+
+**Kakarot Index** 试图用一套**纯前端、零后端、漫画印刷风**的交互体验，彻底打破技术长文的“文字墙疲劳”：
+
+- **🎮 15 张漫画卡带实验台（`/labs/`）**：不用配环境、不花一分钱 API 费用，直接在浏览器里拖动滑块、切换权限、演练死循环熔断、模拟 2 小时后需求升版 `v2` 的 TOCTOU 审批拦截。
+- **🃏 24 张真 3D 翻牌面试闪卡（`/cards/`）**：Anki 间隔记忆 + 快捷键盲刷（`Space` 翻牌 / `1` 重刷 / `2` 秒答）+ 连击仪表盘 + 考前 3 分钟折叠速览，每题提炼为**「3 句口播模板 + 避坑红线」**。
+- **🖍️ 15 篇动画精读笔记 + 荧光笔速读（`/blog/`）**：每篇自带 **6 步 SVG 动画讲解播放器**、三道随堂 Quiz，正文顶部一键开启 **`🖍️ 荧光笔速读`** 高亮全部核心结论，1 分钟扫完几千字骨架。
+- **⚡ 全站 `⌘K` Agent 命令面板 + 本地进度打卡**：离线秒搜 80+ 术语、笔记与实验台，学习进度与答题成绩自动保存在本地浏览器。
+
+---
+
+## 📸 实机界面预览
+
+<table>
+  <tr>
+    <td width="50%">
+      <p align="center"><strong>龙珠漫画风交互首页（支持蓄力切场景与光绘画布）</strong></p>
+      <img src="docs/screenshots/home-cover.png" alt="Kakarot Index 首页封面" />
+    </td>
+    <td width="50%">
+      <p align="center"><strong>AI 原理游乐场 · 15 张漫画卡带单聚焦工作台</strong></p>
+      <img src="docs/screenshots/labs-arcade.png" alt="AI 原理游乐场漫画卡带实验台" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <p align="center"><strong>面试闪卡道场 · 真 3D 立体翻牌与 3 句口播模板</strong></p>
+      <img src="docs/screenshots/cards-3d.png" alt="3D 翻牌面试闪卡道场" />
+    </td>
+    <td width="50%">
+      <p align="center"><strong>源码拆解精读页 · 6 步动画 + 一键荧光笔速读</strong></p>
+      <img src="docs/screenshots/article-highlighter.png" alt="源码拆解与荧光笔速读模式" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🗺️ 完整交互学习矩阵（15 篇动画笔记 + 15 台实验 + 24 张闪卡）
+
+### 1. Agent 原理核心全 8 篇（`/blog/#agent`）
+
+| 序号 | 精读笔记 | 配套交互实验台 | 核心覆盖 |
+|---:|---|---|---|
+| 01 | [模型怎么调用工具：Function Calling](https://kakarotlab.pages.dev/blog/function-calling/) | `ToolCallLab` | 选工具与执行分离、Schema 定义、宿主高危拦截 |
+| 02 | [MCP：工具怎么统一接入](https://kakarotlab.pages.dev/blog/mcp/) | `McpLab` | `M×N → M+N`、stdio vs Streamable HTTP、权限过滤 |
+| 03 | [Agent 怎么查知识库：RAG](https://kakarotlab.pages.dev/blog/rag/) | `RagChunkLab` | 切块与 Overlap、双塔粗排 + ReRank 精排、检索排障 |
+| 04 | [记忆与上下文管理](https://kakarotlab.pages.dev/blog/agent-memory/) | `ContextWindowLab` | 16k 办公桌模拟、日志折叠、固定槽位摘要、长短期记忆 |
+| 05 | [Agent 核心循环与 ReAct](https://kakarotlab.pages.dev/blog/react-loop/) | `ReactLoopLab` | 5 道死循环熔断守卫、结构化收口工具、哈希幂等键、Prompt Cache |
+| 06 | [规划、反思与 Workflow](https://kakarotlab.pages.dev/blog/planning-workflow/) | `WorkflowVsAgentLab` | Workflow vs Agent 边界、Plan-and-Execute、混合状态机编排 |
+| 07 | [Agent 评测与可观测性](https://kakarotlab.pages.dev/blog/agent-eval/) | `EvalLab` | 结果/轨迹/成本三维评测、分层裁判、`pass@k` vs `pass^k` 计算器 |
+| 08 | [多 Agent 协作与人机协同](https://kakarotlab.pages.dev/blog/multi-agent-hitl/) | `MultiAgentLab` | 拆分四象限、Router/Supervisor/Subagent、版本强制线防 TOCTOU、Checkpoint 唤醒 |
+
+### 2. 源码拆解专栏（`/blog/#source` · 持续连载）
+
+| 序号 | 精读笔记 | 配套交互实验台 | 核心覆盖 |
+|---:|---|---|---|
+| 01 | [从框架到 Harness：拆解 4 大开源 Agent 运行时源码](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) | `HarnessLab` | L1 框架（Spring AI / LangGraph）≠ L2 Harness（DeepSeek `dsh` / OpenAI `codex-rs` / Claude Agent SDK / Gemini CLI）≠ L3 托管平台 |
+
+### 3. Transformer 底层基础全 6 篇（`/blog/#history`）
+
+| 序号 | 精读笔记 | 配套交互实验台 |
+|---:|---|---|
+| 01 | [Transformer 到底解决了什么问题](https://kakarotlab.pages.dev/blog/transformer-what-problem/) | 6 步动画讲解 |
+| 02 | [注意力分数：Q、K、V](https://kakarotlab.pages.dev/blog/attention-qkv/) | `AttentionLab`（点积与 Softmax 滑块） |
+| 03 | [多头注意力](https://kakarotlab.pages.dev/blog/multi-head-attention/) | `HeadsLab`（单头 vs 三头分工对比） |
+| 04 | [位置编码与 RoPE](https://kakarotlab.pages.dev/blog/positional-encoding/) | `ClockLab` + `RopeLab`（正弦钟面 & 旋转夹角） |
+| 05 | [残差、层归一化与 FFN](https://kakarotlab.pages.dev/blog/transformer-layer/) | `NormLab`（分布稳定实验） |
+| 06 | [GPT 解码器与预测下一个词](https://kakarotlab.pages.dev/blog/gpt-decoder/) | `SampleLab`（温度与 Top-K 抽签） |
+
+### 4. 更多互动模块
+
+- **🃏 [Agent 面试闪卡道场](/cards/)**：24 张高频闪卡，覆盖工具协议、上下文缓存、ReAct 运行时、Workflow 与 HITL、Eval、RAG、**沙箱与 Prompt Injection 防御**、**Harness 源码**、**TTFT/TPOT 与微调边界**、**SSE / 并发锁 / K8s 排障**。
+- **🧭 [系统学习地图](/map/)**：按专栏串联全部笔记，本地自动统计已读进度与 Quiz 成绩。
+- **🧪 [AI 时代编程风格测试](/coder-style/)**：20 道情景题测出你的 16 种编程人格。
+- **📰 [AI 日报 & Codex 重置监控](/daily/)**：实时拉取 [AIHOT](https://aihot.news) 精选动态与月历重置记录。
+
+---
+
+## 🚀 本地运行与部署
+
+环境要求：**Node.js 22**（仓库根目录已通过 `.node-version` 固定）。
 
 ```bash
+git clone https://github.com/Zhangs-11/kakarot-index.git
+cd kakarot-index
 npm install
+npm run dev      # 启动本地开发预览 http://localhost:4321
+npm run build    # 构建纯静态产物到 dist/（可直接部署 Cloudflare Pages / Vercel / GitHub Pages）
 ```
 
-本地预览（会显示草稿），浏览器打开终端里给出的地址，一般是 http://localhost:4321 ：
+<details>
+<summary><strong>🛠️ 开发者维护与二次扩展说明（点击展开）</strong></summary>
 
+### 1. 新增一篇交互式笔记
+在 `src/content/blog/` 下新建 `.mdx` 文件（`column` 可选 `history` / `agent` / `source` / `brief`），正文可直接免 import 使用内置学习组件：
+- `<Explainer name="xxx" />`：对应 `src/data/explainers/<name>.js`（并在 `src/data/explainers/index.js` 注册）
+- `<Think q="...">...</Think>` / `<Confusing q="...">...</Confusing>`
+- `<Quiz q="..." options={[...]} answer={0}>解析</Quiz>`
+- `<ToolCallLab />` 等 15 个实验台组件位于 `src/components/learn/`，并在 `src/pages/blog/[id].astro` 注册
+
+### 2. 新增面试闪卡
+直接编辑 `src/data/interview-cards.js`，`/cards/` 3D 闪卡道场、全站 `⌘K` 随机面试题与 `/search-index.json` 会在构建期自动同步。
+
+### 3. 生成微信/社交 OG 分享图
+新增笔记后运行：
 ```bash
-npm run dev
+python3 work/render-og-posts.py
 ```
+会自动为缺失封面的文章在 `public/og/blog/` 生成 1200×630 分享卡片图。
 
-`public/_headers` 让浏览器长期缓存 `/_astro/` 下的样式、脚本和字体。这些文件名里带内容指纹，内容变了文件名也会变，所以不会看到旧版本。
+### 4. 静态缓存策略
+`public/_headers` 为 `/_astro/*` 带内容指纹的静态资源启用长期不可变缓存，HTML 页面保持即时更新。
 
-源码在 GitHub 仓库 https://github.com/Zhangs-11/kakarot-index 。
+</details>
 
-## 写一篇文章
-
-在 `src/content/blog/` 下新建一个 `.md` 文件。文件名就是网址，例如 `agent-memory.md` 对应 `/blog/agent-memory/`，文件名建议用英文和连字符。文件开头写这几行：
-
-```markdown
----
-title: 文章标题
-description: 一句话介绍，会显示在列表和分享卡片里
-pubDate: 2026-10-10
-tags: [Agent, MCP]
-column: agent
-order: 1
-draft: false
 ---
 
-正文从这里开始，直接写 Markdown。
-```
+## 🤝 交流与支持
 
-`column` 是文章所属的栏目，必须填，可以填的值有四个：`history`（AI 发展史）、`agent`（Agent 原理）、`source`（源码拆解）、`brief`（新技术速览）。栏目的名称和介绍在 `src/data/columns.js` 里改。`order` 是文章在栏目里的序号，可以不填。填了序号的文章，文末会自动显示同一栏目下一篇的链接；下一篇还没发布时，可以加一行 `next: 下一篇的标题`，文末显示「下一篇 · 撰写中」。
+如果这些交互实验台、源码拆解或 3D 面试闪卡帮你在学习或面试中省了时间，欢迎点一颗 **⭐ Star** 支持一下！也欢迎提 Issue / PR 一起补充更多交互实验或开源 Agent Harness 拆解。
 
-`draft: true` 表示草稿，只在 `npm run dev` 时能看到，部署后不会出现。`src/content/blog/example-post.md` 是一篇示例，里面演示了标题、列表、引用、代码块、图片和链接的写法。
-
-文章里的图片放到 `public/images/`，正文里用 `![图片说明](/images/文件名.png)` 引用。
-
-文章开头的字数和阅读时间、列表页和学习地图（`/map/`）里的阅读时间都是自动算的，按每分钟 400 字估。学习地图把每个栏目的文章按 `order` 排成一条线，最后一篇的 `next` 显示为「撰写中」。
-
-每篇文章分享到微信时用自己的卡片图，发布新文章后运行一次 `python3 work/render-og-posts.py`，会把缺少的卡片生成到 `public/og/blog/`（加 `--all` 全部重新生成）。卡片模板是 `work/og-post.html`。没有卡片的文章用全站默认的 `og.png`。
-
-文章页在宽屏上分三栏：左边是按二级标题生成的目录，中间是正文，右边是要点和术语；手机上目录收成底部的按钮。右栏的内容写在文章开头：
-
-```yaml
-takeaways:
-  - 读完能知道的一件事
-terms:
-  - term: 术语
-    desc: 一句话解释
-```
-
-要用交互组件时，把文章写成 `.mdx`，正文里直接写组件，不用 import。组件在 `src/components/learn/`：
-
-```mdx
-<Think q="先抛给读者的问题">
-
-点开后显示的答案。
-
-</Think>
-
-<Confusing q="读者容易卡住的疑问">
-
-对这个疑问的解释。
-
-</Confusing>
-
-<Quiz q="题目" options={['选项 A', '选项 B', '选项 C']} answer={1}>
-
-选完后显示的解析。answer 是正确选项的序号，从 0 开始。
-
-</Quiz>
-
-<AttentionLab />
-```
-
-`AttentionLab` 是注意力实验台，读者拖动滑块看点积、softmax 和加权求和怎么变；`<HeadsLab />` 是多头实验台，读者切换一个头和三个头，看能不能分清谁借给谁；`<ClockLab />` 是位置编码的钟面实验台，拖动座位号看四个钟的读数；`<RopeLab />` 是 RoPE 实验台，拖动两个座位号看箭头的夹角。新的交互图照它的写法加进 `src/components/learn/`，再在 `src/pages/blog/[id].astro` 的 `components` 里登记。
-
-`<Explainer name="positional-encoding" />` 是动画讲解播放器：一步一段 SVG 动画加一句旁白，读者可以播放、暂停、前后跳步、点章节重看，还能打开浏览器自带的朗读。每篇文章的讲解脚本放在 `src/data/explainers/<文章文件名>.js`，写好后在 `src/data/explainers/index.js` 里登记一行，文章里就能用 `name` 引用。脚本里每一步有 `title`（章节名）、`duration`（毫秒）、`caption`（旁白）和 `svg`（舞台 480 × 300 的 SVG 内容），动画用 `in`（淡入）、`pop`（弹出）、`grow`（从左长出）、`draw`（描线）、`turn`（旋转，配合 `--from`、`--to`）、`fly`（移动，配合 `--dx`、`--dy`）、`fade`（变暗）几个类，`--d` 是延迟秒数。常用的画法（词块、注意力条、数字格、钟面、箭头、卡片、✓ ✕ 行）在 `src/data/explainers/draw.js` 里，新脚本照已有的四个文件写。四篇文章都已配了讲解。.mdx 正文里的 `{`、`}` 和 `<` 有特殊含义，要当普通文字写时用反斜杠转义。
-
-## AI 日报
-
-`/daily/` 页面不用维护：访客打开时，浏览器直接从 [AIHOT](https://aihot.news) 读取最新一期日报的导读和最近 7 天的编辑精选，按发布时间排成时间线，可以按分类筛选，本站不保存任何内容。AIHOT 每天北京时间 08:00 发布新一期日报。页面在 `src/pages/daily.astro`，读取和显示的逻辑在 `src/scripts/daily.js`。
-
-AIHOT 的使用规则见 https://aihot.news/terms ：个人非商业使用免费，对外商业用途或公开镜像需要书面授权。AIHOT 会拦截无头浏览器，用 Playwright 测这个页面时要在虚拟显示器里开有界面的浏览器（`xvfb-run`），不能改 User-Agent。
-
-## Codex 重置监控
-
-AI 日报页可进入 `/daily/codex-resets/`，通过月历查看 Tibo 的公开预告和历史确认记录，可切换月份、返回本月、点选日期查看原帖。已确认记录优先按核实日期归档，其次按确认帖日期；未确认记录按预告日期归档，日历标记不代表精确到账时间。浏览器直接读取 AIHOT 的完整历史接口 `/api/v1/codex-resets`，每 10 分钟通过 ETag 条件请求检查更新，更正和撤回随完整快照更新。当前浏览器通过 localStorage 保存最后成功的快照、ETag 和下次请求时间；再次打开先展示保存的记录，刷新页面也遵守已收到的 Retry-After。首次访问没有缓存时仍需联网读取，本站服务器不保存或转发记录，也不监控个人额度。读取失败时明确提示，已有记录保留并标注更新失败。页面在 `src/pages/daily/codex-resets.astro`，逻辑在 `src/scripts/codex-resets.js`，专用样式在 `src/styles/codex-resets.css`。
-
-## 添加作品
-
-编辑 `src/content/works.yaml`，照着已有的条目加一项。`category` 决定放进哪一类：`tools` 是开发工具，`skills` 是 Agent Skills，`lab` 是互动作品，`services` 是作品与服务。`order` 决定同一类里的先后，越小越靠前。`url` 可以是外部链接，也可以是站内地址（如 `/preschool`）。
-
-## 其他页面改哪里
-
-| 页面 | 文件 |
-|---|---|
-| 首页 | `src/pages/index.astro` |
-| AI 日报 | `src/pages/daily.astro`、`src/scripts/daily.js` |
-| 编程风格测试（题目、类型文案） | `src/pages/coder-style.astro`、`src/data/coder-style.js`、`src/scripts/coder-style.js` |
-| 关于 | `src/pages/about.astro` |
-| 商业合作 | `src/pages/collab.astro` |
-| 404 页面 | `src/pages/404.astro` |
-| 联系方式（邮箱、公众号、微信二维码） | `src/components/Contact.astro` |
-| 顶部导航 | `src/components/Header.astro` |
-| 页脚（含不蒜子访问统计） | `src/components/Footer.astro` |
-| 幼儿园教案案例页 | `public/preschool.html` |
-
-首页和联系区的样式在 `src/styles/site.css`，子页面和文章排版在 `src/styles/pages.css`。
-
-## 分享预览图
-
-首页和大多数页面的分享卡片用的是 `public/og.png`，由 `work/og-card.html` 生成。编程风格测试页用的是 `public/og-coder-style.png`，由 `work/og-coder-style.html` 生成。改了模板后运行 `python3 work/render-og.py` 重新生成（需要安装 Python 版 Playwright）。
-
-## 换域名
-
-改 `astro.config.mjs` 里的两处网址（`site` 和站点地图里的案例页），再改 `public/robots.txt` 里的站点地图地址。
+- 个人主页：https://kakarotlab.pages.dev/
+- 公众号：**卡卡罗特学AI**
+- Agent Skills 合集：[Zhangs-11/zs-skills](https://github.com/Zhangs-11/zs-skills)

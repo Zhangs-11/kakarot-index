@@ -6,7 +6,7 @@ const sphere = readFileSync('public/four-stars.svg', 'utf8');
 const picks = [
   { name: 'Codex Draft Inbox', href: '/works/#inbox', description: '在 Mac 菜单栏里找回草稿，接着上一次的会话写代码。' },
   { name: 'AI 日报推送到飞书', href: 'https://github.com/Zhangs-11/ai-daily-feishu', description: '每天早上九点把 AIHOT 日报发到飞书，周一补上周末的消息。' },
-  { name: 'AI 原理游乐场', href: '/labs/', description: '拖动滑块，看看模型在关注哪个词。这里有 11 个可以动手试的实验。' },
+  { name: 'AI 原理游乐场', href: '/labs/', description: '15 张漫画实验卡带 + 24 张 3D 面试闪卡，亲手调参看懂 Agent 与 Transformer 原理。' },
 ];
 ---
 <section class="cover" aria-label="个人介绍">
@@ -19,13 +19,13 @@ const picks = [
     <div class="byline">
       <p class="greeting">
         <svg viewBox="0 0 33 32" aria-hidden="true"><path d="m0 13 4-6 15 16zm15-11 6-2 2 19zm14 5 4 3-6 10z"/></svg>
-        你好，我是Kakarot <span>AI AGENT DEVELOPER</span>
+        你好，我是 Kakarot <span>AI AGENT DEVELOPER</span>
       </p>
       <h1 aria-label="Kakarot"><span class="lettering" aria-hidden="true">{[...'KAKAROT.'].map((ch,i)=><i style={'--i:'+i}>{ch}</i>)}</span></h1>
-      <p class="motto">把好奇心，<strong>做成能用的东西<svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true">
+      <p class="motto">把 Agent 原理，<strong>做成能跑通的系统<svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 7Q89 -2 241 4l-13 2 22 2-38 1 24 3Q129 6 31 14l9-3-32 3 7-3L0 12l12-3Z"/>
       </svg></strong>。</p>
-      <p class="bio">我给 Codex 和 Claude Code 做日常工具，也把自己学懂的 AI 原理写成可以动手试的教程。</p>
+      <p class="bio">专注企业级 AI Agent 运行时与工程落地：拆解主流开源 Harness 源码，打磨可复用的 Agent Skills，也把底层原理做成能直接动手调参的交互实验台与 3D 闪卡。</p>
       <div class="cover-links">
         <a href="#work" class="explore">探索我的作品
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l15 15M5 20h14V6"/></svg>

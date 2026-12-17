@@ -17,7 +17,7 @@ export async function GET() {
     { kind: '页面', title: 'AI 日报', desc: '每日精选 AI 行业与技术动态时间线', url: '/daily/', keywords: 'daily news 日报 aihot' },
     { kind: '页面', title: '编程风格测试', desc: '20 道情景题测出你在 AI 时代的 16 种编程人格', url: '/coder-style/', keywords: 'coder style 测试 风格' },
     { kind: '页面', title: '作品与 Skills', desc: '开发工具、可复用 Agent Skills 与互动作品', url: '/works/', keywords: 'works tools skills 作品' },
-    { kind: '页面', title: '关于 Kakarot', desc: 'AI Agent 开发者名片、技术栈、111 个已合并开源 PR', url: '/about/', keywords: 'about 简历 关于 Kakarot' },
+    { kind: '页面', title: '关于 Kakarot', desc: 'AI Agent 开发者名片、技术栈、111 个已合并开源 PR', url: '/about/', keywords: 'about 简历 关于 kakarot' },
     { kind: '页面', title: '商业合作', desc: '交流与合作方式', url: '/collab/', keywords: 'collab 合作' },
   ];
 

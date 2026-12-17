@@ -12,6 +12,7 @@ import reactLoop from './react-loop.js';
 import planningWorkflow from './planning-workflow.js';
 import agentEval from './agent-eval.js';
 import multiAgentHitl from './multi-agent-hitl.js';
+import agentHarnessAnatomy from './agent-harness-anatomy.js';
 
 // 动画讲解：文章里写 <Explainer name="..." />，name 对应这里的键
 export const explainers = {
@@ -29,4 +30,5 @@ export const explainers = {
   'planning-workflow': planningWorkflow,
   'agent-eval': agentEval,
   'multi-agent-hitl': multiAgentHitl,
+  'agent-harness-anatomy': agentHarnessAnatomy,
 };

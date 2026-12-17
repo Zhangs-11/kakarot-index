@@ -10,7 +10,7 @@ export async function GET() {
 
   const pages = [
     { kind: '页面', title: '首页', desc: 'Kakarot Index · 个人项目、Agent 轨迹终端与最近笔记', url: '/', keywords: 'home index 首页' },
-    { kind: '页面', title: 'AI 原理游乐场（14 个交互实验台）', desc: '直接动手玩 Attention、RoPE、采样、Tool Calling、MCP 权限过滤、RAG 切块、上下文桌面、ReAct 守卫、Workflow 选型、Agent Eval 与多 Agent 强制线审批', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场' },
+    { kind: '页面', title: 'AI 原理游乐场（15 个交互实验台）', desc: '直接动手玩 Attention、RoPE、采样、Tool Calling、MCP 权限过滤、RAG 切块、上下文桌面、ReAct 守卫、Workflow 选型、Agent Eval、多 Agent 审批与 Harness 源码横评', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场' },
     { kind: '页面', title: 'Agent 面试闪卡与 3 句口播库', desc: '交互式 Anki 间隔复习闪卡 + 考前 3 分钟口播速览，支持红绿灯错题标记', url: '/cards/', keywords: 'cards interview flashcard 面试 闪卡 口播 错题 复习' },
     { kind: '页面', title: '系统学习地图', desc: '从 Transformer 到 Agent 原理的可视化学习路径与本地进度打卡', url: '/map/', keywords: 'map 地图 路径 进度' },
     { kind: '页面', title: '全部技术笔记', desc: 'AI 发展史、Agent 原理、源码拆解与新技术速览', url: '/blog/', keywords: 'blog notes 笔记 文章' },
@@ -30,6 +30,7 @@ export async function GET() {
     { kind: '实验台', title: 'Workflow vs Agent 架构选型台', desc: '在 4 个真实业务场景中切换纯 Workflow、纯 Agent 与混合编排，对比可控性、灵活性与成本', url: '/labs/#lab-workflow-agent', keywords: 'workflow agent planning reflection 混合编排 架构选型' },
     { kind: '实验台', title: 'Agent Eval 可靠性与分层裁判实验台', desc: '调节单次成功率对比 pass@k 与 pass^k，并在真实陷阱 Case 下比较不同裁判方式', url: '/labs/#lab-eval', keywords: 'eval judge pass@k pass^k rubric 可观测性 评测' },
     { kind: '实验台', title: '多 Agent 拓扑与人机强制线审批沙盒', desc: '在 4 个业务场景中对比单 Agent、Router、Subagent 与 Supervisor，并演练需求升版 v2 时的 TOCTOU 强制线拦截', url: '/labs/#lab-multi-agent', keywords: 'multi-agent subagent handoff router supervisor hitl toctou checkpoint 审批 强制线' },
+    { kind: '实验台', title: '6 维开源 Harness 源码横评与三层架构选型台', desc: '横向对比 DeepSeek dsh、OpenAI Codex、Claude Agent SDK、Gemini CLI、LangGraph/Spring AI 与企业托管平台', url: '/labs/#lab-harness', keywords: 'harness deepseek dsh codex claude gemini langgraph spring ai 源码拆解 三层架构' },
     { kind: '实验台', title: '注意力权重实验台（AttentionLab）', desc: '拖动滑块看点积、softmax 和加权求和怎么变化', url: '/labs/#lab-attention', keywords: 'attention qkv 注意力 softmax' },
     { kind: '实验台', title: '多头注意力实验台（HeadsLab）', desc: '切换单头与三头注意力，看模型怎么同时看清多层关系', url: '/labs/#lab-heads', keywords: 'multi-head 多头注意力' },
     { kind: '实验台', title: '位置编码钟面实验台（ClockLab）', desc: '拖动座位号，看不同频率的正弦余弦指针怎么唯一标记位置', url: '/labs/#lab-clock', keywords: 'positional encoding 位置编码 钟面' },

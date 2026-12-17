@@ -1,0 +1,247 @@
+---
+// Harness 源码横评与三层架构选型实验台
+const dimensions = [
+  {
+    id: 'arch',
+    label: '1. 总体架构',
+    rows: [
+      { name: 'DeepSeek Harness (dsh)', badge: 'L2 · 微内核', tone: 'lime', detail: '基于 Cordis 插件微内核，模型、工具、会话日志甚至 agent-loop 主循环本身全可按配置热替换。' },
+      { name: 'OpenAI Codex (codex-rs)', badge: 'L2 · 端核分离', tone: 'violet', detail: '纯 Rust 写核心引擎（core）与常驻服务（app-server），经 JSON-RPC 2.0 同时驱动 CLI、IDE 与 Web。' },
+      { name: 'Claude Agent SDK', badge: 'L2 · 薄循环', tone: 'amber', detail: '极简 query() 入口 + 内置 CLI 运行时，核心赌注是给模型一台带 Bash/文件读写的电脑加 10 个硬 Hook。' },
+      { name: 'Gemini CLI', badge: 'L2 · 服务堆叠', tone: 'orange', detail: '传统 TypeScript 多 Service 工程结构，除 MCP 外额外接入 A2A 远端协作协议，但早期编排与工具耦合偏脆。' },
+      { name: 'LangGraph / Spring AI', badge: 'L1 · 开发框架', tone: 'dim', detail: '不属于整车 Harness，而是写业务的代码积木：LangGraph 提供 Pregel 状态图引擎，Spring AI 无缝接入 Java 生态。' },
+      { name: '企业多租户托管平台', badge: 'L3 · 云端平台', tone: 'lime', detail: '面向非技术业务方，在 Harness 之上补齐云端沙箱池、组织隔离、跨仓权限、实时计费与交付观测。' },
+    ],
+  },
+  {
+    id: 'context',
+    label: '2. 长对话与上下文控长',
+    rows: [
+      { name: 'DeepSeek Harness (dsh)', badge: '三层防爆', tone: 'lime', detail: '① spill/ 入桌前把超大工具输出落盘只留预览；② 修剪旧工具输出/超额图片降级；③ 高水位自动摘要 + /compact。' },
+      { name: 'OpenAI Codex (codex-rs)', badge: '保缓存 + 留原话', tone: 'violet', detail: '支持本地+远程双压缩；compact.rs 专门用 split_prefix_updates 把静态前缀钉在最前保 Prompt Cache，并保留最多 2w Token 用户原话。' },
+      { name: 'Claude Agent SDK', badge: '文件外挂 + 钩子', tone: 'amber', detail: '用 Grep/文件按需读取减少上桌体积；提供 exclude_dynamic_sections 保缓存，自动压缩前触发 PreCompact 钩子先归档原文。' },
+      { name: 'Gemini CLI', badge: '大窗粗压缩', tone: 'orange', detail: '依赖 1M 大上下文，早期压缩机制打磨不足、易压丢关键约束，常被吐槽“一压缩就失忆”。' },
+      { name: 'LangGraph / Spring AI', badge: '显式可编程', tone: 'dim', detail: '不替你黑盒压缩，把消息历史作为 State 频道或 Advisor 链，由业务代码显式裁剪或挂载摘要节点。' },
+      { name: '企业多租户托管平台', badge: '折叠 + 渐进披露', tone: 'lime', detail: '两阶段折叠历史工具入参回包 + 大工具组按需 tool_search 渐进披露（已提交 Schema 只增不减以稳住 Prompt Cache）。' },
+    ],
+  },
+  {
+    id: 'tools',
+    label: '3. 工具、守卫与安全',
+    rows: [
+      { name: 'DeepSeek Harness (dsh)', badge: 'Native + PTC', tone: 'lime', detail: '并列常规 JSON 调用与 tool-registry-ptc（写小段代码一次批量调工具）；独立 guard/ 插件做重复提醒与超时熔断。' },
+      { name: 'OpenAI Codex (codex-rs)', badge: 'Fail-Closed 检查点', tone: 'violet', detail: 'requirements.toml 支持不可绕过的人类强制检查点，无客户端在线直接拒绝执行；文件工具自带反符号链接越狱检查。' },
+      { name: 'Claude Agent SDK', badge: 'PreToolUse 硬拦', tone: 'amber', detail: '严格拆开 tools（可见）与 allowed_tools（免审）；6 档权限模式 + PreToolUse 钩子最高优先级硬拦并可当场改写入参。' },
+      { name: 'Gemini CLI', badge: '三层循环易误杀', tone: 'orange', detail: 'loopDetectionService 用 SHA-256 + 字符切片 + LLM 裁判三层抓循环，但易误杀正常批处理；早期 edit.ts 替换匹配偏脆。' },
+      { name: 'LangGraph / Spring AI', badge: '节点策略 / AOP', tone: 'dim', detail: 'LangGraph 节点级挂 RetryPolicy / TimeoutPolicy / CachePolicy；Spring AI 用 @Tool 与 Advisor 切面拦截鉴权。' },
+      { name: '企业多租户托管平台', badge: '跨仓 ACL + 容错', tone: 'lime', detail: '厂商坏 Schema 预检自动摘除、同参熔断与病态复读纠偏、跨仓统一 MCP 权限过滤、慢工具前后台异步切换占位。' },
+    ],
+  },
+  {
+    id: 'subagent',
+    label: '4. 多 Agent 与 Subagent',
+    rows: [
+      { name: 'DeepSeek Harness (dsh)', badge: '跨生态委派总线', tone: 'lime', detail: 'ctx.subagents 同时支持进程内 spawn/fork，甚至能直接把 Codex、Claude Code 或 ACP 协议代理当子 Agent 调度。' },
+      { name: 'OpenAI Codex (codex-rs)', badge: '洗前缀 + 防套娃', tone: 'violet', detail: 'LocalAgentControl 管理子线程树，Fork 时专门调用 sanitize_agent_fork_prefix 清洗父指令，并硬卡派生深度上限防套娃。' },
+      { name: 'Claude Agent SDK', badge: '干净窗口隔离', tone: 'amber', detail: 'AgentDefinition 默认开全新干净上下文不继承父级废话，独立配最小工具集、小模型与 effort 思考深度，Hook 带 agent_id。' },
+      { name: 'Gemini CLI', badge: '内置分身 + A2A', tone: 'orange', detail: '内置 codebase-investigator 等专职本地子 Agent，同时经 A2A 协议支持调用远端协作 Agent。' },
+      { name: 'LangGraph / Spring AI', badge: 'Send 扇出 / 子图', tone: 'dim', detail: 'LangGraph 用 Send(node, arg) 动态并发扇出、Command(goto) 移交、私有 State 子图隔离。' },
+      { name: '企业多租户托管平台', badge: '分层 + 快照重鉴权', tone: 'lime', detail: '按复杂度分规划/执行/快路径角色；子任务 Fork 拿到轻量工具快照时绝不直接信任，必须重新过一遍 ACL 校验。' },
+    ],
+  },
+];
+
+const scenarios = [
+  {
+    id: 'java-biz',
+    label: '场景 A：Java 后端接入现有微服务',
+    need: '团队主力是 Spring Cloud，需要把大模型接进现有订单/风控接口，复用已有的登录鉴权与事务体系。',
+    pick: 'L1 开发框架 → Spring AI（Java 原生）',
+    reason: '直接用 @Tool、ChatClient 和 Advisor 拦截链无缝揉进 Spring Boot，绝没必要为了接 AI 把整个 Java 服务重写成 Python 或硬套终端 CLI。',
+  },
+  {
+    id: 'approval-flow',
+    label: '场景 B：强合规多分支审批流',
+    need: '金融/财务后台流程，每一步分支必须可审计、可回放，高危节点暂停等审批几小时后继续跑。',
+    pick: 'L1 编排框架 → LangGraph（Pregel 状态机）',
+    reason: '显式 Node + Edge 锁死主干可控性，原生 Checkpointer 每步落库 + interrupt() 挂起释放内存，时间旅行回放审计极稳。',
+  },
+  {
+    id: 'harness-rnd',
+    label: '场景 C：自研循环实验与分叉 Eval',
+    need: 'AI 团队想频繁对比不同 Prompt/循环策略、支持从会话中间任意一步分叉重跑做评测。',
+    pick: 'L2 Agent Harness → DeepSeek Harness (dsh)',
+    reason: 'Cordis 微内核让主循环都能热插拔替换，只追加 Session Log 天生支持任意节点 fork 回放，还自带 spill 外溢与 PTC 工具调用。',
+  },
+  {
+    id: 'enterprise-saas',
+    label: '场景 D：给非技术业务团队交付云端应用',
+    need: '产品/运营打开浏览器提需求，直接产出可交互网页、报告或定时自动运行的业务应用，按量计费且千人隔离。',
+    pick: 'L3 企业级多租户托管平台',
+    reason: '个人编码 CLI 与开源毛坯底座都不提供云端 gVisor 沙箱池、组织级权限隔离、实时付费确认与页面可见内容 Eval 闭环，必须在平台层整体构建。',
+  },
+];
+---
+<figure class="lab harness-lab" data-dims={JSON.stringify(dimensions)} data-scenes={JSON.stringify(scenarios)}>
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>6 维源码 X 光横评台 + 三层架构选型诊断器</strong>
+  </figcaption>
+
+  <div class="hl-block">
+    <p class="hl-sub">Part A · 切换核心工程切面，横向透视 4 大开源 Harness 与 L1 框架 / L3 托管平台的真实代码做法</p>
+    <div class="heads-switch" role="group" aria-label="选择源码对比维度">
+      {dimensions.map((d, i) => (
+        <button type="button" data-hl-dim={d.id} aria-pressed={i === 0 ? 'true' : 'false'}>{d.label}</button>
+      ))}
+    </div>
+    <div class="hl-grid" data-hl-grid></div>
+  </div>
+
+  <div class="hl-block">
+    <p class="hl-sub">Part B · 先分清你在哪一层！选一个真实业务需求，看该选 L1 框架、L2 Harness 还是 L3 托管平台</p>
+    <div class="heads-switch" role="group" aria-label="选择业务需求场景">
+      {scenarios.map((s, i) => (
+        <button type="button" data-hl-scene={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>
+      ))}
+    </div>
+    <div class="hl-scene-card" data-hl-scene-card></div>
+  </div>
+</figure>
+
+<style>
+  .hl-block {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .hl-sub {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+  }
+  .hl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .hl-grid :global(.hl-card) {
+    padding: 13px 15px;
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--ink-3);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .hl-grid :global(.hl-card[data-tone='lime']) { border-left-color: var(--lime); }
+  .hl-grid :global(.hl-card[data-tone='violet']) { border-left-color: var(--violet); }
+  .hl-grid :global(.hl-card[data-tone='amber']) { border-left-color: var(--amber); }
+  .hl-grid :global(.hl-card[data-tone='orange']) { border-left-color: var(--orange); }
+  .hl-grid :global(.hl-card-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .hl-grid :global(.hl-card strong) {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .hl-grid :global(.hl-badge) {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .hl-grid :global(.hl-card p) {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  .hl-scene-card {
+    margin-top: 12px;
+    padding: 15px 17px;
+    border: 1.5px solid color-mix(in srgb, var(--lime) 45%, var(--line));
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--lime) 7%, var(--surface));
+  }
+  .hl-scene-card :global(.hl-need) {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .hl-scene-card :global(.hl-pick) {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    color: var(--lime);
+  }
+  .hl-scene-card :global(.hl-reason) {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  @media (max-width: 700px) {
+    .hl-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.harness-lab').forEach(root => {
+    const dims = JSON.parse(root.dataset.dims || '[]');
+    const scenes = JSON.parse(root.dataset.scenes || '[]');
+    const gridEl = root.querySelector('[data-hl-grid]')!;
+    const sceneEl = root.querySelector('[data-hl-scene-card]')!;
+
+    const dimBtns = root.querySelectorAll<HTMLButtonElement>('[data-hl-dim]');
+    const sceneBtns = root.querySelectorAll<HTMLButtonElement>('[data-hl-scene]');
+
+    function renderDim(id: string) {
+      const d = dims.find((x: any) => x.id === id) || dims[0];
+      if (!d) return;
+      gridEl.innerHTML = d.rows.map((r: any) => `
+        <article class="hl-card" data-tone="${r.tone}">
+          <div class="hl-card-top">
+            <strong>${r.name}</strong>
+            <span class="hl-badge">${r.badge}</span>
+          </div>
+          <p>${r.detail}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderScene(id: string) {
+      const s = scenes.find((x: any) => x.id === id) || scenes[0];
+      if (!s) return;
+      sceneEl.innerHTML = `
+        <p class="hl-need"><strong>业务诉求：</strong>${s.need}</p>
+        <strong class="hl-pick">推荐定位：${s.pick}</strong>
+        <p class="hl-reason">${s.reason}</p>
+      `;
+    }
+
+    dimBtns.forEach(btn => btn.addEventListener('click', () => {
+      dimBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderDim(btn.dataset.hlDim || 'arch');
+    }));
+    sceneBtns.forEach(btn => btn.addEventListener('click', () => {
+      sceneBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderScene(btn.dataset.hlScene || 'java-biz');
+    }));
+
+    renderDim(dims[0]?.id || 'arch');
+    renderScene(scenes[0]?.id || 'java-biz');
+  });
+</script>

@@ -16,15 +16,24 @@ const interviewQuestions = [...interviewCards]
   <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="全站命令面板">
     <div class="cmd-head">
       <span class="cmd-prompt">❯</span>
+      <span class="cmd-scope-slot" data-cmd-scope-slot></span>
       <input
         type="text"
         class="cmd-input"
-        placeholder="搜笔记、术语、实验台、作品，或选下方快捷指令……"
+        placeholder="输入关键词，或用 lab: / card: / blog: / term: 筛选……"
         autocomplete="off"
         spellcheck="false"
         aria-label="搜索全站内容或输入命令"
       />
       <kbd class="cmd-esc">ESC</kbd>
+    </div>
+
+    <div class="cmd-scopes" role="group" aria-label="按范围快速筛选">
+      <button type="button" class="cmd-scope-pill" data-scope-pick="lab"><code>lab:</code>实验台</button>
+      <button type="button" class="cmd-scope-pill" data-scope-pick="card"><code>card:</code>闪卡</button>
+      <button type="button" class="cmd-scope-pill" data-scope-pick="blog"><code>blog:</code>笔记</button>
+      <button type="button" class="cmd-scope-pill" data-scope-pick="term"><code>term:</code>术语</button>
+      <button type="button" class="cmd-scope-pill" data-scope-pick="work"><code>work:</code>作品</button>
     </div>
 
     <div class="cmd-quiz-box" hidden data-cmd-quiz>
@@ -94,10 +103,84 @@ const interviewQuestions = [...interviewCards]
   .cmd-head {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
+    gap: 10px;
+    padding: 14px 18px;
     border-bottom: 1px solid var(--line);
   }
+  .cmd-scope-slot {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .cmd-scope-slot:empty { display: none; }
+  .cmd-scope-slot :global(.cmd-token-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--print) 55%, var(--line));
+    background: color-mix(in srgb, var(--print) 14%, var(--surface-2));
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    animation: token-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cmd-scope-slot :global(.cmd-token-chip[data-armed="true"]) {
+    background: var(--print);
+    color: #fffdf8;
+    border-color: var(--print);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--print) 35%, transparent);
+  }
+  .cmd-scope-slot :global(.cmd-token-x) {
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.72;
+    cursor: pointer;
+    padding: 0 1px;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .cmd-scope-slot :global(.cmd-token-x:hover) { opacity: 1; }
+  @keyframes token-pop {
+    from { opacity: 0; transform: scale(0.84); }
+    to { opacity: 1; transform: none; }
+  }
+  .cmd-scopes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+  }
+  .cmd-scope-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 11.5px/1.2 var(--cn);
+    cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cmd-scope-pill code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--print);
+  }
+  .cmd-scope-pill:hover,
+  .cmd-scope-pill[aria-pressed="true"] {
+    border-color: var(--print);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--print) 12%, var(--surface));
+  }
+  .cmd-scope-pill:active { transform: scale(0.95); }
   .cmd-prompt {
     color: var(--lime);
     font-family: var(--mono);
@@ -208,12 +291,24 @@ const interviewQuestions = [...interviewCards]
     border-radius: 12px;
     color: var(--ink);
     text-decoration: none;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, opacity 0.18s, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cmd-list.is-focused-query :global(li a[data-rank="rest"]) {
+    opacity: 0.72;
   }
   .cmd-list :global(li a:hover),
   .cmd-list :global(li a.active) {
+    opacity: 1 !important;
     background: var(--surface-2);
     border-color: color-mix(in srgb, var(--lime) 45%, var(--line));
+    transform: translateX(2px);
+  }
+  .cmd-list :global(mark) {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--print) 22%, transparent);
+    color: inherit;
+    font-weight: 700;
   }
   .cmd-list :global(.cmd-kind) {
     padding: 2px 8px;
@@ -251,6 +346,8 @@ const interviewQuestions = [...interviewCards]
   const backdrop = document.getElementById('cmd-palette');
   if (backdrop) {
     const input = backdrop.querySelector<HTMLInputElement>('.cmd-input')!;
+    const scopeSlot = backdrop.querySelector<HTMLElement>('[data-cmd-scope-slot]')!;
+    const scopePills = [...backdrop.querySelectorAll<HTMLButtonElement>('[data-scope-pick]')];
     const listEl = backdrop.querySelector<HTMLUListElement>('[data-cmd-list]')!;
     const metaEl = backdrop.querySelector<HTMLElement>('[data-cmd-meta]')!;
     const toastEl = backdrop.querySelector<HTMLElement>('[data-cmd-toast]')!;
@@ -262,11 +359,48 @@ const interviewQuestions = [...interviewCards]
     const questions: { q: string; a: string; url: string; label: string }[] = JSON.parse(backdrop.dataset.questions || '[]');
 
     type Item = { kind: string; title: string; desc: string; url: string; external?: boolean; keywords?: string };
+    type ScopeKey = 'lab' | 'card' | 'blog' | 'term' | 'work';
+    const SCOPES: Record<ScopeKey, { label: string; match: (item: Item) => boolean }> = {
+      lab: { label: 'lab:实验台', match: item => item.kind === '实验台' },
+      card: { label: 'card:闪卡', match: item => item.kind.includes('闪卡') },
+      blog: { label: 'blog:笔记', match: item => item.kind.startsWith('笔记') },
+      term: { label: 'term:术语', match: item => item.kind === '术语' },
+      work: { label: 'work:作品', match: item => item.kind === '作品' || item.kind === 'Skill' },
+    };
+
     let indexItems: Item[] | null = null;
     let activeIdx = 0;
     let quizIdx = -1;
+    let activeScope: ScopeKey | null = null;
+    let scopeArmed = false;
 
     const escapeHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const highlightText = (text: string, tokens: string[]) => {
+      let out = escapeHtml(text);
+      if (!tokens.length) return out;
+      const escapedTokens = tokens.filter(t => t.length >= 2 || /[\u4e00-\u9fff]/.test(t)).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!escapedTokens.length) return out;
+      const re = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
+      return out.replace(re, '<mark>$1</mark>');
+    };
+
+    const syncScopeUI = () => {
+      scopePills.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.scopePick === activeScope)));
+      if (!activeScope) {
+        scopeSlot.innerHTML = '';
+        scopeArmed = false;
+        return;
+      }
+      scopeSlot.innerHTML = `<span class="cmd-token-chip" data-armed="${scopeArmed}">${SCOPES[activeScope].label}<button type="button" class="cmd-token-x" data-scope-clear aria-label="清除筛选">×</button></span>`;
+    };
+
+    const setScope = (next: ScopeKey | null) => {
+      activeScope = next;
+      scopeArmed = false;
+      syncScopeUI();
+      renderList(input.value);
+      input.focus();
+    };
 
     const loadIndex = async () => {
       if (indexItems) return indexItems;
@@ -286,14 +420,17 @@ const interviewQuestions = [...interviewCards]
     };
 
     const renderList = (query: string) => {
-      const items = indexItems || [];
+      const allItems = indexItems || [];
+      const items = activeScope ? allItems.filter(SCOPES[activeScope].match) : allItems;
       const q = query.trim().toLowerCase();
+      const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
       let matched: Item[];
       if (!q) {
-        matched = items.slice(0, 10);
-        metaEl.textContent = `快捷直达 · 共收录 ${items.length} 条（笔记、术语、实验台与作品）`;
+        matched = items.slice(0, 12);
+        metaEl.textContent = activeScope
+          ? `${SCOPES[activeScope].label} · 共 ${items.length} 条，按退格可清除范围`
+          : `快捷直达 · 共收录 ${allItems.length} 条（试试输入 lab: / card: / blog:）`;
       } else {
-        const tokens = q.split(/\s+/).filter(Boolean);
         matched = items
           .map(item => {
             const hayTitle = item.title.toLowerCase();
@@ -312,19 +449,20 @@ const interviewQuestions = [...interviewCards]
         metaEl.textContent = matched.length ? `找到 ${matched.length} 条匹配结果` : '没有找到匹配项，试试 MCP、RAG、RoPE、上下文';
       }
 
+      listEl.classList.toggle('is-focused-query', tokens.length > 0 && matched.length > 3);
       activeIdx = 0;
       if (!matched.length) {
-        listEl.innerHTML = '<li class="cmd-empty">未找到相关内容，换个关键词试试。</li>';
+        listEl.innerHTML = '<li class="cmd-empty">未找到相关内容，换个关键词或清除范围标签试试。</li>';
         return;
       }
 
       listEl.innerHTML = matched.map((item, i) => `
         <li>
-          <a href="${escapeHtml(item.url)}"${item.external ? ' target="_blank" rel="noreferrer"' : ''}${i === 0 ? ' class="active"' : ''}>
+          <a href="${escapeHtml(item.url)}"${item.external ? ' target="_blank" rel="noreferrer"' : ''} data-rank="${i < 3 ? 'top' : 'rest'}"${i === 0 ? ' class="active"' : ''}>
             <span class="cmd-kind" data-kind="${escapeHtml(item.kind)}">${escapeHtml(item.kind)}</span>
             <span class="cmd-text">
-              <strong>${escapeHtml(item.title)}</strong>
-              <small>${escapeHtml(item.desc)}</small>
+              <strong>${highlightText(item.title, tokens)}</strong>
+              <small>${highlightText(item.desc, tokens)}</small>
             </span>
             <span class="cmd-arrow">${item.external ? '↗' : '↵'}</span>
           </a>
@@ -349,6 +487,9 @@ const interviewQuestions = [...interviewCards]
       backdrop.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       input.value = '';
+      activeScope = null;
+      scopeArmed = false;
+      syncScopeUI();
       quizBox.hidden = true;
       input.focus();
       await loadIndex();
@@ -411,10 +552,41 @@ const interviewQuestions = [...interviewCards]
           flash(`✓ 已切换为${next === 'light' ? '浅色' : '深色'}主题`);
         }
       }
+      if ((e.target as HTMLElement).closest('[data-scope-clear]')) { setScope(null); return; }
+      const scopeBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-scope-pick]');
+      if (scopeBtn) {
+        const key = scopeBtn.dataset.scopePick as ScopeKey;
+        setScope(activeScope === key ? null : key);
+        return;
+      }
       if ((e.target as HTMLElement).closest('[data-cmd-quiz-next]')) showQuiz();
       if ((e.target as HTMLElement).closest('.cmd-list a')) closePalette();
     });
 
-    input.addEventListener('input', () => renderList(input.value));
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && input.value === '' && activeScope) {
+        e.preventDefault();
+        if (scopeArmed) {
+          setScope(null);
+        } else {
+          scopeArmed = true;
+          syncScopeUI();
+        }
+      } else if (scopeArmed && e.key.length === 1) {
+        scopeArmed = false;
+        syncScopeUI();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      const m = input.value.match(/^(lab|card|blog|term|work)[:：]\s*(.*)$/i);
+      if (m) {
+        activeScope = m[1].toLowerCase() as ScopeKey;
+        scopeArmed = false;
+        input.value = m[2];
+        syncScopeUI();
+      }
+      renderList(input.value);
+    });
   }
 </script>

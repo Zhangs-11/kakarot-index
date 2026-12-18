@@ -1,5 +1,5 @@
 ---
-// 上下文窗口与记忆管理实验台：直观感受窗口爆满，并对比 4 种上下文压缩与记忆策略
+// 上下文窗口与记忆管理实验台：直观感受窗口爆满，并对比 4 种上下文压缩与记忆策略（附 Ghost Meter 残影余量动效）
 ---
 <figure class="lab ctx-lab">
   <figcaption class="lab-head">
@@ -17,14 +17,22 @@
   <div class="ctx-meter">
     <div class="ctx-meter-head">
       <span>当前上下文桌面占用</span>
-      <strong data-ctx-total>0 / 16,000 tokens</strong>
+      <span class="ctx-readout">
+        <em class="ctx-delta" data-ctx-delta aria-live="polite"></em>
+        <strong data-ctx-total>0 / 16,000 tokens</strong>
+      </span>
     </div>
-    <div class="ctx-bar" data-ctx-bar></div>
+    <div class="ctx-bar-wrap">
+      <div class="ctx-bar" data-ctx-bar></div>
+      <span class="ctx-ghost" data-ctx-ghost aria-hidden="true"></span>
+      <span class="ctx-limit" data-ctx-limit aria-hidden="true" title="16,000 tokens 上限">16k</span>
+    </div>
     <div class="ctx-legend">
       <span><i style="background:var(--violet)"></i>系统 + 工具</span>
       <span><i style="background:var(--lime)"></i>核心目标与约束</span>
       <span><i style="background:var(--amber)"></i>对话与摘要</span>
       <span><i style="background:var(--orange)"></i>原始工具日志</span>
+      <span class="ctx-legend-ghost"><i></i>刚释放的残影空间</span>
     </div>
   </div>
 
@@ -45,27 +53,116 @@
     <button type="button" data-ctx-add>+ 再塞一轮工具原始日志（+2,500 tokens）</button>
     <button type="button" data-ctx-reset>重置桌面</button>
   </div>
-  <p class="lab-note">先点两次「再塞一轮工具原始日志」把窗口撑爆，再依次切换上面四种策略，看「核心目标有没有丢」和「空间省了多少」。</p>
+  <p class="lab-note">先点两次「再塞一轮工具原始日志」把窗口撑爆，再切到「摘要压缩」或「短期窗口 + 长期外部存储」——留意进度条上短暂残留的斜纹残影，那就是一次折叠省出来的 Token 空间。</p>
 </figure>
 
 <style>
   .ctx-meter { margin-top: 16px; }
-  .ctx-meter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--ink-2); }
-  .ctx-meter-head strong { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+  .ctx-meter-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; color: var(--ink-2); }
+  .ctx-readout { display: inline-flex; align-items: baseline; gap: 8px; }
+  .ctx-meter-head strong { font-family: var(--mono); font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
   .ctx-meter-head strong.over { color: var(--orange); }
-  .ctx-bar {
-    display: flex;
-    height: 18px;
+  .ctx-delta {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateY(3px) scale(0.95);
+    transition: opacity 0.25s, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ctx-delta.is-freed {
+    opacity: 1;
+    transform: none;
+    color: var(--lime);
+    background: color-mix(in srgb, var(--lime) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--lime) 40%, transparent);
+  }
+  .ctx-delta.is-added {
+    opacity: 1;
+    transform: none;
+    color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--orange) 40%, transparent);
+  }
+
+  .ctx-bar-wrap {
+    position: relative;
+    height: 20px;
     margin-top: 8px;
-    border-radius: 8px;
+    border-radius: 9px;
     overflow: hidden;
     background: var(--surface-2);
     border: 1px solid var(--line);
   }
-  .ctx-bar :global(i) { display: block; height: 100%; transition: width 0.35s var(--ease); }
+  .ctx-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+  .ctx-bar :global(i) {
+    display: block;
+    height: 100%;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Ghost Meter：释放后的浅色斜纹残影层，短暂停留后向右回缩消散 */
+  .ctx-ghost {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    opacity: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      -55deg,
+      color-mix(in srgb, var(--lime) 34%, transparent) 0 6px,
+      color-mix(in srgb, var(--lime) 14%, transparent) 6px 12px
+    );
+    border-right: 2px solid color-mix(in srgb, var(--lime) 75%, transparent);
+    transition: width 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  }
+  .ctx-ghost.is-lingering {
+    opacity: 1;
+    transition: opacity 0.14s ease;
+  }
+  .ctx-ghost.is-draining {
+    opacity: 0.25;
+    transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+  }
+  .ctx-limit {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: left 0.35s var(--ease), opacity 0.25s;
+    font-size: 0;
+  }
+  .ctx-limit.is-visible {
+    opacity: 0.75;
+    box-shadow: 0 0 0 1px var(--bg);
+  }
+
   .ctx-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--ink-3); }
   .ctx-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .ctx-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+  .ctx-legend-ghost i {
+    background: repeating-linear-gradient(
+      -55deg,
+      color-mix(in srgb, var(--lime) 55%, transparent) 0 3px,
+      transparent 3px 6px
+    );
+    border: 1px solid color-mix(in srgb, var(--lime) 65%, transparent);
+  }
 
   .ctx-status {
     margin-top: 14px;
@@ -90,16 +187,44 @@
 <script>
   document.querySelectorAll<HTMLElement>('.ctx-lab').forEach(lab => {
     const LIMIT = 16000;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let strategy = 'raw';
     let extraLogs = 0;
+    let prevTotal = 0;
+    let prevPct = 0;
+    let ghostHoldTimer = 0;
+    let ghostClearTimer = 0;
+    let deltaTimer = 0;
+    let rafId = 0;
 
     const totalEl = lab.querySelector<HTMLElement>('[data-ctx-total]')!;
+    const deltaEl = lab.querySelector<HTMLElement>('[data-ctx-delta]')!;
     const barEl = lab.querySelector<HTMLElement>('[data-ctx-bar]')!;
+    const ghostEl = lab.querySelector<HTMLElement>('[data-ctx-ghost]')!;
+    const limitEl = lab.querySelector<HTMLElement>('[data-ctx-limit]')!;
     const statusEl = lab.querySelector<HTMLElement>('[data-ctx-status]')!;
     const keptEl = lab.querySelector<HTMLElement>('[data-ctx-kept]')!;
     const outsideEl = lab.querySelector<HTMLElement>('[data-ctx-outside]')!;
 
-    const render = () => {
+    const animateTotal = (from: number, to: number) => {
+      cancelAnimationFrame(rafId);
+      if (reduced || from === 0 || from === to) {
+        totalEl.textContent = `${to.toLocaleString()} / ${LIMIT.toLocaleString()} tokens`;
+        return;
+      }
+      const start = performance.now();
+      const duration = 380;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = Math.round(from + (to - from) * eased);
+        totalEl.textContent = `${cur.toLocaleString()} / ${LIMIT.toLocaleString()} tokens`;
+        if (t < 1) rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const render = (isInitial = false) => {
       const sysTools = 4000;
       const goal = 800;
       const chats = 3200;
@@ -168,10 +293,63 @@
         outside = ['外部数据库 / 文件：历史会话结论与用户偏好（跨会话持久保存）', '外部对象存储：原始日志与产物文件（附 ID，需要时可再查）'];
       }
 
-      totalEl.textContent = `${total.toLocaleString()} / ${LIMIT.toLocaleString()} tokens`;
-      totalEl.classList.toggle('over', total > LIMIT);
       const denom = Math.max(LIMIT, total);
-      barEl.innerHTML = segs.map(s => `<i style="width:${(s.val / denom) * 100}%;background:${s.color}"></i>`).join('');
+      const nextPct = Math.min(100, (total / denom) * 100);
+      const diff = total - prevTotal;
+
+      // Ghost Meter 残影余量：占用骤降时，旧宽度先作为斜纹残影停留，再平滑流走
+      clearTimeout(ghostHoldTimer);
+      clearTimeout(ghostClearTimer);
+      clearTimeout(deltaTimer);
+      if (!isInitial && diff < 0 && !reduced) {
+        const ghostPct = Math.max(prevPct, Math.min(100, (prevTotal / denom) * 100));
+        ghostEl.classList.remove('is-draining');
+        ghostEl.style.width = `${ghostPct}%`;
+        ghostEl.classList.add('is-lingering');
+        ghostHoldTimer = window.setTimeout(() => {
+          ghostEl.classList.remove('is-lingering');
+          ghostEl.classList.add('is-draining');
+          ghostEl.style.width = `${nextPct}%`;
+        }, 780);
+        ghostClearTimer = window.setTimeout(() => {
+          ghostEl.classList.remove('is-draining');
+          ghostEl.style.opacity = '';
+        }, 1560);
+
+        deltaEl.textContent = `↓ 释放 ${Math.abs(diff).toLocaleString()} tokens`;
+        deltaEl.className = 'ctx-delta is-freed';
+        deltaTimer = window.setTimeout(() => { deltaEl.className = 'ctx-delta'; }, 2400);
+      } else if (!isInitial && diff > 0) {
+        ghostEl.classList.remove('is-lingering', 'is-draining');
+        ghostEl.style.width = `${nextPct}%`;
+        deltaEl.textContent = `↑ +${diff.toLocaleString()} tokens`;
+        deltaEl.className = 'ctx-delta is-added';
+        deltaTimer = window.setTimeout(() => { deltaEl.className = 'ctx-delta'; }, 1800);
+      } else {
+        ghostEl.classList.remove('is-lingering', 'is-draining');
+        ghostEl.style.width = `${nextPct}%`;
+      }
+
+      // 16k 上限刻度线（超限时直观标出红线位置）
+      limitEl.classList.toggle('is-visible', total > LIMIT);
+      if (total > LIMIT) {
+        limitEl.style.left = `${(LIMIT / denom) * 100}%`;
+      }
+
+      animateTotal(isInitial ? 0 : prevTotal, total);
+      totalEl.classList.toggle('over', total > LIMIT);
+
+      // 复用已有段节点以便 CSS width 过渡生效
+      const barNodes = [...barEl.children] as HTMLElement[];
+      if (barNodes.length === segs.length) {
+        segs.forEach((s, idx) => {
+          barNodes[idx].style.width = `${(s.val / denom) * 100}%`;
+          barNodes[idx].style.background = s.color;
+        });
+      } else {
+        barEl.innerHTML = segs.map(s => `<i style="width:${(s.val / denom) * 100}%;background:${s.color}"></i>`).join('');
+      }
+
       statusEl.className = `ctx-status ${statusCls}`;
       statusEl.textContent = statusText;
       keptEl.innerHTML = kept.map(item => `<li>${item}</li>`).join('');
@@ -180,6 +358,9 @@
       lab.querySelectorAll<HTMLButtonElement>('[data-strategy]').forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.dataset.strategy === strategy));
       });
+
+      prevTotal = total;
+      prevPct = nextPct;
     };
 
     lab.addEventListener('click', event => {
@@ -198,6 +379,6 @@
       }
     });
 
-    render();
+    render(true);
   });
 </script>

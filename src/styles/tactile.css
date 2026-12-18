@@ -1,0 +1,234 @@
+/* Kakarot Tactile Craft Layer:
+   精密游标滑块（Vernier）、机械滚轮计数（Odometer）、弹性按压与日夜图标过渡。
+   完全复用站内 --bg / --ink / --print / --lime / --amber / --violet 变量，并遵循 reduced-motion。 */
+
+:root {
+  --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. 头部微交互：命令面板按钮与主题日夜图标顺滑切换 */
+.site-header .cmd-trigger {
+  transition: transform 0.22s var(--spring-snappy), border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.site-header .cmd-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.site-header .cmd-trigger:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.site-header .theme-toggle svg {
+  transition: transform 0.42s var(--spring-snappy);
+}
+.site-header .theme-toggle:hover svg {
+  transform: rotate(18deg) scale(1.08);
+}
+.site-header .theme-toggle.is-morphing svg {
+  animation: theme-spin 0.45s var(--spring-snappy);
+}
+@keyframes theme-spin {
+  0% { transform: rotate(-25deg) scale(0.76); opacity: 0.6; }
+  65% { transform: rotate(14deg) scale(1.12); opacity: 1; }
+  100% { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+/* 通用切换按钮弹性按压 */
+.heads-switch button,
+.lab-buttons button {
+  transition: transform 0.18s var(--spring-snappy), border-color 0.2s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.heads-switch button:active,
+.lab-buttons button:active {
+  transform: scale(0.96);
+}
+
+/* 2. 精密游标滑块（Vernier Precision Slider）
+   不改动 <span> / <input> / <output> 的原有兄弟顺序，仅追加刻度轨与换挡指示器 */
+.lab-slider.has-vernier {
+  position: relative;
+  grid-template-columns: 96px minmax(0, 1fr) 52px;
+  row-gap: 4px;
+  padding: 6px 8px;
+  margin-inline: -8px;
+  border-radius: 10px;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.lab-slider.has-vernier.is-dragging {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lime) 30%, var(--line));
+}
+.lab-slider.has-vernier input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 2;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.lab-slider.has-vernier input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--print) 0%, var(--lime) var(--v-pct, 50%), transparent var(--v-pct, 50%)),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 28%, transparent) 0 1px,
+      transparent 1px 10%
+    ),
+    color-mix(in srgb, var(--ink) 12%, var(--surface-2, var(--bg-2)));
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.lab-slider.has-vernier input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--print) 0%, var(--lime) var(--v-pct, 50%), transparent var(--v-pct, 50%)),
+    color-mix(in srgb, var(--ink) 12%, var(--surface-2, var(--bg-2)));
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.lab-slider.has-vernier input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink), inset 0 0 0 2px var(--bg), inset 0 0 0 4px var(--print);
+  transition: transform 0.18s var(--spring-snappy), border-color 0.18s, box-shadow 0.18s;
+}
+.lab-slider.has-vernier input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+  transition: transform 0.18s var(--spring-snappy);
+}
+.lab-slider.has-vernier input[type='range']:hover::-webkit-slider-thumb,
+.lab-slider.has-vernier.is-dragging input[type='range']::-webkit-slider-thumb {
+  transform: scale(1.16) rotate(var(--v-tilt, 0deg));
+  border-color: var(--print);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--print) 65%, var(--ink)), inset 0 0 0 2px var(--bg), inset 0 0 0 5px var(--print);
+}
+.lab-slider.has-vernier input[type='range']:focus-visible {
+  outline: none;
+}
+.lab-slider.has-vernier input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--print) 35%, transparent), 0 2px 0 var(--ink);
+}
+.lab-slider.has-vernier output {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.16s var(--spring-snappy), border-color 0.2s, background-color 0.2s;
+}
+.lab-slider.has-vernier.is-dragging output {
+  border-color: color-mix(in srgb, var(--print) 55%, var(--line));
+  background: color-mix(in srgb, var(--print) 12%, var(--bg));
+  transform: translateY(-1px) rotate(var(--v-tilt, 0deg));
+}
+
+.vernier-hud {
+  grid-column: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  transition: max-height 0.22s var(--spring-smooth), opacity 0.2s;
+}
+.lab-slider.has-vernier.is-dragging .vernier-hud {
+  max-height: 24px;
+  opacity: 1;
+}
+.vernier-gears {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vernier-gears b {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  opacity: 0.42;
+  transition: opacity 0.15s, background-color 0.15s, color 0.15s, transform 0.18s var(--spring-snappy);
+}
+.vernier-gears b.active {
+  opacity: 1;
+  background: var(--print);
+  color: #fffdf8;
+  transform: scale(1.06);
+}
+.vernier-tip {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .lab-slider.has-vernier {
+    grid-template-columns: 76px minmax(0, 1fr) 44px;
+    padding: 4px;
+    margin-inline: -4px;
+  }
+  .vernier-tip { display: none; }
+}
+
+/* 3. 机械滚轮计数器（Odometer Drum） */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.odo-digit {
+  display: inline-block;
+  height: 1.08em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 0.95s cubic-bezier(0.18, 0.9, 0.24, 1.04);
+  will-change: transform;
+}
+.odo-strip i {
+  display: block;
+  height: 1.08em;
+  line-height: 1.08em;
+  font-style: normal;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .cmd-trigger,
+  .site-header .theme-toggle svg,
+  .heads-switch button,
+  .lab-buttons button,
+  .lab-slider.has-vernier output,
+  .vernier-hud,
+  .odo-strip {
+    transition: none !important;
+    animation: none !important;
+  }
+}

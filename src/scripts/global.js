@@ -1,4 +1,5 @@
 import { root, reducedMotion, finePointer, isPaused } from './env.js';
+import { initVernierSliders } from './vernier.js';
 
 // 主题：跟随系统 / 浅色 / 深色。跟随系统时不写 data-theme，样式按系统偏好走；选了固定主题才记到 localStorage
 const themeMenu = document.querySelector('.theme-menu');
@@ -19,7 +20,15 @@ const openThemeMenu = open => {
 };
 applyTheme(root.dataset.theme || 'system');
 themeToggle.addEventListener('click', () => openThemeMenu(!themeMenu.classList.contains('open')));
-themeOptions.forEach(option => option.addEventListener('click', () => { applyTheme(option.dataset.themePick); openThemeMenu(false); }));
+themeOptions.forEach(option => option.addEventListener('click', () => {
+  applyTheme(option.dataset.themePick);
+  openThemeMenu(false);
+  if (!reducedMotion) {
+    themeToggle.classList.remove('is-morphing');
+    void themeToggle.offsetWidth;
+    themeToggle.classList.add('is-morphing');
+  }
+}));
 document.addEventListener('click', e => { if (!themeMenu.contains(e.target)) openThemeMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') openThemeMenu(false); });
 
@@ -110,3 +119,6 @@ if (finePointer && !reducedMotion) {
     el.addEventListener('pointerleave', () => { el.style.transform = ''; });
   });
 }
+
+// 精密游标滑块：自动升级页面内所有 .lab-slider 调参滑块
+initVernierSliders();

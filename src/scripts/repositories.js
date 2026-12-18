@@ -1,16 +1,9 @@
 import { reducedMotion } from './env.js';
+import { rollOdometer } from './vernier.js';
 
-// 数字从 0 滚动到目标值
+// 机械滚轮计数器：数字按独立滚筒依次落位
 function countUp(el, target) {
-  if (reducedMotion) { el.textContent = target; return; }
-  const start = performance.now();
-  const duration = 1400;
-  const tick = now => {
-    const t = Math.min((now - start) / duration, 1);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - t, 4)));
-    if (t < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  rollOdometer(el, target, reducedMotion);
 }
 
 // 终端命令打字效果，GitHub 区块进入视口时开始

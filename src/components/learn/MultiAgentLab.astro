@@ -200,11 +200,33 @@ const waitModes = {
     <div class="heads-switch ma-actions" role="group" aria-label="演练操作">
       <button type="button" data-hitl-act="trigger">① 触发高危动作（合并 main）</button>
       <button type="button" data-hitl-act="bump">② 突发：需求升版到 v2</button>
-      <button type="button" data-hitl-act="approve">③ 2h 后在旧弹窗点「同意」</button>
       <button type="button" data-hitl-act="reset">↺ 重置演练</button>
     </div>
 
-    <div class="ma-log" data-hitl-log>点击「① 触发高危动作」开始演练。试着分别在「不升版」和「中途升版到 v2」两种情况下点同意，观察强制线如何防住旧审批放行旧代码！</div>
+    <!-- 蓄力盖章审批单（Rubber Stamp + Escapement 防误触） -->
+    <div class="stamp-ticket" data-stamp-ticket data-state="idle">
+      <div class="stamp-meta">
+        <span class="stamp-kicker">HITL APPROVAL TICKET · #9F4A</span>
+        <p class="stamp-summary">申请动作：<code>merge_to_main</code> · 绑定快照：<strong>v1</strong></p>
+      </div>
+      <div class="stamp-action-wrap">
+        <button
+          type="button"
+          class="stamp-hold-btn"
+          data-stamp-hold
+          aria-label="按住 0.5 秒盖章批准旧审批单，或按回车确认"
+        >
+          <span class="stamp-fill" data-stamp-fill aria-hidden="true"></span>
+          <span class="stamp-btn-label" data-stamp-label>③ 按住盖章「同意」</span>
+        </button>
+        <div class="rubber-mark" data-rubber-mark aria-hidden="true">
+          <span data-rubber-title>APPROVED</span>
+          <small data-rubber-sub>CAS · v1</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-log" data-hitl-log>点击「① 触发高危动作」开始演练。试着分别在「不升版」和「中途升版到 v2」两种情况下长按盖章批准，观察强制线如何防住旧审批放行旧代码！</div>
 
     <p class="ma-sub ma-sub-inner">挂起等待 2 小时期间，系统怎么不空转？切换对比三种实现：</p>
     <div class="heads-switch" role="group" aria-label="选择挂起等待策略">
@@ -350,6 +372,145 @@ const waitModes = {
     color: var(--ink);
   }
 
+  /* 蓄力盖章审批单（Rubber Stamp + Escapement Hold） */
+  .stamp-ticket {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding: 14px 16px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bg-2) 65%, var(--surface));
+    overflow: hidden;
+    transition: border-color 0.25s, background-color 0.25s, transform 0.2s;
+  }
+  .stamp-ticket[data-state="paused"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--amber) 58%, var(--line));
+  }
+  .stamp-ticket[data-state="approved"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--lime) 60%, var(--line));
+    background: color-mix(in srgb, var(--lime) 7%, var(--surface));
+  }
+  .stamp-ticket[data-state="rejected"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--orange) 65%, var(--line));
+    background: color-mix(in srgb, var(--orange) 8%, var(--surface));
+    animation: stamp-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes stamp-shake {
+    15% { transform: translateX(-5px); }
+    35% { transform: translateX(5px); }
+    55% { transform: translateX(-3px); }
+    75% { transform: translateX(2px); }
+    100% { transform: none; }
+  }
+  .stamp-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+  .stamp-summary {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .stamp-summary code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .stamp-action-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stamp-hold-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 9px 16px;
+    border: 1.5px solid var(--ink);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 700 13px/1.2 var(--cn);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s, border-color 0.2s;
+  }
+  .stamp-hold-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--print);
+    border-color: var(--print);
+  }
+  .stamp-hold-btn.is-charging {
+    transform: translate(1px, 1px) scale(0.97);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .stamp-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--print) 26%, transparent) 0 10px,
+      color-mix(in srgb, var(--print) 14%, transparent) 10px 14px
+    );
+    pointer-events: none;
+  }
+  .stamp-btn-label {
+    position: relative;
+    z-index: 1;
+  }
+  .rubber-mark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 10px;
+    border: 2.5px double currentColor;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    opacity: 0;
+    transform: rotate(-11deg) scale(1.9);
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+  .rubber-mark span { font-size: 12px; }
+  .rubber-mark small { font-size: 9.5px; opacity: 0.85; margin-top: 2px; }
+  .rubber-mark.is-stamped {
+    opacity: 0.94;
+    animation: stamp-slam 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+  }
+  .rubber-mark[data-tone="ok"] { color: var(--lime); }
+  .rubber-mark[data-tone="err"] { color: var(--orange); }
+  @keyframes stamp-slam {
+    0% { opacity: 0; transform: rotate(-16deg) scale(2.1); }
+    65% { opacity: 1; transform: rotate(-9deg) scale(0.92); }
+    100% { opacity: 0.94; transform: rotate(-10deg) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stamp-ticket[data-state="rejected"],
+    .rubber-mark.is-stamped { animation: none; transform: rotate(-8deg) scale(1); opacity: 1; }
+  }
+
   @media (max-width: 640px) {
     .ma-state-strip { grid-template-columns: 1fr; }
     .ma-bar-row { grid-template-columns: 96px 1fr 40px; }
@@ -400,13 +561,37 @@ const waitModes = {
     }));
     renderTopo();
 
-    // Part B: 强制线与挂起唤醒
+    // Part B: 强制线与挂起唤醒 + 蓄力盖章（Rubber Stamp）
     const baselineEl = root.querySelector('[data-hitl-baseline]');
     const statusEl = root.querySelector('[data-hitl-status]');
     const logEl = root.querySelector('[data-hitl-log]');
     const actBtns = root.querySelectorAll('[data-hitl-act]');
+    const ticketEl = root.querySelector('[data-stamp-ticket]');
+    const stampBtn = root.querySelector('[data-stamp-hold]');
+    const stampFill = root.querySelector('[data-stamp-fill]');
+    const stampLabel = root.querySelector('[data-stamp-label]');
+    const rubberMark = root.querySelector('[data-rubber-mark]');
+    const rubberTitle = root.querySelector('[data-rubber-title]');
+    const rubberSub = root.querySelector('[data-rubber-sub]');
 
     let state = { paused: false, baseline: 1, done: false };
+    let holdRaf = 0;
+    let holdStart = 0;
+    let holding = false;
+    const HOLD_MS = 520;
+
+    function resetStampVisual() {
+      cancelAnimationFrame(holdRaf);
+      holding = false;
+      if (stampBtn) stampBtn.classList.remove('is-charging');
+      if (stampFill) stampFill.style.width = '0%';
+      if (stampLabel) stampLabel.textContent = '③ 按住盖章「同意」';
+      if (rubberMark) {
+        rubberMark.classList.remove('is-stamped');
+        rubberMark.removeAttribute('data-tone');
+      }
+      if (ticketEl) ticketEl.dataset.state = state.paused ? 'paused' : 'idle';
+    }
 
     function syncHitlUI(msg, level = '') {
       baselineEl.textContent = state.baseline === 1 ? 'v1（当前基线）' : 'v2（已升版！）';
@@ -425,41 +610,125 @@ const waitModes = {
       logEl.textContent = msg;
     }
 
-    actBtns.forEach(btn => btn.addEventListener('click', () => {
-      const act = btn.dataset.hitlAct;
-      if (act === 'reset') {
-        state = { paused: false, baseline: 1, done: false };
-        syncHitlUI('已重置演练现场。点击「① 触发高危动作」开始模拟！', '');
-      } else if (act === 'trigger') {
-        state.paused = true;
-        state.done = false;
+    function executeApprove() {
+      if (!state.paused) {
+        resetStampVisual();
+        syncHitlUI('请先点击「① 触发高危动作」，让 Agent 进入待审批挂起态。', 'warn');
+        return;
+      }
+      state.done = true;
+      holding = false;
+      cancelAnimationFrame(holdRaf);
+      if (stampBtn) stampBtn.classList.remove('is-charging');
+      if (stampFill) stampFill.style.width = '100%';
+
+      if (state.baseline === 1) {
+        if (ticketEl) ticketEl.dataset.state = 'approved';
+        if (stampLabel) stampLabel.textContent = '✓ 已盖章放行';
+        if (rubberTitle) rubberTitle.textContent = 'APPROVED';
+        if (rubberSub) rubberSub.textContent = 'CAS · v1 == v1';
+        if (rubberMark) {
+          rubberMark.dataset.tone = 'ok';
+          rubberMark.classList.remove('is-stamped');
+          void rubberMark.offsetWidth;
+          rubberMark.classList.add('is-stamped');
+        }
         syncHitlUI(
-          '⏸ 高危拦截生效：Agent 申请执行 merge_to_main，系统立即生成审批单（强绑定 version=v1 与 action_hash=9f4a），并将当前上下文 Checkpoint 落盘释放 Worker 内存。',
-          'warn'
+          '✓ 强制线校验通过（approval.version=v1 == baseline=v1）：后端触发 Resume 回调事件，从数据库恢复 Checkpoint，安全完成合并！',
+          'ok'
         );
-      } else if (act === 'bump') {
-        state.baseline = 2;
+      } else {
+        if (ticketEl) {
+          ticketEl.dataset.state = 'paused';
+          void ticketEl.offsetWidth;
+          ticketEl.dataset.state = 'rejected';
+        }
+        if (stampLabel) stampLabel.textContent = '✕ 版本冲突已驳回';
+        if (rubberTitle) rubberTitle.textContent = 'REJECTED';
+        if (rubberSub) rubberSub.textContent = 'STALE v1 < v2';
+        if (rubberMark) {
+          rubberMark.dataset.tone = 'err';
+          rubberMark.classList.remove('is-stamped');
+          void rubberMark.offsetWidth;
+          rubberMark.classList.add('is-stamped');
+        }
         syncHitlUI(
-          '⚡ 突发变更：需求负责人刚刚审批发布了 v2 方案！系统最新强制线已从 v1 抬升到 v2，但审批人手里还开着刚才 v1 的旧待办弹窗……现在试着点「③ 同意」！',
-          'warn'
+          '✕ 强制线硬拦截（approval.version=v1 < baseline=v2）：即使旧审批单按住盖章同意，后端 CAS 版本比对直接拒绝执行并作废旧审批单！系统通知 Agent 拉取最新 v2 生效快照重新执行，成功防住 TOCTOU 串版事故！',
+          'err'
         );
-      } else if (act === 'approve') {
+      }
+    }
+
+    if (stampBtn) {
+      const startHold = (e) => {
+        if (e.type === 'pointerdown' && e.button !== 0) return;
         if (!state.paused) {
           syncHitlUI('请先点击「① 触发高危动作」，让 Agent 进入待审批挂起态。', 'warn');
           return;
         }
-        state.done = true;
-        if (state.baseline === 1) {
-          syncHitlUI(
-            '✓ 强制线校验通过（approval.version=v1 == baseline=v1）：后端触发 Resume 回调事件，从数据库恢复 Checkpoint，安全完成合并！',
-            'ok'
-          );
-        } else {
-          syncHitlUI(
-            '✕ 强制线硬拦截（approval.version=v1 < baseline=v2）：即使旧弹窗点了同意，后端 CAS 版本比对直接拒绝执行并作废旧审批单！系统通知 Agent 拉取最新 v2 生效快照重新执行，成功防住 TOCTOU 串版事故！',
-            'err'
-          );
+        holding = true;
+        holdStart = performance.now();
+        stampBtn.classList.add('is-charging');
+        if (stampLabel) stampLabel.textContent = '蓄力盖章中……';
+        const step = (now) => {
+          if (!holding) return;
+          const pct = Math.min(1, (now - holdStart) / HOLD_MS);
+          if (stampFill) stampFill.style.width = `${(pct * 100).toFixed(1)}%`;
+          if (pct >= 1) {
+            executeApprove();
+          } else {
+            holdRaf = requestAnimationFrame(step);
+          }
+        };
+        holdRaf = requestAnimationFrame(step);
+      };
+
+      const cancelHold = () => {
+        if (!holding) return;
+        holding = false;
+        cancelAnimationFrame(holdRaf);
+        stampBtn.classList.remove('is-charging');
+        if (stampFill) stampFill.style.width = '0%';
+        if (stampLabel) stampLabel.textContent = '③ 按住盖章「同意」';
+        syncHitlUI('松手已撤销（防误触）：高危动作需按住 0.5 秒落章才生效，或用键盘聚焦后按回车确认。', 'warn');
+      };
+
+      stampBtn.addEventListener('pointerdown', startHold);
+      stampBtn.addEventListener('pointerup', cancelHold);
+      stampBtn.addEventListener('pointerleave', cancelHold);
+      stampBtn.addEventListener('pointercancel', cancelHold);
+      stampBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          executeApprove();
         }
+      });
+    }
+
+    actBtns.forEach(btn => btn.addEventListener('click', () => {
+      const act = btn.dataset.hitlAct;
+      if (act === 'reset') {
+        state = { paused: false, baseline: 1, done: false };
+        resetStampVisual();
+        syncHitlUI('已重置演练现场。点击「① 触发高危动作」开始模拟！', '');
+      } else if (act === 'trigger') {
+        state.paused = true;
+        state.done = false;
+        resetStampVisual();
+        syncHitlUI(
+          '⏸ 高危拦截生效：Agent 申请执行 merge_to_main，系统立即生成审批单（强绑定 version=v1 与 action_hash=9f4a），并将当前上下文 Checkpoint 落盘释放 Worker 内存。现在可以按住下方印章批准，或先点「② 升版到 v2」！',
+          'warn'
+        );
+      } else if (act === 'bump') {
+        state.baseline = 2;
+        if (state.done) {
+          state.done = false;
+          resetStampVisual();
+        }
+        syncHitlUI(
+          '⚡ 突发变更：需求负责人刚刚审批发布了 v2 方案！系统最新强制线已从 v1 抬升到 v2，但审批人手里还开着刚才 v1 的旧待办单……现在试着按住下方「③ 盖章同意」！',
+          'warn'
+        );
       }
     }));
 

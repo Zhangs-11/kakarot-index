@@ -37,9 +37,93 @@ main:has(.cover) .cover[data-scene="night"] {--glint:#59dfff;--fire:#76eeff;--sk
 .cover .greeting svg {fill:var(--fire)}
 .cover .byline > * {transition:color .4s}
 .cover .greeting span {color:var(--fire);border-color:#fff7;font-weight:700;letter-spacing:.11em}
-.cover .motto {font-size:min(2.68vw,39px)}
-.cover .motto svg {fill:var(--glint);bottom:-.23em}
-.cover .bio {color:#eee9df;max-width:25em}
+.cover .motto {
+  font: 500 clamp(21px, 2.15vw, 31px)/1.45 var(--cn);
+  letter-spacing: 0.02em;
+  color: rgba(255, 246, 232, 0.8);
+  margin-top: 6px;
+}
+.cover .motto-muted { color: rgba(255, 246, 232, 0.74); }
+.cover .motto-ai {
+  display: inline-block;
+  margin-inline: 0.2em;
+  font: 700 1.02em/1 'Space Grotesk', var(--cn);
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fire) 45%, #fff7df) 0%, var(--fire) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--fire) 42%, transparent));
+  transition: filter 0.4s;
+}
+.cover .motto strong {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+  color: #fffbf2;
+  padding-bottom: 3px;
+}
+.cover .motto strong::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--glint) 0%, color-mix(in srgb, var(--fire) 55%, #fff1be) 100%);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--fire) 55%, transparent);
+  transform-origin: left;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+.cover .bio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 7px 16px 7px 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fire) 34%, rgba(255, 255, 255, 0.14));
+  background: rgba(16, 11, 8, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 247, 230, 0.1);
+  color: #fff4e2;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: none;
+  transition: border-color 0.4s;
+}
+.cover .bio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: color-mix(in srgb, var(--fire) 80%, #fff4cf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fire) 24%, transparent), 0 0 12px color-mix(in srgb, var(--fire) 75%, transparent);
+}
+@keyframes bio-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+.cover .bio-zh {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fff6e8;
+}
+.cover .bio-sep {
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 224, 178, 0.26);
+}
+.cover .bio-en {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.15em;
+  color: color-mix(in srgb, var(--fire) 65%, #fff2d6);
+  transition: color 0.4s;
+}
 .cover .cover-links .explore {border:0;background:#ff6419;color:#120c03;box-shadow:none;font-weight:900}
 .cover .cover-links .git {border:1.5px solid #fff7;color:#fff9eb;background:#19130d6b}
 .cover .cover-links a {border-radius:4px;transition:transform .28s var(--ease),background .22s,color .22s,box-shadow .28s}
@@ -101,7 +185,7 @@ main:has(.cover) .cover[data-scene="night"] {--glint:#59dfff;--fire:#76eeff;--sk
 @media(max-width:1100px) {
   .cover .byline h1 {font-size:11.5vw}
   .cover .bio {max-width:95%}
-  .cover .motto {font-size:2.88vw}
+  .cover .motto {font-size:clamp(19px, 2.35vw, 27px)}
   .cover .spread {height:530px}
   .cover .charge {left:76%}
 }
@@ -119,8 +203,8 @@ main:has(.cover) .cover[data-scene="night"] {--glint:#59dfff;--fire:#76eeff;--sk
   .cover .byline {width:100%;transform:none;padding:0;text-align:center}
   .cover .greeting,.cover .cover-links {justify-content:center}
   .cover .byline h1 {font-size:min(22.9vw,120px);margin:.16em auto .08em;position:relative;left:-.04em}
-  .cover .motto {font-size:min(6.6vw,33px)}
-  .cover .bio {font-size:clamp(13px,3.6vw,16px);margin:14px auto 0;max-width:26em}
+  .cover .motto {font-size:clamp(19px,5.3vw,26px)}
+  .cover .bio {font-size:13px;margin:14px auto 0;padding:6px 14px 6px 11px}
   .cover .cover-links {margin-top:18px}
   .cover .charge,.cover .charge:hover {position:relative;left:auto;top:auto;transform:none;margin:clamp(43px,12vw,64px) auto 34px}
   .cover .power {top:calc(100% + 46px);gap:7px;min-width:165px;font-size:12px}
@@ -151,7 +235,8 @@ main:has(.cover) .cover[data-scene="night"] {--glint:#59dfff;--fire:#76eeff;--sk
   @keyframes slice {0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(112% 0,140% 0,108% 100%,100% 100%)}}
   .lettering i {animation:punch .58s cubic-bezier(.25,1.38,.43,1) calc(.16s + var(--i) * .045s) both}
   @keyframes punch {from{opacity:0;transform:translate(45px,-28px) scale(1.5)}to{opacity:1;transform:none}}
-  .cover .motto svg {animation:mark .56s var(--ease) .78s both;transform-origin:left}
+  .cover .motto strong::after {animation:mark .56s var(--ease) .78s both;transform-origin:left}
+  .cover .bio-dot {animation:bio-pulse 2.4s ease-in-out infinite}
   @keyframes mark {from{scale:0 1}to{scale:1}}
   .cover .byline > :not(h1) {animation:come-in .65s var(--ease) .4s both}
   .cover .byline .bio {animation-delay:.49s}
@@ -175,3 +260,4 @@ html.motion-paused :is(.radar[open],.trace-timeline .trace-step,.cover .byline *
 }
 html.motion-paused .picks .panel {transition:none;opacity:1;translate:none}
 html.motion-paused .picks .panel:hover {transform:none}
+html.motion-paused .cover .bio-dot {animation:none !important}

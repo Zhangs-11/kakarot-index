@@ -22,10 +22,15 @@ const picks = [
         你好，我是 Kakarot <span>AI AGENT DEVELOPER</span>
       </p>
       <h1 aria-label="Kakarot"><span class="lettering" aria-hidden="true">{[...'KAKAROT.'].map((ch,i)=><i style={'--i:'+i}>{ch}</i>)}</span></h1>
-      <p class="motto">一个试图用 AI <strong>做点东西<svg viewBox="0 0 250 16" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 7Q89 -2 241 4l-13 2 22 2-38 1 24 3Q129 6 31 14l9-3-32 3 7-3L0 12l12-3Z"/>
-      </svg></strong>的普通人</p>
-      <p class="bio">我仍在学习。</p>
+      <p class="motto">
+        <span class="motto-muted">一个试图用</span><span class="motto-ai">AI</span><strong>做点东西</strong><span class="motto-muted">的普通人</span>
+      </p>
+      <p class="bio">
+        <span class="bio-dot" aria-hidden="true"></span>
+        <span class="bio-zh">我仍在学习</span>
+        <span class="bio-sep" aria-hidden="true"></span>
+        <span class="bio-en">STILL LEARNING</span>
+      </p>
       <div class="cover-links">
         <a href="#work" class="explore">探索我的作品
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l15 15M5 20h14V6"/></svg>

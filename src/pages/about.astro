@@ -49,6 +49,7 @@ const pillars = [
 
     <div class="bento-hero">
       <div class="bento-card bento-profile spot">
+        <span class="beam-ring" aria-hidden="true"></span>
         <div class="bento-avatar-row">
           <div class="bento-avatar"><img src="/assets/avatar.webp" alt="Kakarot 的头像" width="640" height="640" /></div>
           <div>
@@ -60,24 +61,24 @@ const pillars = [
         <div class="prose bento-bio">
           <p>你好，我是 Kakarot。2026 届本科毕业，目前全职做 AI Agent 工程开发，日常围绕工具权限、智能应用自动化运行、执行观测与 AI 原生研发协作打磨系统。</p>
           <p>除了业务开发，我也长期给开源项目提 PR、写日常效率工具和可复用 Agent Skills，并在公众号「卡卡罗特学AI」与这个网站里用图解和互动实验记录学习过程——想把「我懂了」真正变成「我能讲清楚、能动手试」。</p>
-          <blockquote>与其担心 AI 取代人，不如成为最会用 AI、也最懂它底层边界的那批人。</blockquote>
+          <blockquote>与其担心 AI 取代人，不如成为<span class="hl-sweep">最会用 AI、也最懂它底层边界</span>的那批人。</blockquote>
         </div>
       </div>
 
       <div class="bento-metrics">
         <a class="bento-card metric-card spot" href="https://github.com/Zhangs-11" target="_blank" rel="noreferrer">
           <span class="metric-tag">OPEN SOURCE</span>
-          <strong>111<em>PRs</em></strong>
+          <strong><span data-odo="111">111</span><em>PRs</em></strong>
           <p>GenOffice（58 合并 · ~1.2w ★）与 Pi Web（53 合并 · ~8k ★）公开代码贡献</p>
         </a>
         <a class="bento-card metric-card spot" href="/labs/">
           <span class="metric-tag">INTERACTIVE NOTES</span>
-          <strong>{posts.length}<em>篇</em> · 15<em>实验</em></strong>
+          <strong><span data-odo={posts.length}>{posts.length}</span><em>篇</em> · <span data-odo="15">15</span><em>实验</em></strong>
           <p>从 Transformer 到 Agent 原理，配有 SVG 动画讲解与可拖拽实验台</p>
         </a>
         <a class="bento-card metric-card spot" href="https://github.com/Zhangs-11/zs-skills" target="_blank" rel="noreferrer">
           <span class="metric-tag">AGENT SKILLS</span>
-          <strong>10+<em>Skills</em></strong>
+          <strong><span data-odo="10">10</span>+<em>Skills</em></strong>
           <p>面向 Codex 与 Claude Code 的需求澄清、对抗审查与写作工作流</p>
         </a>
       </div>

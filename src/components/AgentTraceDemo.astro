@@ -141,11 +141,11 @@ const traces = [
     <span class="heading-links"><a href="/labs/">15 个交互实验台 ↗</a><a href="/blog/#source">Harness 源码拆解 ↗</a></span>
   </div>
 
-  <div class="trace-shell" data-traces={JSON.stringify(traces)}>
+  <div class="trace-shell beam-border dot-aura" data-traces={JSON.stringify(traces)}>
     <div class="trace-bar">
       <div class="trace-lights"><i></i><i></i><i></i><span>kakarot-agent-runtime · trace viewer</span></div>
       <div class="trace-meta">
-        <span class="trace-live"><em class="trace-dot"></em>READY</span>
+        <span class="trace-live" data-trace-live><em class="trace-dot"></em><i>READY</i></span>
         <span class="trace-latency" data-trace-latency>总耗时 258ms</span>
       </div>
     </div>
@@ -163,7 +163,10 @@ const traces = [
       <p data-trace-query>{traces[0].query}</p>
     </div>
 
-    <ol class="trace-timeline" data-trace-list></ol>
+    <div class="trace-timeline-wrap">
+      <span class="trace-beam-fill" data-trace-beam aria-hidden="true"></span>
+      <ol class="trace-timeline has-tracing-beam" data-trace-list></ol>
+    </div>
 
     <div class="trace-foot">
       <button type="button" class="trace-replay" data-trace-replay>↻ 重新演播轨迹</button>
@@ -355,6 +358,8 @@ const traces = [
 
     const queryEl = shell.querySelector<HTMLElement>('[data-trace-query]')!;
     const listEl = shell.querySelector<HTMLOListElement>('[data-trace-list]')!;
+    const beamEl = shell.querySelector<HTMLElement>('[data-trace-beam]');
+    const liveLabelEl = shell.querySelector<HTMLElement>('[data-trace-live] i');
     const latencyEl = shell.querySelector<HTMLElement>('[data-trace-latency]')!;
     const pills = [...shell.querySelectorAll<HTMLButtonElement>('[data-trace-id]')];
 
@@ -362,6 +367,12 @@ const traces = [
     let timers: number[] = [];
 
     const escapeHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    const setBeam = (ratio: number, running: boolean) => {
+      if (beamEl) beamEl.style.setProperty('--beam-progress', String(Math.max(0, Math.min(1, ratio))));
+      shell.classList.toggle('is-running', running);
+      if (liveLabelEl) liveLabelEl.textContent = running ? 'RUNNING' : 'READY';
+    };
 
     const play = (idx: number, instant = false) => {
       timers.forEach(clearTimeout);
@@ -374,6 +385,7 @@ const traces = [
 
       const totalMs = trace.steps.reduce((sum, s) => sum + parseInt(s.ms, 10), 0);
       latencyEl.textContent = `4 steps · ${totalMs}ms`;
+      setBeam(instant ? 1 : 0, !instant);
 
       trace.steps.forEach((st, stepIdx) => {
         const append = () => {
@@ -391,6 +403,8 @@ const traces = [
             ${st.ctaHref ? `<a class="trace-cta" href="${escapeHtml(st.ctaHref)}">${escapeHtml(st.ctaLabel || '继续查看 →')}</a>` : ''}
           `;
           listEl.append(li);
+          const isLast = stepIdx === trace.steps.length - 1;
+          setBeam((stepIdx + 1) / trace.steps.length, !isLast);
         };
         if (instant) append();
         else timers.push(window.setTimeout(append, stepIdx * 240));

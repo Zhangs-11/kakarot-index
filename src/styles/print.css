@@ -58,6 +58,7 @@ body {transition:none}
 .theme-options {border-radius:8px;background:var(--bg);border-color:var(--ink);box-shadow:3px 3px var(--ink)}
 .menu-trigger {display:none}
 main:has(.cover) {padding-top:var(--bar)}
+main :is(h2,h3,[id]):target {scroll-margin-top:calc(var(--bar) + 16px)}
 .cover {border-bottom:2px solid var(--ink);position:relative;overflow:hidden;background:var(--bg)}
 .spread {
   width:min(1240px,100% - 2 * var(--gutter));margin:auto;
@@ -201,7 +202,6 @@ main:has(.cover) {padding-top:var(--bar)}
 @media(max-width:900px) {
   html:root:root {--bar:64px}
   .site-header.hidden {transform:translateX(-50%)}
-  main :is(h2,h3,[id]):target {scroll-margin-top:calc(var(--bar) + 12px)}
   .site-header {gap:12px}
   .site-header nav {
     display:none;top:100%;width:100%;background:var(--bg);padding:12px var(--gutter) 22px;

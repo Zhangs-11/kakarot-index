@@ -411,7 +411,7 @@ const catalog = [
     gap: 0;
   }
   .arcade-mode[data-view-mode='focus'] .lab-showcase {
-    scroll-margin-top: calc(var(--bar) + 72px);
+    scroll-margin-top: calc(var(--bar) + 16px + var(--stage-height, 0px));
     border-radius: 0 0 6px 6px;
     border: 2px solid var(--ink);
     border-top: 4px solid var(--group);
@@ -479,6 +479,10 @@ const catalog = [
       const num = activeCart.querySelector('.cart-num')?.textContent || '';
       const name = activeCart.querySelector('.cart-name')?.textContent || '';
       stageTitle.textContent = `${num} · ${name}`;
+    }
+    // 直接打开实验链接时，浏览器定位到实验卡片，需要为上方可能换行的控制栏留出空间。
+    if (viewMode === 'focus') {
+      section?.style.setProperty('--stage-height', `${stageBar.offsetHeight}px`);
     }
 
     cards.forEach(card => {

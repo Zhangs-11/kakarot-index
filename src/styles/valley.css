@@ -124,8 +124,19 @@ main:has(.cover) .cover[data-scene="night"] {--glint:#59dfff;--fire:#76eeff;--sk
   color: color-mix(in srgb, var(--fire) 65%, #fff2d6);
   transition: color 0.4s;
 }
-.cover .cover-links .explore {border:0;background:#ff6419;color:#120c03;box-shadow:none;font-weight:900}
-.cover .cover-links .git {border:1.5px solid #fff7;color:#fff9eb;background:#19130d6b}
+.cover .cover-links {gap:clamp(8px,1vw,14px);flex-wrap:wrap}
+.cover .cover-links .try-lab {border:0;background:#ff671f;color:#120c03;box-shadow:0 3px #9d3409;font-weight:900}
+.cover .cover-links :is(.git,.explore) {border:1.5px solid #fff7;color:#fff9eb;background:#19130d94;box-shadow:none;gap:8px}
+.cover .cover-links .try-lab:hover svg {transform:translateX(3px)}
+@media(max-width:1060px) {
+  .cover .cover-links .git span {display:none}
+  .cover .cover-links .git {width:44px;padding:0}
+  .cover .cover-links :is(.try-lab,.explore) {gap:5px;padding-inline:12px}
+}
+@media(max-width:364px) {
+  .cover .cover-links .explore svg {display:none}
+  .cover .cover-links :is(.try-lab,.explore) {padding-inline:9px}
+}
 .cover .cover-links a {border-radius:4px;transition:transform .28s var(--ease),background .22s,color .22s,box-shadow .28s}
 .cover .cover-links a:hover {color:#100b07;background:#fff7e7;transform:translateY(-4px);box-shadow:0 5px var(--glint)}
 .cover .cover-links a svg {transition:transform .28s var(--ease)}

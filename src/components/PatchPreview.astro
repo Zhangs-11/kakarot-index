@@ -1,0 +1,62 @@
+<article class="patch-preview" aria-labelledby="patch-heading">
+  <div class="patch-story">
+    <a class="receipt" href="https://github.com/genspark-ai/genoffice/pull/2733">GenOffice · #2733 <b>已合并 ↗</b></a>
+    <h3 id="patch-heading">第 7 项，怎么又成了第 1 项？</h3>
+    <p>一份接着上页写的清单，转成 Word 后从头编号了。我让转换器读出 ODT 列表样式里的起始值。</p>
+    <a class="case-link" href="/works/#genoffice">对照修复前后的 Word 文件 →</a>
+  </div>
+  <div class="proof">
+    <div class="paper">
+      <span>发布前检查 <small>DOCX</small></span>
+      <ol aria-live="polite" start="1"><li>校对标题</li><li>检查附件</li></ol>
+    </div>
+    <div class="versions" role="group" aria-label="选择编号版本">
+      <button type="button" data-start="1" aria-pressed="true">修复前</button>
+      <button type="button" data-start="7" aria-pressed="false">修复后</button>
+    </div>
+  </div>
+</article>
+
+<style>
+  .patch-preview {
+    display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(260px, 1fr);
+    margin-top:clamp(20px,2vw,30px); border:2px solid var(--ink); border-radius:6px;
+    overflow:hidden; background:var(--bg-2);
+  }
+  .patch-story {align-self:center; padding:clamp(20px,2.6vw,40px)}
+  .receipt {display:inline-flex; align-items:center; gap:14px; font:700 13px/1.5 var(--mono)}
+  .receipt b {color:var(--lime); font-family:var(--cn)}
+  h3 {font:900 clamp(22px,2.25vw,34px)/1.25 var(--cn); margin:12px 0 8px; letter-spacing:-.03em; text-wrap:balance}
+  p {font:500 15px/1.75 var(--cn); color:var(--ink-2); max-width:36em}
+  .case-link {display:inline-block; margin-top:18px; font:800 15px/1.5 var(--cn); border-bottom:2px solid var(--print)}
+  a:hover {color:var(--lime)}
+  .proof {
+    padding:26px 16px; display:grid; place-content:center; justify-items:center; gap:20px;
+    background:radial-gradient(#fff2 1px,transparent 1.2px) 0 0 / 6px 6px,linear-gradient(115deg,#201c19 66%,#352316 66%);
+  }
+  .paper {background:#fff7e5; color:#211b15; border:2px solid #161413; width:208px; padding:14px 20px; transform:rotate(-3deg); box-shadow:5px 5px #ff6b22,8px 8px #141311}
+  .paper span {display:flex; align-items:center; justify-content:space-between; font:900 15px/1.4 var(--cn); border-bottom:1px solid #271a1429; padding-bottom:6px}
+  small {font:700 11px/1.2 var(--mono); color:#79523d}
+  ol {list-style:decimal; margin:7px 0 0; padding-inline-start:32px; font:600 15px/1.7 var(--cn)}
+  li::marker {font:800 17px var(--mono);color:#ae3311}
+  ol[start="7"] li::marker {color:#006649}
+  .versions {display:flex; padding:3px; background:#161412; border:1px solid #fff8; border-radius:5px}
+  button {padding:10px 14px; font:700 14px/1.3 var(--cn); color:#fff6e1; background:transparent; border:0; cursor:pointer}
+  button[aria-pressed=true] {background:#ff782e; color:#171412}
+  button[aria-pressed=true]:last-child {background:#91efcb}
+  @media (prefers-reduced-motion:no-preference) {
+    .paper {transition:transform .25s var(--ease),box-shadow .25s}
+    .paper:has(ol[start="7"]) {transform:rotate(2deg);box-shadow:5px 5px #91efcb,8px 8px #141311}
+  }
+  @media (max-width:680px) {.patch-preview {grid-template-columns:1fr}}
+</style>
+
+<script>
+  const proof = document.querySelector('.patch-preview .proof')!;
+  const list = proof.querySelector('ol')!;
+  const versions = proof.querySelectorAll<HTMLButtonElement>('button[data-start]');
+  versions.forEach(button => button.addEventListener('click', () => {
+    list.start = Number(button.dataset.start);
+    versions.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  }));
+</script>

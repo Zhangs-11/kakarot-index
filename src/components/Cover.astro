@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import LightStudio from './LightStudio.astro';
+import PatchPreview from './PatchPreview.astro';
 import '../styles/valley.css';
 const sphere = readFileSync('public/four-stars.svg', 'utf8');
 const picks = [
@@ -91,6 +92,7 @@ const picks = [
       </a>
     )}
   </div>
+  <PatchPreview />
 </section>
 
 <script src="../scripts/valley.js"></script>

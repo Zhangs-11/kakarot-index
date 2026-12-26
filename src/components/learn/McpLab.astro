@@ -6,6 +6,13 @@
     <span class="lab-tag">动手试一试</span>
     <strong>MCP 握手、权限过滤与 JSON-RPC 调用模拟</strong>
   </figcaption>
+  <div class="permission-meter">
+    <div>
+      <strong>关掉「查订单」，模型还能查到订单吗？</strong>
+      <output data-mcp-count aria-live="polite"></output>
+    </div>
+    <div class="signal" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
 
   <div class="mcp-controls">
     <div class="mcp-group">
@@ -51,6 +58,25 @@
 </figure>
 
 <style>
+  .permission-meter {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-top:14px; padding:16px; border-radius:5px;
+    background:#191815; color:#fff5db; font:700 16px/1.5 var(--cn);
+  }
+  .permission-meter output {display:block; margin-top:5px; font:500 13px/1.6 var(--cn); color:#90edcb}
+  .permission-meter[data-risk] output {color:#ffb67e}
+  .signal {display:flex; gap:5px; transform:skew(-12deg); padding-inline:5px}
+  .signal i {width:13px; height:32px; background:#514e45; border-radius:2px}
+  .signal i.on {background:#90edcb; box-shadow:0 0 10px #90edcb44}
+  .signal i.on:last-child {background:#ff823c; box-shadow:0 0 10px #ff823c55}
+  @media (prefers-reduced-motion:no-preference) {
+    .signal i {transition:background .2s, box-shadow .2s, transform .2s}
+    .signal i.on {transform:translateY(-3px)}
+  }
+  @media (max-width:540px) {
+    .permission-meter {flex-direction:column-reverse; align-items:flex-start; gap:9px}
+    .signal i {width:23px; height:9px}
+  }
   .mcp-controls { display: grid; gap: 14px; margin-top: 16px; }
   .mcp-label { display: block; color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; }
   .mcp-group .heads-switch { margin-top: 8px; }
@@ -120,6 +146,9 @@
     let phase = 'list';
 
     const transportBar = lab.querySelector<HTMLElement>('[data-mcp-transport]')!;
+    const meter = lab.querySelector<HTMLElement>('.permission-meter')!;
+    const count = meter.querySelector<HTMLOutputElement>('[data-mcp-count]')!;
+    const signals = meter.querySelectorAll('.signal i');
     const explainEl = lab.querySelector<HTMLElement>('[data-mcp-explain]')!;
     const leftTitle = lab.querySelector<HTMLElement>('[data-mcp-left-title]')!;
     const rightTitle = lab.querySelector<HTMLElement>('[data-mcp-right-title]')!;
@@ -136,6 +165,12 @@
     const render = () => {
       const allowed = allowedTools();
       const blocked = allTools.filter(t => !allowed.includes(t));
+      const hasOrders = allowed.some(tool => tool.name === 'query_orders');
+      const highRisk = allowed.some(tool => tool.risk === 'high');
+      const status = hasOrders ? '模型可以选择「查订单」' : '宿主已隐藏「查订单」';
+      count.value = `模型可见 ${allowed.length} / ${allTools.length} 个工具 · ${status}${highRisk ? ' · 注意，删账号权限已开启' : ''}`;
+      meter.toggleAttribute('data-risk', highRisk);
+      signals.forEach((signal, i) => signal.classList.toggle('on', allowed.includes(allTools[i])));
 
       lab.querySelectorAll<HTMLButtonElement>('[data-transport]').forEach(b =>
         b.setAttribute('aria-pressed', String(b.dataset.transport === transport))

@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { getPublishedPosts } from '../lib/content';
 import { columnName } from '../data/columns.js';
-import { interviewCards } from '../data/interview-cards.js';
+import { interviewCards, practiceUrl } from '../data/interview-cards.js';
 
 // 构建期生成的全站轻量检索索引，供 ⌘K 命令面板离线秒搜
 export async function GET() {
@@ -70,7 +70,7 @@ export async function GET() {
     kind: c.pitfall ? '易混闪卡' : '面试闪卡',
     title: c.q,
     desc: c.pitch[0],
-    url: '/cards/',
+    url: practiceUrl(c.id),
     keywords: `${c.topic} ${c.pitch.join(' ')} ${c.trap} 面试 闪卡 口播`,
   }));
 

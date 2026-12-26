@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="900" height="190" role="img" aria-labelledby="title desc">
+  <title id="title">MCP tool permissions · Interactive lab</title>
+  <desc id="desc">The server lists three tools. The host allows two. The model can choose query_orders but cannot see delete_user.</desc>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.1" fill="#fffbf0" opacity=".13"/>
+    </pattern>
+    <style>
+      text {font-family:system-ui,sans-serif;font-weight:750;fill:#fff7df}
+      .label {font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:600}
+      .action {font-size:24px;letter-spacing:-.7px}
+      .focus {fill:#ffad4d}
+      .ok {fill:#83ebcd}
+      .ink {fill:#181613}
+      .wire {fill:none;stroke:#716e64;stroke-width:3}
+      .pulse {fill:none;stroke:#ffad4d;stroke-width:5;stroke-dasharray:16 112;stroke-linecap:round}
+      .compact {display:none}
+      @media (max-width:540px) {
+        .wide {display:none}
+        .compact {display:inline;font-size:34px;letter-spacing:-1px}
+      }
+      @media (prefers-reduced-motion:no-preference) {
+        .pulse {animation:travel 3.6s linear infinite}
+        .second {animation-delay:-1.8s}
+        @keyframes travel {to {stroke-dashoffset:-256}}
+        .cursor {animation:blink 1.1s steps(2,end) infinite}
+        @keyframes blink {50% {opacity:0}}
+      }
+    </style>
+  </defs>
+  <rect width="900" height="190" rx="12" fill="#191815"/>
+  <path d="M0 0H217L146 190H0Z M900 0H726L667 190H900Z" fill="url(#dots)"/>
+  <g class="wide">
+  <path d="M0 0H191L173 42H0Z" fill="#ff8934"/>
+  <text x="24" y="28" font-size="19" class="ink" font-style="italic">MCP LAB</text>
+  <path d="M142 10H149L140 32H133ZM155 10H162L153 32H146Z" fill="#191815"/>
+  <text x="870" y="30" text-anchor="end" font-size="17">Try it in your browser ↗</text>
+  <g transform="translate(32 81)">
+    <text class="label focus">01 / SERVER</text>
+    <text y="34" class="action">3 tools listed</text>
+    <text y="69" class="label">tools/list</text>
+  </g>
+  <g transform="translate(333 81)">
+    <text class="label focus">02 / HOST</text>
+    <text y="34" class="action">2 allowed</text>
+    <text y="69" class="label" style="fill:#ffa297">× delete_user</text>
+  </g>
+  <g transform="translate(634 81)">
+    <text class="label ok">03 / MODEL</text>
+    <text y="34" class="action">1 selected</text>
+    <text y="69" class="label ok">✓ query_orders</text>
+    <path class="cursor" d="M160 72H172" stroke="#83ebcd" stroke-width="3"/>
+  </g>
+  <path class="wire" d="M210 106h91m-10-9 10 9-10 9M489 106h112m-10-9 10 9-10 9"/>
+  <path class="pulse" d="M210 106h88"/>
+  <path class="pulse second" d="M489 106h109" style="stroke:#83ebcd"/>
+  </g>
+  <g class="compact">
+    <text x="35" y="60" class="focus" font-style="italic">MCP LAB</text>
+    <text x="857" y="60" text-anchor="end">Try it ↗</text>
+    <text x="35" y="135">3 listed</text>
+    <text x="345" y="135">2 allowed</text>
+    <text x="665" y="135" class="ok">1 selected</text>
+    <path class="wire" d="M199 124h101m-14-12 14 12-14 12M530 124h92m-14-12 14 12-14 12"/>
+    <path class="pulse" d="M199 124h101"/>
+    <path class="pulse second" d="M530 124h92" style="stroke:#83ebcd"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="148" viewBox="0 0 420 148" role="img" aria-label="zs-skills">
+  <defs>
+    <pattern id="dots-card-zs-skills.svg" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#FFFBF0" opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect x="0.75" y="0.75" width="418.5" height="146.5" rx="12" fill="#191815" stroke="#302D27" stroke-width="1.5"/>
+  <path d="M315 1H408a11 11 0 0 1 11 11v124a11 11 0 0 1-11 11H280Z" fill="url(#dots-card-zs-skills.svg)"/>
+  <path d="M1 12A11 11 0 0 1 12 1H113L101 28H1Z" fill="#83EBCD"/>
+  <text x="14" y="19" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="10.5" font-weight="800" fill="#191815" letter-spacing="0.4">AGENT SKILLS</text>
+  <g transform="translate(374, 16)" fill="none" stroke="#83EBCD" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2l2.6 6.2L21 9l-4.8 4.2L17.6 20 12 16.5 6.4 20l1.4-6.8L3 9l6.4-.8z"/>
+  </g>
+  <text x="20" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="24" font-weight="800" fill="#FFF7DF">zs-skills</text>
+  <text x="20" y="85" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="17.5" font-weight="500" fill="#E6DFC8">把代码审查和故障排查写成可复用的技能</text>
+  <text x="20" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#CBC4B1">Reusable skills for Codex and Claude Code</text>
+  <line x1="20" y1="120" x2="400" y2="120" stroke="#2D2A24" stroke-width="1"/>
+  <text x="20" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="13" font-weight="600" fill="#83EBCD">查看源码 · Source code</text>
+  <text x="400" y="137" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#83EBCD">→</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="148" viewBox="0 0 420 148" role="img" aria-label="AGY Clipboard">
+  <defs>
+    <pattern id="dots-card-agy-clipboard.svg" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#FFFBF0" opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect x="0.75" y="0.75" width="418.5" height="146.5" rx="12" fill="#191815" stroke="#302D27" stroke-width="1.5"/>
+  <path d="M315 1H408a11 11 0 0 1 11 11v124a11 11 0 0 1-11 11H280Z" fill="url(#dots-card-agy-clipboard.svg)"/>
+  <path d="M1 12A11 11 0 0 1 12 1H120L108 28H1Z" fill="#F5D547"/>
+  <text x="14" y="19" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="10.5" font-weight="800" fill="#191815" letter-spacing="0.4">MACOS · SWIFT</text>
+  <g transform="translate(374, 16)" fill="none" stroke="#F5D547" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>
+  </g>
+  <text x="20" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="24" font-weight="800" fill="#FFF7DF">AGY Clipboard</text>
+  <text x="20" y="85" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="17.5" font-weight="500" fill="#E6DFC8">让 Mac 截图能粘贴进远程 AGY 对话</text>
+  <text x="20" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#CBC4B1">Paste screenshots and text in Antigravity</text>
+  <line x1="20" y1="120" x2="400" y2="120" stroke="#2D2A24" stroke-width="1"/>
+  <text x="20" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="13" font-weight="600" fill="#F5D547">查看源码 · Source code</text>
+  <text x="400" y="137" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#F5D547">→</text>
+</svg>

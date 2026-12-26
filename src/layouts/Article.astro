@@ -4,6 +4,8 @@ import type { MarkdownHeading } from 'astro';
 import { existsSync } from 'node:fs';
 import Base from './Base.astro';
 import NoteArt from '../components/NoteArt.astro';
+import PracticeNext from '../components/PracticeNext.astro';
+import { interviewCards, practiceUrl } from '../data/interview-cards.js';
 import '../styles/notes.css';
 import { formatDate, getPublishedPosts, readingStats } from '../lib/content';
 import { columnName } from '../data/columns.js';
@@ -14,6 +16,7 @@ interface Props {
 }
 
 const { post, headings } = Astro.props;
+const practice = interviewCards.find(card => card.lab && card.url === `/blog/${post.id}/`);
 const { title, description, pubDate, updatedDate, tags, column, order, next, takeaways, terms } = post.data;
 const columnLabel = columnName(column);
 // 同一栏目的文章按序号排成一个系列，目录下方列出来，方便在文章之间切换
@@ -108,11 +111,12 @@ const image = existsSync(`public${ogPath}`) ? ogPath : undefined;
         <button type="button" class="rt-btn" data-highlight-toggle aria-pressed="false">🖍️ 荧光笔速读</button>
         <button type="button" class="rt-btn" data-jump-explainer hidden>▶ 看两分钟动画</button>
         <button type="button" class="rt-btn" data-jump-lab hidden>🧪 直达交互实验台</button>
-        <a class="rt-btn rt-link" href="/cards/">🃏 刷面试闪卡 ↗</a>
+        <a class="rt-btn rt-link" href={practice ? practiceUrl(practice.id) : '/cards/'}>{practice ? '本篇自测 ↗' : '🃏 刷面试闪卡 ↗'}</a>
       </div>
       <div class="prose">
         <slot />
       </div>
+      {practice && <PracticeNext card={practice} source="note" />}
       {(prevPost || nextPost || next) && (
         <div class="post-nav">
           {prevPost && (

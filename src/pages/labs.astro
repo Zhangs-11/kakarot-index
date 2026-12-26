@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import PracticeNext from '../components/PracticeNext.astro';
+import { interviewCards } from '../data/interview-cards.js';
 import ToolCallLab from '../components/learn/ToolCallLab.astro';
 import McpLab from '../components/learn/McpLab.astro';
 import RagChunkLab from '../components/learn/RagChunkLab.astro';
@@ -17,6 +19,7 @@ import RopeLab from '../components/learn/RopeLab.astro';
 import NormLab from '../components/learn/NormLab.astro';
 import SampleLab from '../components/learn/SampleLab.astro';
 
+const questions = new Map(interviewCards.filter(card => card.lab).map(card => [card.lab, card]));
 const catalog = [
   { id: 'lab-tool-call', group: 'agent', num: '01', tag: '安全拦截', name: 'Tool Calling 链路', hook: '切正常查询与删库指令，看宿主如何拦死高危调用', note: '/blog/function-calling/' },
   { id: 'lab-mcp', group: 'agent', num: '02', tag: 'JSON-RPC', name: 'MCP 握手与权限', hook: '勾选工具授权，实时看 tools/list 过滤与报文', note: '/blog/mcp/' },
@@ -98,6 +101,7 @@ const catalog = [
           <a class="text-link" href="/blog/function-calling/">精读对应笔记 →</a>
         </header>
         <ToolCallLab />
+        <PracticeNext card={questions.get('lab-tool-call')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-mcp" data-lab-group="agent">
@@ -106,6 +110,7 @@ const catalog = [
           <a class="text-link" href="/blog/mcp/">精读对应笔记 →</a>
         </header>
         <McpLab />
+        <PracticeNext card={questions.get('lab-mcp')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-rag-chunk" data-lab-group="agent">
@@ -114,6 +119,7 @@ const catalog = [
           <a class="text-link" href="/blog/rag/">精读对应笔记 →</a>
         </header>
         <RagChunkLab />
+        <PracticeNext card={questions.get('lab-rag-chunk')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-context-window" data-lab-group="agent">
@@ -122,6 +128,7 @@ const catalog = [
           <a class="text-link" href="/blog/agent-memory/">精读对应笔记 →</a>
         </header>
         <ContextWindowLab />
+        <PracticeNext card={questions.get('lab-context-window')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-react-loop" data-lab-group="agent">
@@ -130,6 +137,7 @@ const catalog = [
           <a class="text-link" href="/blog/react-loop/">精读对应笔记 →</a>
         </header>
         <ReactLoopLab />
+        <PracticeNext card={questions.get('lab-react-loop')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-workflow-agent" data-lab-group="agent">
@@ -138,6 +146,7 @@ const catalog = [
           <a class="text-link" href="/blog/planning-workflow/">精读对应笔记 →</a>
         </header>
         <WorkflowVsAgentLab />
+        <PracticeNext card={questions.get('lab-workflow-agent')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-eval" data-lab-group="agent">
@@ -146,6 +155,7 @@ const catalog = [
           <a class="text-link" href="/blog/agent-eval/">精读对应笔记 →</a>
         </header>
         <EvalLab />
+        <PracticeNext card={questions.get('lab-eval')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-multi-agent" data-lab-group="agent">
@@ -154,6 +164,7 @@ const catalog = [
           <a class="text-link" href="/blog/multi-agent-hitl/">精读对应笔记 →</a>
         </header>
         <MultiAgentLab />
+        <PracticeNext card={questions.get('lab-multi-agent')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-harness" data-lab-group="agent">
@@ -162,6 +173,7 @@ const catalog = [
           <a class="text-link" href="/blog/agent-harness-anatomy/">精读源码拆解 →</a>
         </header>
         <HarnessLab />
+        <PracticeNext card={questions.get('lab-harness')} source="lab" />
       </section>
 
       <section class="lab-showcase" id="lab-attention" data-lab-group="transformer">

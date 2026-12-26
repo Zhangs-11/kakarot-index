@@ -4,6 +4,7 @@ export const practiceUrl = id => `/cards/?card=${encodeURIComponent(id)}#practic
 export const interviewCards = [
   {
     id: 'fc-vs-mcp',
+    lab: 'lab-mcp',
     topic: '工具与协议',
     pitfall: true,
     q: '有了 Function Calling 为什么还要 MCP？它们是替代关系吗？各自管什么？',
@@ -18,6 +19,7 @@ export const interviewCards = [
   },
   {
     id: 'fc-split-exec',
+    lab: 'lab-tool-call',
     topic: '工具与协议',
     pitfall: false,
     q: '为什么 Function Calling 要把「选函数」和「执行函数」拆开，不让模型直接跑代码？',
@@ -32,6 +34,7 @@ export const interviewCards = [
   },
   {
     id: 'context-truncate',
+    lab: 'lab-context-window',
     topic: '上下文与缓存',
     pitfall: true,
     q: '上下文快装满时，为什么不能直接把最早的历史消息一刀切掉（滑动截断）？',
@@ -60,6 +63,7 @@ export const interviewCards = [
   },
   {
     id: 'loop-guardrail',
+    lab: 'lab-react-loop',
     topic: 'ReAct 运行时',
     pitfall: true,
     q: '怎么防止 Agent 在 ReAct 循环里一直重复调同一个报错工具陷入死循环？',
@@ -102,6 +106,7 @@ export const interviewCards = [
   },
   {
     id: 'workflow-vs-agent',
+    lab: 'lab-workflow-agent',
     topic: 'Workflow 与协作',
     pitfall: false,
     q: '什么时候该用确定性 Workflow，什么时候才该上自主 Agent？生产里怎么结合？',
@@ -130,6 +135,7 @@ export const interviewCards = [
   },
   {
     id: 'toctou-checkpoint',
+    lab: 'lab-multi-agent',
     topic: 'Workflow 与协作',
     pitfall: true,
     q: '高危动作挂起等人工审批 2 小时，期间方案升到 v2，怎么防旧弹窗点同意造成串版？等待期间进程怎么不空转？',
@@ -144,6 +150,7 @@ export const interviewCards = [
   },
   {
     id: 'eval-pass-pow-k',
+    lab: 'lab-eval',
     topic: 'Eval 与评测',
     pitfall: true,
     q: '评测 Agent 为什么不能只看最终结果？pass@k 和 pass^k 有什么本质区别？',
@@ -158,6 +165,7 @@ export const interviewCards = [
   },
   {
     id: 'rag-rerank-debug',
+    lab: 'lab-rag-chunk',
     topic: 'RAG 检索',
     pitfall: false,
     q: 'RAG 为什么常见「双塔粗排 + ReRank 精排」？线上漏掉关键前提怎么排查？',
@@ -214,6 +222,7 @@ export const interviewCards = [
   },
   {
     id: 'three-layer-stack',
+    lab: 'lab-harness',
     topic: 'Harness 源码',
     pitfall: true,
     q: 'Spring AI、LangGraph 和 Claude Code / Codex / DeepSeek Harness 是同类东西吗？既然有开源 Harness 为什么还要做企业托管平台？',

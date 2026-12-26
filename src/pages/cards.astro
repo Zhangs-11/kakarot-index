@@ -51,7 +51,7 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     </div>
 
     <!-- 模式一：3D 立体翻牌道场 -->
-    <div class="flash-stage" data-flash-stage>
+    <div class="flash-stage" id="practice" data-flash-stage>
       <div class="flash-meta">
         <span class="flash-counter" data-flash-counter>01 / {String(interviewCards.length).padStart(2, '0')}</span>
         <div class="flash-badges">
@@ -267,7 +267,7 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
     border-color: var(--ink);
   }
 
-  .flash-stage { margin-top: 14px; }
+  .flash-stage { margin-top: 14px; scroll-margin-top: calc(var(--bar) + 16px); }
   .flash-meta {
     display: flex;
     justify-content: space-between;
@@ -653,7 +653,8 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
 
     let activeTopic = '全部';
     let activeMode: 'flash' | 'sheet' = 'flash';
-    let cursor = 0;
+    const requestedCard = new URLSearchParams(location.search).get('card');
+    let cursor = Math.max(0, allCards.findIndex((card: { id: string }) => card.id === requestedCard));
     let combo = 0;
     let allOpen = false;
 
@@ -726,6 +727,13 @@ const pitfallCount = interviewCards.filter(c => c.pitfall).length;
       if (cursor < 0) cursor = list.length - 1;
       const card = list[cursor];
       const st = getStatus(card);
+      if (requestedCard) {
+        const current = new URL(location.href);
+        if (current.searchParams.get('card') !== card.id) {
+          current.searchParams.set('card', card.id);
+          history.replaceState(history.state, '', current);
+        }
+      }
       const numStr = String(cursor + 1).padStart(2, '0');
 
       counterEl.textContent = `${numStr} / ${String(list.length).padStart(2, '0')}`;

@@ -1,4 +1,6 @@
 // Agent 面试闪卡与 3 句口播题库：供 /cards/ 间隔复习页与 ⌘K 随机面试题共用
+export const practiceUrl = id => `/cards/?card=${encodeURIComponent(id)}#practice`;
+
 export const interviewCards = [
   {
     id: 'fc-vs-mcp',

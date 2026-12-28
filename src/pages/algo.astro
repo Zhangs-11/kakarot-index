@@ -1,0 +1,289 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { algoGroups, hot100Algos } from '../data/hot100-algo.js';
+
+const groupCounts = Object.fromEntries(
+  algoGroups.map(g => [g.id, g.id === 'all' ? hot100Algos.length : hot100Algos.filter(a => a.group === g.id).length])
+);
+---
+<Base
+  title="Hot 100 高频手撕算法 25 题速背卡 · Kakarot Index"
+  description="面试手撕代码考前 20 分钟速背：25 道最高频算法原题，每题配一眼识别信号、10 行核心代码骨架与必避易错边界。"
+>
+  <section class="section page algo-page" data-total={hot100Algos.length}>
+    <PageHead
+      eyebrow="Algorithm Cheat Sheet"
+      title="Hot 100 高频手撕 25 题"
+      intro="不堆长篇题解，只留考前 20 分钟真正能救命的三件事：一眼识别信号 + 10 行核心骨架 + 必避易错边界。打卡记录保存在本机浏览器。"
+    >
+      <a class="chapter-action" href="/cards/?domain=algo-sys">刷算法与系统设计闪卡 <span>↗</span></a>
+    </PageHead>
+
+    <div class="algo-hud">
+      <div class="algo-hud-left">
+        <span class="algo-stat">已手撕通关 <strong data-algo-done>0</strong> / {hot100Algos.length}</span>
+        <div class="algo-bar"><i data-algo-fill style="width:0%"></i></div>
+      </div>
+      <div class="algo-hud-right">
+        <button type="button" class="algo-mini-btn" data-algo-expand>全部展开骨架</button>
+        <button type="button" class="algo-mini-btn" data-algo-only-todo aria-pressed="false">仅看未通关</button>
+        <button type="button" class="algo-mini-btn is-muted" data-algo-reset>重置打卡</button>
+      </div>
+    </div>
+
+    <div class="algo-tabs" role="tablist" aria-label="按算法题型筛选">
+      {algoGroups.map((g, i) => (
+        <button
+          type="button"
+          class="algo-tab"
+          role="tab"
+          data-algo-group={g.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          <span>{g.name}</span><small>{groupCounts[g.id]}</small>
+        </button>
+      ))}
+    </div>
+
+    <div class="algo-list" data-algo-list>
+      {hot100Algos.map((item, idx) => (
+        <div class="algo-row" data-algo-id={item.id} data-group={item.group}>
+          <button
+            type="button"
+            class="algo-check-btn"
+            data-check-id={item.id}
+            aria-pressed="false"
+            aria-label={`标记 ${item.title} 已手撕通关`}
+            title="点击打卡：标记已手撕通关"
+          >
+            <span aria-hidden="true">✓</span>
+          </button>
+
+          <details class="algo-card">
+            <summary class="algo-summary">
+              <span class="algo-num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="algo-lc">{item.lc}</span>
+              <strong class="algo-title">{item.title}</strong>
+              <span class="algo-freq" data-freq={item.freq}>{item.freq}</span>
+              <span class="algo-cplx">{item.complexity}</span>
+            </summary>
+
+            <div class="algo-body">
+              <p class="algo-signal"><b>⚡ 触发信号</b><span>{item.signal}</span></p>
+              <pre class="algo-code"><code>{item.code}</code></pre>
+              <div class="algo-traps">
+                <strong>⚠ 易错边界与变体提醒</strong>
+                <ul>
+                  {item.traps.map(t => <li>{t}</li>)}
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .algo-hud {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 20px 0 14px; padding: 14px 16px;
+    border: 1.5px solid var(--ink); border-radius: 6px; background: var(--bg-2);
+    box-shadow: 3px 3px var(--ink);
+  }
+  .algo-hud-left { display: flex; align-items: center; gap: 14px; flex: 1 1 260px; }
+  .algo-stat { font: 700 13.5px/1.2 var(--cn); color: var(--ink); white-space: nowrap; }
+  .algo-stat strong { font-family: var(--mono); font-size: 16px; color: var(--print); }
+  .algo-bar {
+    flex: 1; min-width: 110px; max-width: 280px; height: 9px;
+    border: 1px solid var(--line-strong); border-radius: 99px; background: var(--bg); overflow: hidden;
+  }
+  .algo-bar i { display: block; height: 100%; background: var(--print); transition: width 0.25s var(--ease); }
+  .algo-hud-right { display: flex; flex-wrap: wrap; gap: 8px; }
+  .algo-mini-btn {
+    padding: 6px 12px; border: 1.5px solid var(--line-strong); border-radius: 4px;
+    background: var(--bg); color: var(--ink); font: 700 12.5px/1.2 var(--cn); cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+  }
+  .algo-mini-btn:hover { border-color: var(--print); }
+  .algo-mini-btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .algo-mini-btn.is-muted { color: var(--ink-3); }
+
+  .algo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .algo-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border: 1.5px solid var(--line-strong); border-radius: 5px;
+    background: var(--bg); color: var(--ink-2); font: 700 13px/1.2 var(--cn); cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s;
+  }
+  .algo-tab small { font-family: var(--mono); font-size: 11.5px; opacity: 0.8; }
+  .algo-tab:hover { border-color: var(--print); color: var(--ink); }
+  .algo-tab[aria-selected='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .algo-list { display: grid; gap: 10px; }
+  .algo-row {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: start;
+  }
+  .algo-row[hidden] { display: none; }
+
+  .algo-check-btn {
+    width: 40px; height: 46px; display: grid; place-items: center;
+    border: 1.5px solid var(--line-strong); border-radius: 6px;
+    background: var(--bg); color: transparent; font: 900 16px/1 var(--mono); cursor: pointer;
+    transition: border-color 0.16s, background-color 0.16s, color 0.16s, transform 0.12s;
+  }
+  .algo-check-btn:hover { border-color: light-dark(#007268, #70dfd2); color: var(--ink-3); }
+  .algo-check-btn[aria-pressed='true'] {
+    border-color: light-dark(#007268, #70dfd2);
+    background: light-dark(#007268, #70dfd2);
+    color: #141311;
+  }
+
+  .algo-card {
+    border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--bg);
+    transition: border-color 0.16s, background-color 0.16s;
+  }
+  .algo-card[open] { border-color: var(--ink); box-shadow: 3px 3px var(--line); }
+  .algo-row.is-done .algo-card { border-left: 5px solid light-dark(#007268, #70dfd2); }
+  .algo-summary {
+    list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 15px; cursor: pointer;
+  }
+  .algo-summary::-webkit-details-marker { display: none; }
+  .algo-num { font: 400 18px/1 Anton, sans-serif; color: var(--ink-3); width: 24px; }
+  .algo-lc {
+    padding: 2px 7px; border-radius: 3px; font: 800 11.5px/1.2 var(--mono);
+    background: var(--bg-2); border: 1px solid var(--line-strong); color: var(--ink-2);
+  }
+  .algo-title { font: 900 15.5px/1.35 var(--cn); color: var(--ink); margin-right: auto; }
+  .algo-row.is-done .algo-title { opacity: 0.72; text-decoration: line-through; text-decoration-color: light-dark(#007268, #70dfd2); }
+  .algo-freq {
+    padding: 2px 7px; border-radius: 3px; font: 700 11px/1.2 var(--cn);
+    background: color-mix(in srgb, var(--print) 14%, var(--bg)); color: var(--print);
+    border: 1px solid color-mix(in srgb, var(--print) 35%, transparent);
+  }
+  .algo-freq[data-freq='必考'] { background: var(--print); color: #141311; border-color: var(--print); }
+  .algo-cplx { font: 600 12px/1.2 var(--mono); color: var(--ink-3); }
+
+  .algo-body {
+    padding: 0 16px 16px; border-top: 1px dashed var(--line); display: grid; gap: 12px;
+  }
+  .algo-signal {
+    margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink);
+  }
+  .algo-signal b {
+    font: 800 12px/1.2 var(--cn); color: var(--lime);
+    padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, var(--lime) 14%, var(--bg-2));
+  }
+  .algo-code {
+    margin: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--bg-2); font: 500 12.5px/1.62 var(--mono); color: var(--ink); overflow-x: auto;
+  }
+  .algo-traps {
+    padding: 11px 14px; border-left: 4px solid var(--print); border-radius: 4px;
+    background: color-mix(in srgb, var(--print) 7%, var(--bg-2));
+  }
+  .algo-traps strong { display: block; font: 800 12.5px/1.3 var(--cn); color: var(--print); }
+  .algo-traps ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+  @media (max-width: 720px) {
+    .algo-cplx { width: 100%; padding-left: 34px; }
+  }
+</style>
+
+<script>
+  const KEY = 'kakarot_hot100_done_v1';
+  const page = document.querySelector<HTMLElement>('.algo-page');
+  if (page) {
+    const total = Number(page.dataset.total || 25);
+    const rows = [...page.querySelectorAll<HTMLElement>('.algo-row')];
+    const tabs = [...page.querySelectorAll<HTMLButtonElement>('[data-algo-group]')];
+    const doneEl = page.querySelector<HTMLElement>('[data-algo-done]')!;
+    const fillEl = page.querySelector<HTMLElement>('[data-algo-fill]')!;
+    const expandBtn = page.querySelector<HTMLButtonElement>('[data-algo-expand]')!;
+    const todoBtn = page.querySelector<HTMLButtonElement>('[data-algo-only-todo]')!;
+    const resetBtn = page.querySelector<HTMLButtonElement>('[data-algo-reset]')!;
+
+    let activeGroup = 'all';
+    let onlyTodo = false;
+    let allExpanded = false;
+    let doneMap: Record<string, boolean> = {};
+    try { doneMap = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(doneMap)); } catch {}
+    };
+
+    const render = () => {
+      let doneCount = 0;
+      rows.forEach(row => {
+        const id = row.dataset.algoId!;
+        const isDone = Boolean(doneMap[id]);
+        if (isDone) doneCount += 1;
+        row.classList.toggle('is-done', isDone);
+        const btn = row.querySelector<HTMLButtonElement>('[data-check-id]')!;
+        btn.setAttribute('aria-pressed', String(isDone));
+        const matchGroup = activeGroup === 'all' || row.dataset.group === activeGroup;
+        const matchTodo = !onlyTodo || !isDone;
+        row.hidden = !(matchGroup && matchTodo);
+      });
+      doneEl.textContent = String(doneCount);
+      fillEl.style.width = `${Math.round((doneCount / total) * 100)}%`;
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.algoGroup === activeGroup)));
+      todoBtn.setAttribute('aria-pressed', String(onlyTodo));
+      expandBtn.textContent = allExpanded ? '全部收起骨架' : '全部展开骨架';
+    };
+
+    page.querySelectorAll<HTMLButtonElement>('[data-check-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.checkId!;
+        if (doneMap[id]) delete doneMap[id];
+        else doneMap[id] = true;
+        save();
+        render();
+      });
+    });
+
+    tabs.forEach(t => t.addEventListener('click', () => {
+      activeGroup = t.dataset.algoGroup || 'all';
+      render();
+    }));
+
+    todoBtn.addEventListener('click', () => {
+      onlyTodo = !onlyTodo;
+      render();
+    });
+
+    expandBtn.addEventListener('click', () => {
+      allExpanded = !allExpanded;
+      rows.forEach(r => {
+        if (!r.hidden) {
+          const d = r.querySelector<HTMLDetailsElement>('.algo-card');
+          if (d) d.open = allExpanded;
+        }
+      });
+      render();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      doneMap = {};
+      save();
+      render();
+    });
+
+    // 支持带 #lc-146 哈希直达并自动展开
+    const hashId = location.hash.slice(1);
+    if (hashId) {
+      const target = rows.find(r => r.dataset.algoId === hashId);
+      const det = target?.querySelector<HTMLDetailsElement>('.algo-card');
+      if (target && det) {
+        det.open = true;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    render();
+  }
+</script>

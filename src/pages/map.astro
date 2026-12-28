@@ -5,9 +5,18 @@ import NoteArt from '../components/NoteArt.astro';
 import '../styles/notes.css';
 import { getPublishedPosts, formatDate, readingStats } from '../lib/content';
 import { columns } from '../data/columns.js';
+import { interviewCards } from '../data/interview-cards.js';
+import { hot100Algos } from '../data/hot100-algo.js';
 
 // 学习地图：每个栏目一条线，笔记按序号排成节点；支持浏览器本地进度点亮与 Quiz 成绩展示
 const posts = await getPublishedPosts();
+const fullstackTracks = [
+  { num: '01', badge: '实验台 · 16', title: 'HTTP/1.1 → 2.0 → 3.0 队头阻塞与 SSE 流式取消', desc: '亲手注入丢包分清两层队头阻塞，演练 Nginx 缓冲与断连 ctx 止损。', href: '/labs/#lab-http-stream' },
+  { num: '02', badge: '实验台 · 17', title: 'Redis 分布式锁防踩坑 & 缓存穿透/击穿/雪崩', desc: '逐层开启 Lua 验值、看门狗续期与 DB Fencing Token 防线，观察 DB QPS 变化。', href: '/labs/#lab-redis-lock' },
+  { num: '03', badge: '实验台 · 18', title: '数据库 MVCC 快照读、乐观锁 409 与 PG 咨询锁', desc: '对比 RC/RR ReadView、2 小时审批悲观/乐观锁取舍，以及多副本空行互斥写。', href: '/labs/#lab-db-lock' },
+  { num: '04', badge: `闪卡 · ${interviewCards.length} 题`, title: '全栈 4 领域 3D 面试闪卡道场', desc: '覆盖 AI Agent、计网/MySQL/Redis/MQ/Java-Go 并发、Linux/K8s 与系统设计 3 句口播。', href: '/cards/?domain=backend' },
+  { num: '05', badge: `手撕 · ${hot100Algos.length} 题`, title: 'Hot 100 高频手撕算法速背卡（带代码骨架）', desc: '按滑窗、LRU/链表、树图、二分/堆、DP/回溯 5 大类整理触发信号 + 10 行骨架 + 易错边界。', href: '/algo/' },
+];
 const lanes = columns.map(column => {
   const list = posts
     .filter(post => post.data.column === column.id)
@@ -45,8 +54,9 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
       </div>
       <div class="progress-actions">
         <a class="cta-mini next-lesson" data-continue hidden></a>
-        <a class="cta-mini" href="/cards/">🃏 面试闪卡自测 →</a>
-        <a class="cta-mini" href="/labs/">去游乐场玩实验 →</a>
+        <a class="cta-mini" href="/cards/">🃏 {interviewCards.length} 道面试闪卡 →</a>
+        <a class="cta-mini" href="/algo/">⚡ Hot 100 手撕速查 →</a>
+        <a class="cta-mini" href="/labs/">🎮 18 台交互实验 →</a>
         <button type="button" class="reset-progress" data-reset-progress hidden>重置本地记录</button>
       </div>
     </section>
@@ -90,6 +100,33 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
           )}
         </section>
       ))}
+
+      <section class="map-lane fullstack-lane" id="fullstack-prep" aria-labelledby="map-fullstack">
+        <header class="map-lane-head">
+          <span class="map-index">{String(lanes.length + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 id="map-fullstack">后端网络与全栈面试通关</h2>
+            <p>除 AI Agent 原理外，把面试常考的计网、Redis、数据库锁、K8s 与 Hot 100 手撕算法整成实操实验与速背闭环。</p>
+          </div>
+          <span class="map-count">5 个入口</span>
+        </header>
+        <ol class="map-steps">
+          {fullstackTracks.map(item => (
+            <li>
+              <a class="map-step" href={item.href}>
+                <b>{item.num}</b>
+                <div class="fs-thumb" aria-hidden="true">
+                  <span>{item.badge}</span>
+                </div>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.desc}</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   </section>
 </Base>
@@ -199,6 +236,25 @@ const minutes = posts.reduce((sum, post) => sum + readingStats(post.body).minute
     font-family: var(--mono);
     font-size: 11.5px;
     color: var(--lime);
+  }
+  .fs-thumb {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1.72;
+    padding: 10px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    background:
+      radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--violet) 22%, transparent), transparent 65%),
+      var(--bg-2);
+    text-align: center;
+  }
+  .fs-thumb span {
+    display: inline-block;
+    font: 800 12.5px/1.3 var(--mono);
+    color: light-dark(#246489, #79c6ed);
+    letter-spacing: 0.03em;
   }
 
   @media (max-width: 780px) {

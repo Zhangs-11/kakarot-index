@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { getPublishedPosts } from '../lib/content';
 import { columnName } from '../data/columns.js';
 import { interviewCards, cardDomains, practiceUrl } from '../data/interview-cards.js';
+import { hot100Algos } from '../data/hot100-algo.js';
 
 // 构建期生成的全站轻量检索索引，供 ⌘K 命令面板离线秒搜
 export async function GET() {
@@ -12,6 +13,7 @@ export async function GET() {
     { kind: '页面', title: '首页', desc: 'Kakarot Index · 个人项目、Agent 轨迹终端与最近笔记', url: '/', keywords: 'home index 首页' },
     { kind: '页面', title: 'AI 原理游乐场（18 个交互实验台）', desc: '直接动手玩 Agent 源码/协议、HTTP/1→3 队头阻塞与 SSE、Redis 锁与缓存三灾、数据库 MVCC/乐观锁/咨询锁以及 Transformer 底层原理', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场 后端 网络 redis mysql' },
     { kind: '页面', title: `面试闪卡道场（${interviewCards.length} 题 · 4 大领域分模块）`, desc: 'AI Agent、后端与分布式、操作系统与云原生、算法模板与系统设计 3D 翻牌闪卡 + 考前速览清单', url: '/cards/', keywords: 'cards interview flashcard 面试 闪卡 口播 错题 复习 后端 网络 分布式 算法 系统设计 java redis mysql k8s' },
+    { kind: '页面', title: `Hot 100 高频手撕算法（${hot100Algos.length} 题代码骨架速背）`, desc: '考前 20 分钟速背：25 道最高频手撕原题的触发信号、10 行核心骨架与易错边界', url: '/algo/', keywords: 'algo leetcode hot100 算法 手撕 代码 模板 lru 滑窗 二分 链表 二叉树 动态规划 回溯' },
     { kind: '页面', title: '系统学习地图', desc: '从 Transformer 到 Agent 原理的可视化学习路径与本地进度打卡', url: '/map/', keywords: 'map 地图 路径 进度' },
     { kind: '页面', title: '全部技术笔记', desc: 'AI 发展史、Agent 原理、源码拆解与新技术速览', url: '/blog/', keywords: 'blog notes 笔记 文章' },
     { kind: '页面', title: 'AI 日报', desc: '每日精选 AI 行业与技术动态时间线', url: '/daily/', keywords: 'daily news 日报 aihot' },
@@ -78,8 +80,16 @@ export async function GET() {
     keywords: `${domainName(c.domain)} ${c.topic} ${c.pitch.join(' ')} ${c.trap} 面试 闪卡 口播`,
   }));
 
+  const algoItems = hot100Algos.map(a => ({
+    kind: '手撕算法',
+    title: `${a.lc} · ${a.title}`,
+    desc: a.signal,
+    url: `/algo/#${a.id}`,
+    keywords: `${a.lc} ${a.title} ${a.signal} ${a.traps.join(' ')} 算法 手撕 hot100`,
+  }));
+
   return new Response(
-    JSON.stringify({ items: [...pages, ...labs, ...cardItems, ...noteItems, ...termItems, ...workItems] }),
+    JSON.stringify({ items: [...pages, ...labs, ...cardItems, ...algoItems, ...noteItems, ...termItems, ...workItems] }),
     { headers: { 'Content-Type': 'application/json; charset=utf-8' } }
   );
 }

@@ -346,6 +346,7 @@ export const interviewCards = [
   {
     id: 'http-1-2-3-evolution',
     domain: 'backend',
+    lab: 'lab-http-stream',
     topic: '计算机网络',
     pitfall: true,
     q: 'HTTP/1.0、1.1、2.0、3.0 的核心区别是什么？「队头阻塞」到底分别堵在哪一层？',
@@ -355,6 +356,8 @@ export const interviewCards = [
       '③ HTTP/3.0 直接改用基于 UDP 的 QUIC 协议：各条 Stream 独立丢包重传互不阻塞，把传输层与 TLS 1.3 握手合并做到 0-RTT/1-RTT，还靠 Connection ID 支持 Wi-Fi 切 5G 不断连。',
     ],
     trap: '答 HTTP/2.0 时务必指出“它解决了应用层队头阻塞，但没解决 TCP 传输层队头阻塞”，这句话直接决定面试官对你的深度评价。',
+    url: '/labs/#lab-http-stream',
+    label: '去实验台演练队头阻塞与 SSE →',
   },
   {
     id: 'sse-vs-ws-cancel',
@@ -441,6 +444,7 @@ export const interviewCards = [
   {
     id: 'tx-isolation-mvcc',
     domain: 'backend',
+    lab: 'lab-db-lock',
     topic: '数据库与索引锁',
     pitfall: true,
     q: '数据库四大隔离级别分别解决什么问题？MySQL 的 MVCC 是怎么做到读写不阻塞的？',
@@ -450,6 +454,8 @@ export const interviewCards = [
       '③ 普通 SELECT 快照读直接顺着版本链找 ReadView 可见的历史版本，全程不加锁；RC 每次 SELECT 生成新 ReadView，RR 仅在首次 SELECT 生成一次并复用整个事务。',
     ],
     trap: '一定要区分「快照读（普通 SELECT 走 MVCC）」和「当前读（UPDATE / SELECT FOR UPDATE 读最新并加锁）」——RR 下混合两者才可能出现“幻读错觉”。',
+    url: '/labs/#lab-db-lock',
+    label: '去实验台演练 MVCC 与并发锁 →',
   },
   {
     id: 'locks-index-ratelimit',
@@ -495,10 +501,13 @@ export const interviewCards = [
       '③ 雪崩是「大量 Key 同时过期」或「Redis 整机宕机」引发全线压垮 DB：解法是 TTL 加随机抖动打散过期时间 + 高可用哨兵/Cluster + 本地二级缓存与熔断降级兜底。',
     ],
     trap: '千万别把“击穿（单个热点 Key）”和“穿透（查不存在数据）”说反！记口诀：「穿空、击热、崩一片」。',
+    url: '/labs/#lab-redis-lock',
+    label: '去实验台演练穿透/击穿/雪崩 →',
   },
   {
     id: 'redis-distributed-lock',
     domain: 'backend',
+    lab: 'lab-redis-lock',
     topic: 'Redis 与缓存',
     pitfall: true,
     q: '用 Redis 实现分布式锁有哪些经典坑？（锁过期业务没跑完、误删别人锁、主从切换丢锁怎么防？）',
@@ -508,6 +517,8 @@ export const interviewCards = [
       '③ Redis 异步主从复制下若主节点刚加锁就宕机、从升主可能丢锁：金融/强一致核心写操作不能只靠 Redis 锁，必须叠加数据库唯一索引 / 版本号 Fencing Token（栅栏令牌）做最终防线。',
     ],
     trap: '答出「Lua 验值防误删 + 看门狗续期 + 底层 DB 唯一约束/Fencing Token 兜底」三层，面试官基本直接给满分。',
+    url: '/labs/#lab-redis-lock',
+    label: '去实验台演练锁续期与防误删 →',
   },
   {
     id: 'redis-db-consistency',

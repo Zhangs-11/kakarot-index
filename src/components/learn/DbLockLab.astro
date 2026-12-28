@@ -1,0 +1,268 @@
+---
+// 数据库隔离级别（MVCC 快照读）、乐观锁 409 与 PostgreSQL 事务咨询锁实验台
+---
+<figure class="lab db-lab">
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>数据库 MVCC 快照读、乐观锁防覆盖与 PG 咨询锁模拟</strong>
+  </figcaption>
+
+  <div class="db-meter" data-db-meter>
+    <div>
+      <strong data-db-headline>同一事务里连续查两次余额，中间被人改了，会读到什么？</strong>
+      <output data-db-status aria-live="polite"></output>
+    </div>
+    <div class="db-badge" data-db-badge>MVCC ReadView</div>
+  </div>
+
+  <div class="db-controls">
+    <div class="db-group">
+      <span class="db-label">1. 选择真实并发剧本</span>
+      <div class="heads-switch" role="group" aria-label="选择数据库并发剧本">
+        <button type="button" data-db-scene="mvcc" aria-pressed="true">① MVCC：RC vs RR 快照读</button>
+        <button type="button" data-db-scene="hitl" aria-pressed="false">② 长耗时审批：悲观锁 vs 乐观锁 409</button>
+        <button type="button" data-db-scene="advisory" aria-pressed="false">③ 多副本写空行：PG 事务咨询锁</button>
+      </div>
+    </div>
+
+    <div class="db-group" data-mvcc-opt>
+      <span class="db-label">2. 切换隔离级别与读取方式</span>
+      <div class="heads-switch" role="group" aria-label="切换隔离级别">
+        <button type="button" data-iso="rc" aria-pressed="true">Read Committed（PG 默认）</button>
+        <button type="button" data-iso="rr" aria-pressed="false">Repeatable Read（MySQL 默认）</button>
+        <button type="button" data-iso="for_update" aria-pressed="false">当前读（SELECT ... FOR UPDATE）</button>
+      </div>
+    </div>
+
+    <div class="db-group" data-hitl-opt hidden>
+      <span class="db-label">2. 切换 2 小时人工审批的锁方案</span>
+      <div class="heads-switch" role="group" aria-label="切换审批锁方案">
+        <button type="button" data-lock-kind="pessimistic" aria-pressed="true">❌ 悲观行锁（持锁等审批）</button>
+        <button type="button" data-lock-kind="optimistic" aria-pressed="false">✅ 乐观锁版本 CAS（HTTP 409）</button>
+      </div>
+    </div>
+
+    <div class="db-group" data-adv-opt hidden>
+      <span class="db-label">2. 切换多副本并发生成日报/委派任务的并发策略</span>
+      <div class="heads-switch" role="group" aria-label="切换咨询锁策略">
+        <button type="button" data-adv-kind="none" aria-pressed="true">❌ 无互斥（两副本同时查无记录→双插）</button>
+        <button type="button" data-adv-kind="xact" aria-pressed="false">✅ pg_advisory_xact_lock 事务咨询锁</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="db-stage" data-db-stage></div>
+
+  <p class="lab-note">切完 3 个剧本，就能把面试必问的「RC/RR ReadView 差异 + 悲观/乐观锁边界 + PG 咨询锁防空气行并发」串成一条实战故事线。</p>
+</figure>
+
+<style>
+  .db-meter {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-top: 14px; padding: 15px 16px; border-radius: 5px;
+    background: #191815; color: #fff5db; font: 700 15.5px/1.5 var(--cn);
+  }
+  .db-meter output { display: block; margin-top: 4px; font: 500 13px/1.6 var(--cn); color: #90edcb; }
+  .db-meter[data-state='warn'] output { color: #ffd479; }
+  .db-meter[data-state='danger'] output { color: #ff9c75; }
+  .db-badge {
+    flex: none; padding: 5px 10px; border-radius: 4px;
+    font: 800 12px/1.2 var(--mono); background: #2d2b25; color: #90edcb; border: 1px solid #90edcb66;
+  }
+  .db-meter[data-state='danger'] .db-badge { color: #ff823c; border-color: #ff823c88; }
+
+  .db-controls { display: grid; gap: 14px; margin-top: 16px; }
+  .db-label { display: block; color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; }
+  .db-group .heads-switch { margin-top: 8px; }
+
+  .db-stage {
+    margin-top: 16px; padding: 16px; border: 1.5px solid var(--line-strong);
+    border-radius: 6px; background: var(--bg); display: grid; gap: 12px;
+  }
+  .db-stage :global(.tx-grid) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .db-stage :global(.tx-col) {
+    padding: 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-2); display: grid; gap: 8px; align-content: start;
+  }
+  .db-stage :global(.tx-col h4) { margin: 0; font: 800 12.5px/1.3 var(--mono); color: var(--lime); }
+  .db-stage :global(.tx-item) {
+    padding: 8px 10px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg);
+    font-size: 12.5px; line-height: 1.55; color: var(--ink);
+  }
+  .db-stage :global(.tx-item.is-hi) { border-color: var(--print); background: color-mix(in srgb, var(--print) 10%, var(--bg)); }
+  .db-stage :global(.tx-item.is-ok) { border-color: #009c7b; background: color-mix(in srgb, #009c7b 10%, var(--bg)); }
+  .db-stage :global(.tx-item code) { font-family: var(--mono); font-size: 11.5px; }
+  .db-stage :global(.db-sql) {
+    margin: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--bg-2); font: 500 12px/1.6 var(--mono); color: var(--ink); overflow-x: auto;
+  }
+
+  @media (max-width: 720px) {
+    .db-meter { flex-direction: column; align-items: flex-start; }
+    .db-stage :global(.tx-grid) { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.db-lab').forEach(lab => {
+    let scene: 'mvcc' | 'hitl' | 'advisory' = 'mvcc';
+    let iso: 'rc' | 'rr' | 'for_update' = 'rc';
+    let lockKind: 'pessimistic' | 'optimistic' = 'pessimistic';
+    let advKind: 'none' | 'xact' = 'none';
+
+    const meter = lab.querySelector<HTMLElement>('[data-db-meter]')!;
+    const headline = lab.querySelector<HTMLElement>('[data-db-headline]')!;
+    const statusEl = lab.querySelector<HTMLOutputElement>('[data-db-status]')!;
+    const badgeEl = lab.querySelector<HTMLElement>('[data-db-badge]')!;
+    const stage = lab.querySelector<HTMLElement>('[data-db-stage]')!;
+
+    const mvccOpt = lab.querySelector<HTMLElement>('[data-mvcc-opt]')!;
+    const hitlOpt = lab.querySelector<HTMLElement>('[data-hitl-opt]')!;
+    const advOpt = lab.querySelector<HTMLElement>('[data-adv-opt]')!;
+
+    const renderMvcc = () => {
+      const isRc = iso === 'rc';
+      const isRr = iso === 'rr';
+      meter.dataset.state = isRc ? 'warn' : 'ok';
+      badgeEl.textContent = isRc ? '每次生成新 ReadView' : isRr ? '复用首次 ReadView' : '当前读 + 行锁';
+      headline.textContent = isRc
+        ? 'Read Committed（读已提交）：事务 A 第 2 次查看到了新余额 200'
+        : isRr
+          ? 'Repeatable Read（可重复读）：事务 A 两次都稳定读到 100'
+          : 'SELECT ... FOR UPDATE（当前读）：绕过历史快照，直接读最新并加排他行锁';
+      statusEl.value = isRc
+        ? '每次 SELECT 都重新拍一张 ReadView：事务 B 已提交，所以 A 第 2 次读到 200（不可重复读，但全程无锁）。'
+        : isRr
+          ? '仅在第 1 次 SELECT 时拍 ReadView，后续顺着 Undo Log 版本链找旧版 100，读写完全不阻塞。'
+          : '当前读直接锁住最新记录（若 B 未提交则阻塞等待），确保接下来扣款绝不基于过期快照算错账！';
+
+      const secondRead = isRc
+        ? 'T4: 第二次 SELECT → 新 ReadView 看到 B 已提交 → 返回 200（不可重复读）'
+        : isRr
+          ? 'T4: 第二次 SELECT → 复用 T1 ReadView 沿 Undo 链回溯 → 仍返回 100'
+          : 'T4: SELECT ... FOR UPDATE → 绕过快照读最新提交值 200 并加 X 行锁';
+
+      stage.innerHTML = `
+        <div class="tx-grid">
+          <div class="tx-col">
+            <h4>事务 A（trx_id = 101）</h4>
+            <div class="tx-item">T1: BEGIN; SELECT balance FROM acc WHERE id=1 → <strong>100</strong></div>
+            <div class="tx-item">T2–T3: 等待期间（处理业务计算）</div>
+            <div class="tx-item ${isRc ? 'is-hi' : 'is-ok'}">${secondRead}</div>
+          </div>
+          <div class="tx-col">
+            <h4>事务 B（trx_id = 102）</h4>
+            <div class="tx-item">T2: BEGIN; UPDATE acc SET balance=200 WHERE id=1（旧值 100 入 Undo Log）</div>
+            <div class="tx-item is-ok">T3: COMMIT;（最新行版本 trx_id=102 已提交）</div>
+          </div>
+        </div>
+        <pre class="db-sql"><code>-- Undo Log 版本链示意：
+[最新版本: balance=200, trx_id=102] ──roll_pointer──▶ [历史版本: balance=100, trx_id=98]</code></pre>
+      `;
+    };
+
+    const renderHitl = () => {
+      const pess = lockKind === 'pessimistic';
+      meter.dataset.state = pess ? 'danger' : 'ok';
+      badgeEl.textContent = pess ? '连接池雪崩' : '5ms 释放 + 409 防覆盖';
+      headline.textContent = pess
+        ? '反面教材：在长耗时人工审批里持悲观行锁 = 拖垮全站数据库'
+        : '正确工程解：乐观锁版本号（version CAS）+ 409 冲突重读分节合并';
+      statusEl.value = pess
+        ? '100 个审批单挂起 2 小时 = 100 条数据库连接被死占 2 小时，普通查询全部超时报错！'
+        : '读出 version=1 立刻释放连接；2 小时后提交带 WHERE version=1，若期间已升 v2 返回 409 触发重读合并！';
+
+      stage.innerHTML = pess
+        ? `<div class="tx-grid">
+            <div class="tx-col">
+              <h4>审批 Worker（持悲观锁）</h4>
+              <div class="tx-item is-hi">BEGIN; SELECT * FROM doc WHERE id=9 FOR UPDATE;</div>
+              <div class="tx-item is-hi">等待人工点审批（挂起 120 分钟，数据库连接不释放！）</div>
+            </div>
+            <div class="tx-col">
+              <h4>其他业务请求</h4>
+              <div class="tx-item is-hi">连接池 100/100 耗尽 → 报错 too many clients / lock_timeout</div>
+              <div class="tx-item is-hi">大事务阻断 VACUUM / Purge，触发锁链死锁</div>
+            </div>
+          </div>`
+        : `<div class="tx-grid">
+            <div class="tx-col">
+              <h4>审批 / AI 改稿写回</h4>
+              <div class="tx-item is-ok">T0: 读取文档与 version=1，立即释放 DB 连接（耗时 5ms）</div>
+              <div class="tx-item is-ok">T+2h: UPDATE doc SET body=?, version=2 WHERE id=9 AND version=1</div>
+            </div>
+            <div class="tx-col">
+              <h4>期间文档已升版 v2</h4>
+              <div class="tx-item is-hi">影响行数 = 0 → 返回 HTTP 409 Conflict（绝不静默覆盖 v2！）</div>
+              <div class="tx-item is-ok">客户端自动重读 v2 做分节合并，冲突段交人工确认</div>
+            </div>
+          </div>`;
+    };
+
+    const renderAdv = () => {
+      const useLock = advKind === 'xact';
+      meter.dataset.state = useLock ? 'ok' : 'danger';
+      badgeEl.textContent = useLock ? '事务级自动释放' : '并发重复插单';
+      headline.textContent = useLock
+        ? 'pg_advisory_xact_lock：锁住「还没插进去的逻辑业务键」'
+        : '普通行锁锁不住“不存在的行”：多副本定时/并发简报同时双插！';
+      statusEl.value = useLock
+        ? '两副本对同一业务线哈希加事务咨询锁：副本 B 自动排队等 A 提交，提交后锁自动释放，零泄漏风险！'
+        : '副本 A 和副本 B 同时执行 SELECT 发现今日简报为空，各自生成并插入，最终出现两份重复数据！';
+
+      stage.innerHTML = `
+        <div class="tx-grid">
+          <div class="tx-col">
+            <h4>Pod 副本 A</h4>
+            <div class="tx-item ${useLock ? 'is-ok' : ''}">${useLock ? '1. SELECT pg_advisory_xact_lock(hashtext(\'brief:line_1:1228\')) → 抢到锁' : '1. SELECT count(*) FROM briefs WHERE key=... → 返回 0'}</div>
+            <div class="tx-item is-ok">2. INSERT 简报并 COMMIT${useLock ? '（事务结束瞬间自动释放锁）' : ''}</div>
+          </div>
+          <div class="tx-col">
+            <h4>Pod 副本 B（同毫秒并发）</h4>
+            <div class="tx-item ${useLock ? 'is-ok' : 'is-hi'}">${useLock ? '1. 阻塞等待同一哈希咨询锁 → A 提交后拿到锁' : '1. SELECT count(*) FROM briefs WHERE key=... → 也返回 0！'}</div>
+            <div class="tx-item ${useLock ? 'is-ok' : 'is-hi'}">${useLock ? '2. 重查发现 A 已落盘 → 幂等跳过，零重复数据！' : '2. 再次 INSERT → 产生两条重复简报（并发竞争事故）'}</div>
+          </div>
+        </div>
+        <pre class="db-sql"><code>-- PostgreSQL 事务级咨询锁（比会话级更安全，连接回池不泄漏）
+BEGIN;
+SELECT pg_advisory_xact_lock(hashtext('brief:product:2026-12-28'));
+-- 查重 → 写入 / 幂等跳过
+COMMIT;</code></pre>
+      `;
+    };
+
+    const render = () => {
+      lab.querySelectorAll<HTMLButtonElement>('[data-db-scene]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.dbScene === scene))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-iso]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.iso === iso))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-lock-kind]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.lockKind === lockKind))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-adv-kind]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.advKind === advKind))
+      );
+      mvccOpt.hidden = scene !== 'mvcc';
+      hitlOpt.hidden = scene !== 'hitl';
+      advOpt.hidden = scene !== 'advisory';
+      if (scene === 'mvcc') renderMvcc();
+      else if (scene === 'hitl') renderHitl();
+      else renderAdv();
+    };
+
+    lab.querySelectorAll<HTMLButtonElement>('[data-db-scene]').forEach(b =>
+      b.addEventListener('click', () => { scene = (b.dataset.dbScene as typeof scene) || 'mvcc'; render(); })
+    );
+    lab.querySelectorAll<HTMLButtonElement>('[data-iso]').forEach(b =>
+      b.addEventListener('click', () => { iso = (b.dataset.iso as typeof iso) || 'rc'; render(); })
+    );
+    lab.querySelectorAll<HTMLButtonElement>('[data-lock-kind]').forEach(b =>
+      b.addEventListener('click', () => { lockKind = (b.dataset.lockKind as typeof lockKind) || 'pessimistic'; render(); })
+    );
+    lab.querySelectorAll<HTMLButtonElement>('[data-adv-kind]').forEach(b =>
+      b.addEventListener('click', () => { advKind = (b.dataset.advKind as typeof advKind) || 'none'; render(); })
+    );
+    render();
+  });
+</script>

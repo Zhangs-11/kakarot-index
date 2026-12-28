@@ -1,0 +1,299 @@
+---
+// Redis 分布式锁防踩坑 & 缓存三灾攻防实验台
+---
+<figure class="lab redis-lab">
+  <figcaption class="lab-head">
+    <span class="lab-tag">动手试一试</span>
+    <strong>Redis 分布式锁续期防误删 &amp; 缓存穿透/击穿/雪崩演练</strong>
+  </figcaption>
+
+  <div class="rl-meter" data-rl-meter>
+    <div>
+      <strong data-rl-headline>线程 A 业务卡了 15 秒（锁 TTL 仅 10 秒），会发生什么？</strong>
+      <output data-rl-status aria-live="polite"></output>
+    </div>
+    <div class="rl-badge" data-rl-badge>高危双写</div>
+  </div>
+
+  <div class="rl-controls">
+    <div class="rl-group">
+      <span class="rl-label">1. 选择演练主题</span>
+      <div class="heads-switch" role="group" aria-label="选择 Redis 实验主题">
+        <button type="button" data-rl-mode="lock" aria-pressed="true">① 分布式锁事故回放</button>
+        <button type="button" data-rl-mode="cache" aria-pressed="false">② 缓存穿透 / 击穿 / 雪崩</button>
+      </div>
+    </div>
+
+    <div class="rl-group" data-lock-panel>
+      <span class="rl-label">2. 逐层勾选安全护栏，看三道防线如何消除并发踩踏</span>
+      <div class="rl-checks">
+        <label class="lab-check"><input type="checkbox" data-guard="lua" /><span>Lua 脚本比对 <code>unique_val</code> 防误删</span></label>
+        <label class="lab-check"><input type="checkbox" data-guard="watchdog" /><span>看门狗（Watchdog）后台自动续期</span></label>
+        <label class="lab-check"><input type="checkbox" data-guard="fencing" /><span>DB 唯一约束 / Fencing Token 最终兜底</span></label>
+      </div>
+    </div>
+
+    <div class="rl-group" data-cache-panel hidden>
+      <span class="rl-label">2. 选择缓存故障类型，并开启防御开关看 DB QPS 变化</span>
+      <div class="heads-switch" role="group" aria-label="选择缓存故障类型">
+        <button type="button" data-hazard="penetration" aria-pressed="true">穿透（查不存在 ID）</button>
+        <button type="button" data-hazard="breakdown" aria-pressed="false">击穿（热点 Key 过期）</button>
+        <button type="button" data-hazard="avalanche" aria-pressed="false">雪崩（大面积同时过期）</button>
+      </div>
+      <div class="rl-checks" style="margin-top:10px">
+        <label class="lab-check"><input type="checkbox" data-cache-shield /><span>🛡️ 开启对应工程防护（布隆/互斥锁/随机 TTL + 降级）</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="rl-stage" data-rl-stage></div>
+
+  <p class="lab-note">试着在「分布式锁事故回放」里依次勾选 3 道护栏：你会瞬间记住为什么「只加 Lua 防误删还不够，还要看门狗和底层 Fencing Token」。</p>
+</figure>
+
+<style>
+  .rl-meter {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-top: 14px; padding: 15px 16px; border-radius: 5px;
+    background: #191815; color: #fff5db; font: 700 15.5px/1.5 var(--cn);
+  }
+  .rl-meter output { display: block; margin-top: 4px; font: 500 13px/1.6 var(--cn); color: #ff9c75; }
+  .rl-meter[data-state='warn'] output { color: #ffd479; }
+  .rl-meter[data-state='ok'] output { color: #90edcb; }
+  .rl-badge {
+    flex: none; padding: 5px 10px; border-radius: 4px;
+    font: 800 12px/1.2 var(--mono); background: #2d2b25; color: #ff823c; border: 1px solid #ff823c88;
+  }
+  .rl-meter[data-state='warn'] .rl-badge { color: #ffd479; border-color: #ffd47966; }
+  .rl-meter[data-state='ok'] .rl-badge { color: #90edcb; border-color: #90edcb66; }
+
+  .rl-controls { display: grid; gap: 14px; margin-top: 16px; }
+  .rl-label { display: block; color: var(--ink-3); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; }
+  .rl-group .heads-switch { margin-top: 8px; }
+  .rl-checks { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+  .lab-check {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 11px; border: 1px solid var(--line-strong); border-radius: 4px;
+    background: var(--bg); color: var(--ink); font-size: 13px; cursor: pointer;
+  }
+  .lab-check input { accent-color: var(--print); width: 15px; height: 15px; }
+
+  .rl-stage {
+    margin-top: 16px; padding: 16px; border: 1.5px solid var(--line-strong);
+    border-radius: 6px; background: var(--bg); display: grid; gap: 12px;
+  }
+  .rl-stage :global(.rl-timeline) { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rl-stage :global(.rl-step) {
+    display: grid; grid-template-columns: 62px 92px 1fr; gap: 10px; align-items: baseline;
+    padding: 9px 12px; border: 1px solid var(--line); border-left: 4px solid var(--line-strong);
+    border-radius: 4px; background: var(--bg-2); font-size: 13px; line-height: 1.6;
+  }
+  .rl-stage :global(.rl-step.is-bad) { border-left-color: #e04635; background: color-mix(in srgb, #e04635 8%, var(--bg-2)); }
+  .rl-stage :global(.rl-step.is-warn) { border-left-color: #e8a427; }
+  .rl-stage :global(.rl-step.is-ok) { border-left-color: #009c7b; }
+  .rl-stage :global(.rl-t) { font: 700 12px/1.2 var(--mono); color: var(--ink-3); }
+  .rl-stage :global(.rl-actor) { font: 800 12px/1.2 var(--mono); color: var(--lime); }
+  .rl-stage :global(.rl-code) {
+    margin: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--bg-2); font: 500 12px/1.6 var(--mono); color: var(--ink); overflow-x: auto;
+  }
+  .rl-stage :global(.qps-grid) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .rl-stage :global(.qps-box) {
+    padding: 12px; border: 1.5px solid var(--line-strong); border-radius: 5px; background: var(--bg-2);
+  }
+  .rl-stage :global(.qps-box small) { display: block; font: 600 11px/1.3 var(--mono); color: var(--ink-3); }
+  .rl-stage :global(.qps-box strong) { display: block; margin-top: 4px; font: 900 20px/1.2 Anton, var(--cn); color: var(--ink); }
+  .rl-stage :global(.qps-box.is-bad strong) { color: #e04635; }
+  .rl-stage :global(.qps-box.is-ok strong) { color: light-dark(#007268, #70dfd2); }
+  .rl-stage :global(.qps-bar) { height: 10px; border-radius: 3px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
+  .rl-stage :global(.qps-bar i) { display: block; height: 100%; transition: width 0.3s var(--ease); }
+
+  @media (max-width: 720px) {
+    .rl-meter { flex-direction: column; align-items: flex-start; }
+    .rl-stage :global(.rl-step) { grid-template-columns: 1fr; gap: 3px; }
+    .rl-stage :global(.qps-grid) { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.redis-lab').forEach(lab => {
+    let mode: 'lock' | 'cache' = 'lock';
+    let hazard: 'penetration' | 'breakdown' | 'avalanche' = 'penetration';
+
+    const meter = lab.querySelector<HTMLElement>('[data-rl-meter]')!;
+    const headline = lab.querySelector<HTMLElement>('[data-rl-headline]')!;
+    const statusEl = lab.querySelector<HTMLOutputElement>('[data-rl-status]')!;
+    const badgeEl = lab.querySelector<HTMLElement>('[data-rl-badge]')!;
+    const lockPanel = lab.querySelector<HTMLElement>('[data-lock-panel]')!;
+    const cachePanel = lab.querySelector<HTMLElement>('[data-cache-panel]')!;
+    const stage = lab.querySelector<HTMLElement>('[data-rl-stage]')!;
+
+    const luaCb = lab.querySelector<HTMLInputElement>('[data-guard="lua"]')!;
+    const wdCb = lab.querySelector<HTMLInputElement>('[data-guard="watchdog"]')!;
+    const fenCb = lab.querySelector<HTMLInputElement>('[data-guard="fencing"]')!;
+    const shieldCb = lab.querySelector<HTMLInputElement>('[data-cache-shield]')!;
+
+    const renderLock = () => {
+      const lua = luaCb.checked;
+      const wd = wdCb.checked;
+      const fen = fenCb.checked;
+
+      const steps: Array<{ t: string; actor: string; msg: string; cls: string }> = [
+        { t: 't = 0s', actor: 'Thread A', msg: '执行 SET lock:order uuid_A EX 10 NX 成功（拿到锁，开始耗时业务，预计 15s）', cls: 'is-ok' },
+      ];
+
+      if (wd) {
+        steps.push({ t: 't = 3.3s', actor: 'Watchdog', msg: '后台看门狗检测到线程 A 仍存活，自动执行 EXPIRE lock:order 10 续期', cls: 'is-ok' });
+        steps.push({ t: 't = 10s', actor: 'Thread B', msg: '尝试抢锁失败（锁被 A 续期保护中），安全排队等待，未发生并发重叠', cls: 'is-ok' });
+        steps.push({
+          t: 't = 15s',
+          actor: 'Thread A',
+          msg: lua
+            ? '业务完成，执行 Lua 原子脚本校验 val == uuid_A 后 DEL 释放锁'
+            : '业务完成，直接 DEL 释放锁（建议仍配 Lua 校验防极端 GC 停顿误删）',
+          cls: lua ? 'is-ok' : 'is-warn',
+        });
+        steps.push({
+          t: 't = 16s',
+          actor: '极端主从',
+          msg: fen
+            ? '即使 Redis 主节点刚加锁就宕机切从丢锁，DB 写操作仍校验 Fencing Token / 唯一索引，旧写被硬拒！'
+            : '风险残余：若主节点异步复制未完成即宕机切从，可能出现短暂双主；勾选 Fencing Token 可封死最后漏洞。',
+          cls: fen ? 'is-ok' : 'is-warn',
+        });
+      } else {
+        steps.push({ t: 't = 10s', actor: 'Redis', msg: '锁 TTL=10s 到期自动删除！但线程 A 还在执行中（还差 5 秒）', cls: 'is-bad' });
+        steps.push({ t: 't = 11s', actor: 'Thread B', msg: '执行 SET lock:order uuid_B EX 10 NX 成功！此刻 A 和 B 正在并发改同一资源', cls: 'is-bad' });
+        steps.push({
+          t: 't = 15s',
+          actor: 'Thread A',
+          msg: lua
+            ? '执行 Lua 解锁：发现当前值已是 uuid_B != uuid_A，拒绝删除，保住了线程 B 的锁！'
+            : '直接执行 DEL lock:order —— 把线程 B 刚抢到的锁误删了！线程 C 随即闯入，彻底雪崩！',
+          cls: lua ? 'is-warn' : 'is-bad',
+        });
+        steps.push({
+          t: 'DB 落盘',
+          actor: 'Database',
+          msg: fen
+            ? '线程 A 携带旧 Fencing Token=1 写库，DB 发现最新已是 Token=2 直接拦截，保住资金/库存账本一致！'
+            : '线程 A 与线程 B 同时写库成功，发生重复扣费 / 库存超卖！',
+          cls: fen ? 'is-ok' : 'is-bad',
+        });
+      }
+
+      if (lua && wd && fen) {
+        meter.dataset.state = 'ok';
+        badgeEl.textContent = '三层全防线 PASS';
+        headline.textContent = '三道防线就位：防误删 + 自动续期 + 底层 DB 强兜底';
+        statusEl.value = '业务长耗时不丢锁、解锁不误删他人、极端主从切换也有 DB 版本号拦截。';
+      } else if (wd || (lua && fen)) {
+        meter.dataset.state = 'warn';
+        badgeEl.textContent = '部分防护';
+        headline.textContent = wd ? '看门狗稳住了正常续期，还差细节防线' : '拦住了误删或脏写，但 A/B 仍有并发重叠';
+        statusEl.value = wd
+          ? '补齐 Lua 验值 + DB Fencing Token，可一并防住极端 GC 卡顿和 Redis 主从切换丢锁。'
+          : '开启 Watchdog 自动续期可从源头消除超时并发重叠。';
+      } else {
+        meter.dataset.state = 'danger';
+        badgeEl.textContent = '严重事故：误删+双写';
+        headline.textContent = '线程 A 业务卡了 15 秒（锁 TTL 仅 10 秒），发生连锁事故！';
+        statusEl.value = lua
+          ? 'Lua 虽保住了 B 的锁，但 10s–15s 期间 A 和 B 仍在同时执行业务，缺少续期和 DB 兜底！'
+          : 'A 超时丢锁 → B 抢锁 → A 醒来直接 DEL 误删 B 的锁 → 多线程同时写库超卖！';
+      }
+
+      const luaSnippet = lua
+        ? `-- Lua 原子解锁（防误删他人锁）\nif redis.call("GET", KEYS[1]) == ARGV[1] then\n  return redis.call("DEL", KEYS[1])\nelse\n  return 0\nend`
+        : `# 危险写法：无身份校验直接 DEL\nDEL lock:order   # 可能删掉别的线程刚抢到的锁！`;
+
+      stage.innerHTML = `<ol class="rl-timeline">${steps
+        .map(s => `<li class="rl-step ${s.cls}"><span class="rl-t">${s.t}</span><span class="rl-actor">${s.actor}</span><span>${s.msg}</span></li>`)
+        .join('')}</ol><pre class="rl-code"><code>${luaSnippet}</code></pre>`;
+    };
+
+    const renderCache = () => {
+      const shielded = shieldCb.checked;
+      const spec = {
+        penetration: {
+          title: '缓存穿透：黑客高频查 id = -1 等库里根本不存在的数据',
+          badQps: 12000,
+          okQps: 12,
+          hitBad: '0%（全穿）',
+          hitOk: '99.9% 拦截',
+          solution: '接口参数合法性校验 + 布隆过滤器（Bloom Filter）前置挡掉不存在 ID + 查库为空也缓存短 TTL 空值（如 60s）',
+          badExplain: '缓存查不到 → 每次请求全打到 DB → DB 也查不到无法回填缓存 → 12,000 QPS 持续把数据库打挂。',
+          okExplain: '99.9% 非法 ID 在布隆过滤器与空值缓存层直接返回 404，穿透到 DB 的流量几乎归零。',
+        },
+        breakdown: {
+          title: '缓存击穿：单个超级热点 Key（如秒杀商品）在峰值瞬间过期',
+          badQps: 9800,
+          okQps: 1,
+          hitBad: '瞬间归 0',
+          hitOk: '单线程重建',
+          solution: '加互斥锁（只放 1 个线程回源 DB 重建缓存，其余短暂重试/读旧值）或采用「逻辑过期」后台异步刷新',
+          badExplain: '热点 Key 到点失效的一毫秒内，9,800 个并发请求全部判定缓存未命中，同时冲向数据库执行同一条 SQL。',
+          okExplain: '仅 1 个抢到互斥锁的请求回源查库并刷新缓存，其余请求瞬间命中新缓存，DB QPS 稳在 1。',
+        },
+        avalanche: {
+          title: '缓存雪崩：大批 Key 设置了相同 TTL 同时过期（或 Redis 宕机）',
+          badQps: 24000,
+          okQps: 45,
+          hitBad: '全线塌方',
+          hitOk: '平滑分散',
+          solution: 'TTL 增加随机抖动（如 30m + rand(0, 5m)）打散过期时间 + Redis Cluster 高可用 + 本地 Caffeine 二级缓存与熔断降级',
+          badExplain: '整点大促缓存集体失效，所有接口同时回源，数据库连接池瞬间打满引发全站级联雪崩。',
+          okExplain: '过期时间被随机抖动平滑拉散，配合本地二级缓存和限流兜底，DB 水位始终平稳在安全线内。',
+        },
+      }[hazard];
+
+      const qps = shielded ? spec.okQps : spec.badQps;
+      const pct = Math.min(100, Math.max(4, Math.round((qps / 24000) * 100)));
+      meter.dataset.state = shielded ? 'ok' : 'danger';
+      badgeEl.textContent = shielded ? 'DB 安全绿灯' : 'DB 过载爆红';
+      headline.textContent = spec.title;
+      statusEl.value = shielded ? spec.okExplain : spec.badExplain;
+
+      stage.innerHTML = `
+        <div class="qps-grid">
+          <div class="qps-box ${shielded ? 'is-ok' : 'is-bad'}">
+            <small>回源落库 DB QPS</small>
+            <strong>${qps.toLocaleString()} / s</strong>
+            <div class="qps-bar"><i style="width:${pct}%;background:${shielded ? '#00a884' : '#e04635'}"></i></div>
+          </div>
+          <div class="qps-box">
+            <small>缓存拦截效果</small>
+            <strong>${shielded ? spec.hitOk : spec.hitBad}</strong>
+          </div>
+          <div class="qps-box">
+            <small>防御状态</small>
+            <strong>${shielded ? '已开启护栏' : '裸奔无防护'}</strong>
+          </div>
+        </div>
+        <pre class="rl-code"><code>标准工程解法：\n${spec.solution}</code></pre>
+      `;
+    };
+
+    const render = () => {
+      lab.querySelectorAll<HTMLButtonElement>('[data-rl-mode]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.rlMode === mode))
+      );
+      lab.querySelectorAll<HTMLButtonElement>('[data-hazard]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.hazard === hazard))
+      );
+      lockPanel.hidden = mode !== 'lock';
+      cachePanel.hidden = mode !== 'cache';
+      if (mode === 'lock') renderLock();
+      else renderCache();
+    };
+
+    lab.querySelectorAll<HTMLButtonElement>('[data-rl-mode]').forEach(b =>
+      b.addEventListener('click', () => { mode = (b.dataset.rlMode as typeof mode) || 'lock'; render(); })
+    );
+    lab.querySelectorAll<HTMLButtonElement>('[data-hazard]').forEach(b =>
+      b.addEventListener('click', () => { hazard = (b.dataset.hazard as typeof hazard) || 'penetration'; render(); })
+    );
+    [luaCb, wdCb, fenCb, shieldCb].forEach(el => el.addEventListener('change', render));
+    render();
+  });
+</script>

@@ -2,7 +2,7 @@
 import { practiceUrl } from '../data/interview-cards.js';
 
 interface Props {
-  card?: { id: string; q: string; url: string; lab?: string };
+  card?: { id: string; q: string; url?: string; lab?: string; domain?: string };
   source: 'lab' | 'note';
 }
 
@@ -17,7 +17,9 @@ const { card, source } = Astro.props;
     <div class="routes">
       <a class="test" href={practiceUrl(card.id)}>翻牌自测 <span aria-hidden="true">↗</span></a>
       {source === 'lab'
-        ? <a href={card.url}>读对应笔记 →</a>
+        ? (card.url?.startsWith('/blog/')
+            ? <a href={card.url}>读对应笔记 →</a>
+            : <a href={card.domain ? `/cards/?domain=${card.domain}` : '/cards/'}>刷同领域闪卡 →</a>)
         : <a href={`/labs/#${card.lab}`}>去实验室验证 →</a>}
     </div>
   </aside>

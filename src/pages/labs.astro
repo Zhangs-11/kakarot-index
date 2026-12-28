@@ -18,6 +18,9 @@ import ClockLab from '../components/learn/ClockLab.astro';
 import RopeLab from '../components/learn/RopeLab.astro';
 import NormLab from '../components/learn/NormLab.astro';
 import SampleLab from '../components/learn/SampleLab.astro';
+import HttpStreamLab from '../components/learn/HttpStreamLab.astro';
+import RedisLockLab from '../components/learn/RedisLockLab.astro';
+import DbLockLab from '../components/learn/DbLockLab.astro';
 
 const questions = new Map(interviewCards.filter(card => card.lab).map(card => [card.lab, card]));
 const catalog = [
@@ -36,14 +39,17 @@ const catalog = [
   { id: 'lab-rope', group: 'transformer', num: '13', tag: '旋转夹角', name: 'RoPE 相对位置旋转', hook: '挪动两个词的距离，验证夹角差只取决于相对位移', note: '/blog/positional-encoding/' },
   { id: 'lab-norm', group: 'transformer', num: '14', tag: '分布稳定', name: 'LayerNorm 层归一化', hook: '拉爆特征数值，看归一化如何瞬间稳住梯度分布', note: '/blog/transformer-layer/' },
   { id: 'lab-sample', group: 'transformer', num: '15', tag: '温度抽签', name: '温度与 Top-K 采样', hook: '调温度连抽 20 次，体验严谨复读与放飞创意', note: '/blog/gpt-decoder/' },
+  { id: 'lab-http-stream', group: 'backend', num: '16', tag: '队头阻塞', name: 'HTTP/1→3 与 SSE', hook: '切协议注入丢包对比两层队头阻塞，演练 Nginx 缓冲与断连取消', note: '/cards/?domain=backend' },
+  { id: 'lab-redis-lock', group: 'backend', num: '17', tag: '分布式锁', name: 'Redis 锁与缓存三灾', hook: '逐层开 Lua/看门狗/Fencing 防线，演练穿透击穿雪崩 DB QPS', note: '/cards/?domain=backend' },
+  { id: 'lab-db-lock', group: 'backend', num: '18', tag: 'MVCC / 锁', name: 'MVCC 与并发锁冲突', hook: '对比 RC/RR 快照读、长审批乐观锁 409 与 PG 事务咨询锁', note: '/cards/?domain=backend' },
 ];
 ---
-<Base title="AI 原理游乐场 · Kakarot Index" description="15 个纯前端可动手交互实验台：亲手试一试 Tool Calling、MCP 权限过滤、RAG 切块、上下文压缩、ReAct 循环守卫、Workflow 选型、Agent Eval、多 Agent 审批、Harness 源码横评、注意力机制、RoPE 与采样温度。">
+<Base title="AI 原理游乐场 · Kakarot Index" description="18 个纯前端可动手交互实验台：涵盖 Agent 原理与 Harness 源码横评、HTTP/1→3 与 SSE、Redis 分布式锁与缓存三灾、数据库 MVCC 与并发锁、以及 Transformer 底层原理。">
   <section class="section page lab-book arcade-mode" data-view-mode="focus">
     <PageHead
       eyebrow="Interactive Labs"
       title="AI 原理游乐场"
-      intro="挑一张实验卡带插进工作台，动手调参数看结果怎么变。告别干啃长文，每一台都能一键跳回对应笔记。"
+      intro="挑一张实验卡带插进工作台，动手调参数看结果怎么变。告别干啃长文，每一台都能一键跳回对应笔记或面试闪卡。"
     >
       <button type="button" class="chapter-action" data-draw-lab>盲盒抽一台 <span>↘</span></button>
     </PageHead>
@@ -51,8 +57,9 @@ const catalog = [
     <div class="labs-toolbar" id="catalog">
       <div class="labs-bar-top">
         <div class="tl-tabs" role="tablist" aria-label="按主题筛选实验台">
-          <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部卡带<small>15</small></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="true" data-lab-filter="all">全部卡带<small>18</small></button>
           <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="agent">Agent 与源码<small>9</small></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="backend">后端与网络<small>3</small></button>
           <button class="tl-tab" type="button" role="tab" aria-selected="false" data-lab-filter="transformer">Transformer 基础<small>6</small></button>
         </div>
         <div class="view-toggle" role="group" aria-label="切换展示方式">
@@ -223,6 +230,33 @@ const catalog = [
         </header>
         <SampleLab />
       </section>
+
+      <section class="lab-showcase" id="lab-http-stream" data-lab-group="backend">
+        <header class="lab-showcase-head">
+          <div><span>NETWORK · 16</span><h2>HTTP/1.1 → 2.0 → 3.0 队头阻塞与 SSE 流式输出</h2></div>
+          <a class="text-link" href="/cards/?domain=backend">刷后端网络闪卡 →</a>
+        </header>
+        <HttpStreamLab />
+        <PracticeNext card={questions.get('lab-http-stream')} source="lab" />
+      </section>
+
+      <section class="lab-showcase" id="lab-redis-lock" data-lab-group="backend">
+        <header class="lab-showcase-head">
+          <div><span>REDIS · 17</span><h2>Redis 分布式锁防踩坑与缓存穿透 / 击穿 / 雪崩</h2></div>
+          <a class="text-link" href="/cards/?domain=backend">刷 Redis 闪卡 →</a>
+        </header>
+        <RedisLockLab />
+        <PracticeNext card={questions.get('lab-redis-lock')} source="lab" />
+      </section>
+
+      <section class="lab-showcase" id="lab-db-lock" data-lab-group="backend">
+        <header class="lab-showcase-head">
+          <div><span>DATABASE · 18</span><h2>数据库 MVCC 快照读、乐观锁 409 与 PG 事务咨询锁</h2></div>
+          <a class="text-link" href="/cards/?domain=backend">刷数据库闪卡 →</a>
+        </header>
+        <DbLockLab />
+        <PracticeNext card={questions.get('lab-db-lock')} source="lab" />
+      </section>
     </div>
   </section>
 </Base>
@@ -278,8 +312,13 @@ const catalog = [
     text-decoration: none;
     transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s, background-color 0.18s;
   }
-  .cartridge[data-lab-group='transformer'] {
+  .cartridge[data-lab-group='transformer'],
+  .lab-book .lab-showcase[data-lab-group='transformer'] {
     --group: light-dark(#007268, #70dfd2);
+  }
+  .cartridge[data-lab-group='backend'],
+  .lab-book .lab-showcase[data-lab-group='backend'] {
+    --group: light-dark(#246489, #79c6ed);
   }
   .cartridge[hidden] { display: none; }
   .cartridge:hover {

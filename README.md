@@ -2,6 +2,8 @@
 
 # 🐉 Kakarot Index
 
+[简体中文](README.md) | [English](README.en.md)
+
 **把 AI Agent 原理与开源 Harness 源码，做成能直接动手调参的漫画风交互图鉴。**
 
 [![Live Site](https://img.shields.io/badge/Live_Demo-kakarotlab.pages.dev-ff570d?style=for-the-badge)](https://kakarotlab.pages.dev/)

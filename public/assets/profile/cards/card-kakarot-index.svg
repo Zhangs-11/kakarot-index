@@ -12,8 +12,8 @@
     <rect x="3" y="4" width="18" height="14" rx="2"/><path d="M10 9l5 2.5-5 2.5zM7 21h10"/>
   </g>
   <text x="20" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="24" font-weight="800" fill="#FFF7DF">Kakarot Index · 源码图鉴</text>
-  <text x="20" y="85" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="17.5" font-weight="500" fill="#E6DFC8">动手做 15 个实验，再用 24 张闪卡自测</text>
-  <text x="20" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" font-weight="400" fill="#CBC4B1">Learn how agents work in your browser</text>
+  <text x="20" y="85" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="16.5" font-weight="500" fill="#E6DFC8">18 台交互实验 · 62 张闪卡 · 25 题手撕速查</text>
+  <text x="20" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="400" fill="#CBC4B1">Interactive Agent &amp; backend labs in your browser</text>
   <line x1="20" y1="120" x2="400" y2="120" stroke="#2D2A24" stroke-width="1"/>
   <text x="20" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="13" font-weight="600" fill="#FF7A6B">查看源码 · Source code</text>
   <text x="400" y="137" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#FF7A6B">→</text>

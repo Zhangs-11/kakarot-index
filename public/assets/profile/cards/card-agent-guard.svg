@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="148" viewBox="0 0 420 148" role="img" aria-label="agent-guard · Agent 运行时安全护栏">
+  <defs>
+    <pattern id="dots-card-agent-guard.svg" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#FFFBF0" opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect x="0.75" y="0.75" width="418.5" height="146.5" rx="12" fill="#191815" stroke="#302D27" stroke-width="1.5"/>
+  <path d="M315 1H408a11 11 0 0 1 11 11v124a11 11 0 0 1-11 11H280Z" fill="url(#dots-card-agent-guard.svg)"/>
+  <path d="M1 12A11 11 0 0 1 12 1H148L136 28H1Z" fill="#FFD464"/>
+  <text x="14" y="19" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="10.5" font-weight="800" fill="#191815" letter-spacing="0.4">AGENT RUNTIME</text>
+  <g transform="translate(374, 16)" fill="none" stroke="#FFD464" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/>
+  </g>
+  <text x="20" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="24" font-weight="800" fill="#FFF7DF">agent-guard</text>
+  <text x="20" y="85" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="16" font-weight="500" fill="#E6DFC8">ReAct 熔断、MCP 权限、幂等与防 SSRF 探针</text>
+  <text x="20" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" font-weight="400" fill="#CBC4B1">Zero-dep Python guardrails for reliable agents</text>
+  <line x1="20" y1="120" x2="400" y2="120" stroke="#2D2A24" stroke-width="1"/>
+  <text x="20" y="137" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="13" font-weight="600" fill="#FFD464">查看源码 · Source code</text>
+  <text x="400" y="137" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#FFD464">→</text>
+</svg>

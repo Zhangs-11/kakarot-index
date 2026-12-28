@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { getPublishedPosts } from '../lib/content';
 import { columnName } from '../data/columns.js';
-import { interviewCards, practiceUrl } from '../data/interview-cards.js';
+import { interviewCards, cardDomains, practiceUrl } from '../data/interview-cards.js';
 
 // 构建期生成的全站轻量检索索引，供 ⌘K 命令面板离线秒搜
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
   const pages = [
     { kind: '页面', title: '首页', desc: 'Kakarot Index · 个人项目、Agent 轨迹终端与最近笔记', url: '/', keywords: 'home index 首页' },
     { kind: '页面', title: 'AI 原理游乐场（15 个交互实验台）', desc: '直接动手玩 Attention、RoPE、采样、Tool Calling、MCP 权限过滤、RAG 切块、上下文桌面、ReAct 守卫、Workflow 选型、Agent Eval、多 Agent 审批与 Harness 源码横评', url: '/labs/', keywords: 'labs playground 实验台 互动 游乐场' },
-    { kind: '页面', title: 'Agent 面试闪卡与 3 句口播库', desc: '交互式 Anki 间隔复习闪卡 + 考前 3 分钟口播速览，支持红绿灯错题标记', url: '/cards/', keywords: 'cards interview flashcard 面试 闪卡 口播 错题 复习' },
+    { kind: '页面', title: `面试闪卡道场（${interviewCards.length} 题 · 4 大领域分模块）`, desc: 'AI Agent、后端与分布式、操作系统与云原生、算法模板与系统设计 3D 翻牌闪卡 + 考前速览清单', url: '/cards/', keywords: 'cards interview flashcard 面试 闪卡 口播 错题 复习 后端 网络 分布式 算法 系统设计 java redis mysql k8s' },
     { kind: '页面', title: '系统学习地图', desc: '从 Transformer 到 Agent 原理的可视化学习路径与本地进度打卡', url: '/map/', keywords: 'map 地图 路径 进度' },
     { kind: '页面', title: '全部技术笔记', desc: 'AI 发展史、Agent 原理、源码拆解与新技术速览', url: '/blog/', keywords: 'blog notes 笔记 文章' },
     { kind: '页面', title: 'AI 日报', desc: '每日精选 AI 行业与技术动态时间线', url: '/daily/', keywords: 'daily news 日报 aihot' },
@@ -66,12 +66,13 @@ export async function GET() {
     keywords: [w.data.kind, ...w.data.tags].join(' '),
   }));
 
+  const domainName = id => cardDomains.find(d => d.id === id)?.name || '';
   const cardItems = interviewCards.map(c => ({
     kind: c.pitfall ? '易混闪卡' : '面试闪卡',
     title: c.q,
     desc: c.pitch[0],
     url: practiceUrl(c.id),
-    keywords: `${c.topic} ${c.pitch.join(' ')} ${c.trap} 面试 闪卡 口播`,
+    keywords: `${domainName(c.domain)} ${c.topic} ${c.pitch.join(' ')} ${c.trap} 面试 闪卡 口播`,
   }));
 
   return new Response(

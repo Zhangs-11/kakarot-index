@@ -1,6 +1,6 @@
 ---
 // 全站 ⌘K Agent 命令面板：离线秒搜笔记/术语/实验台/面试闪卡/作品 + 快捷动作 + 随机面试自测
-import { interviewCards } from '../data/interview-cards.js';
+import { interviewCards, practiceUrl } from '../data/interview-cards.js';
 
 // 优先把高频易混题排在前列，并合成「3 句口播 + 避坑提醒」供 ⌘K 快问快答展示
 const interviewQuestions = [...interviewCards]
@@ -8,8 +8,8 @@ const interviewQuestions = [...interviewCards]
   .map(c => ({
     q: `${c.pitfall ? '[高频易混] ' : ''}${c.q}`,
     a: `${c.pitch.join(' ')}\n⚠ 避坑：${c.trap}`,
-    url: c.url,
-    label: c.label,
+    url: c.url || practiceUrl(c.id),
+    label: c.label || '去闪卡道场 3D 打卡自测 →',
   }));
 ---
 <div class="cmd-backdrop" id="cmd-palette" hidden aria-hidden="true" data-questions={JSON.stringify(interviewQuestions)}>

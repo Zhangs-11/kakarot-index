@@ -1,9 +1,21 @@
-// Agent 面试闪卡与 3 句口播题库：供 /cards/ 间隔复习页与 ⌘K 随机面试题共用
+// 全栈 AI 工程师面试闪卡与 3 句口播题库：供 /cards/ 间隔复习页、⌘K 离线检索与随机面试自测共用
 export const practiceUrl = id => `/cards/?card=${encodeURIComponent(id)}#practice`;
 
+export const cardDomains = [
+  { id: 'all', name: '全部题库', short: '全部', desc: 'AI Agent 工程 + 后端分布式 + 系统云原生 + 算法与系统设计全套口播' },
+  { id: 'agent', name: 'AI Agent 工程', short: 'AI Agent', desc: 'MCP、上下文工程、ReAct 运行时、多 Agent 协作、RAG、Eval、沙箱与 Harness 源码' },
+  { id: 'backend', name: '后端与分布式', short: '后端分布式', desc: '计算机网络、MySQL/PG 索引与锁、Redis 缓存与分布式锁、消息队列、Java/Go 并发' },
+  { id: 'cs-cloud', name: '系统与云原生', short: '系统云原生', desc: '操作系统进程/线程/协程、epoll、零拷贝、Linux 排障、Docker/gVisor 与 Kubernetes' },
+  { id: 'algo-sys', name: '算法与系统设计', short: '算法与架构', desc: '高频算法题型识别模板（滑窗/二分/LRU/树图/单调栈/DP）与系统设计答题框架' },
+];
+
 export const interviewCards = [
+  // =========================================================================
+  // 一、AI Agent 工程（21 题）
+  // =========================================================================
   {
     id: 'fc-vs-mcp',
+    domain: 'agent',
     lab: 'lab-mcp',
     topic: '工具与协议',
     pitfall: true,
@@ -19,6 +31,7 @@ export const interviewCards = [
   },
   {
     id: 'fc-split-exec',
+    domain: 'agent',
     lab: 'lab-tool-call',
     topic: '工具与协议',
     pitfall: false,
@@ -34,6 +47,7 @@ export const interviewCards = [
   },
   {
     id: 'context-truncate',
+    domain: 'agent',
     lab: 'lab-context-window',
     topic: '上下文与缓存',
     pitfall: true,
@@ -49,6 +63,7 @@ export const interviewCards = [
   },
   {
     id: 'prompt-cache-prefix',
+    domain: 'agent',
     topic: '上下文与缓存',
     pitfall: false,
     q: '为什么不能把精确到秒的「当前时间」插在 System Prompt 最前面？',
@@ -63,6 +78,7 @@ export const interviewCards = [
   },
   {
     id: 'loop-guardrail',
+    domain: 'agent',
     lab: 'lab-react-loop',
     topic: 'ReAct 运行时',
     pitfall: true,
@@ -78,6 +94,7 @@ export const interviewCards = [
   },
   {
     id: 'structured-submit',
+    domain: 'agent',
     topic: 'ReAct 运行时',
     pitfall: false,
     q: '多步 Agent 任务如何保证最终交出 100% 合法的 JSON，而不是靠提示词碰运气？',
@@ -92,6 +109,7 @@ export const interviewCards = [
   },
   {
     id: 'idempotency-handback',
+    domain: 'agent',
     topic: 'ReAct 运行时',
     pitfall: false,
     q: '分布式 Agent 调外部扣费或写库工具时，为什么推荐用确定性哈希而不是随机 UUID 当调用 ID？',
@@ -106,6 +124,7 @@ export const interviewCards = [
   },
   {
     id: 'workflow-vs-agent',
+    domain: 'agent',
     lab: 'lab-workflow-agent',
     topic: 'Workflow 与协作',
     pitfall: false,
@@ -121,6 +140,7 @@ export const interviewCards = [
   },
   {
     id: 'multi-agent-boundary',
+    domain: 'agent',
     topic: 'Workflow 与协作',
     pitfall: false,
     q: '什么时候才真的值得拆成 Multi-Agent / Subagent？什么时候千万别拆？',
@@ -135,6 +155,7 @@ export const interviewCards = [
   },
   {
     id: 'toctou-checkpoint',
+    domain: 'agent',
     lab: 'lab-multi-agent',
     topic: 'Workflow 与协作',
     pitfall: true,
@@ -150,6 +171,7 @@ export const interviewCards = [
   },
   {
     id: 'eval-pass-pow-k',
+    domain: 'agent',
     lab: 'lab-eval',
     topic: 'Eval 与评测',
     pitfall: true,
@@ -165,6 +187,7 @@ export const interviewCards = [
   },
   {
     id: 'rag-rerank-debug',
+    domain: 'agent',
     lab: 'lab-rag-chunk',
     topic: 'RAG 检索',
     pitfall: false,
@@ -180,6 +203,7 @@ export const interviewCards = [
   },
   {
     id: 'sandbox-isolation-lifecycle',
+    domain: 'agent',
     topic: '沙箱与安全',
     pitfall: false,
     q: 'Agent 执行代码为什么必须用沙箱？Docker / gVisor / MicroVM 怎么选？怎么兼顾秒级启动和闲置省钱？',
@@ -194,6 +218,7 @@ export const interviewCards = [
   },
   {
     id: 'storage-efs-s3-gvisor',
+    domain: 'agent',
     topic: '沙箱与安全',
     pitfall: true,
     q: '云存储里 EFS / NAS 和 S3 / OSS 有什么区别？为什么 gVisor 沙箱在挂载的 /workspace 里跑 npm install 会很慢？',
@@ -208,6 +233,7 @@ export const interviewCards = [
   },
   {
     id: 'prompt-injection-auth',
+    domain: 'agent',
     topic: '沙箱与安全',
     pitfall: true,
     q: '什么是间接提示词注入（Prompt Injection）？只靠 System Prompt 防得住吗？沙箱预览链接怎么防裸 URL 偷看？',
@@ -222,6 +248,7 @@ export const interviewCards = [
   },
   {
     id: 'three-layer-stack',
+    domain: 'agent',
     lab: 'lab-harness',
     topic: 'Harness 源码',
     pitfall: true,
@@ -237,6 +264,7 @@ export const interviewCards = [
   },
   {
     id: 'harness-four-way-diff',
+    domain: 'agent',
     topic: 'Harness 源码',
     pitfall: false,
     q: '从源码看，DeepSeek Harness (dsh)、OpenAI Codex (codex-rs) 和 Claude Agent SDK 在长对话与安全风控上各有什么绝招？',
@@ -251,6 +279,7 @@ export const interviewCards = [
   },
   {
     id: 'gemini-weak-harness-lesson',
+    domain: 'agent',
     topic: 'Harness 源码',
     pitfall: true,
     q: '为什么说「Agent = Model + Harness」？早期 Gemini CLI 被吐槽“强模型配弱 Harness”的核心工程教训是什么？',
@@ -265,6 +294,7 @@ export const interviewCards = [
   },
   {
     id: 'ttft-tpot-kv-cache',
+    domain: 'agent',
     topic: '推理与成本',
     pitfall: true,
     q: '什么是 TTFT、TPOT、Prefill、Decode 和 KV Cache？为什么 Prompt Cache 命中能同时砍首字延迟和账单？',
@@ -279,6 +309,7 @@ export const interviewCards = [
   },
   {
     id: 'latency-cost-optimization',
+    domain: 'agent',
     topic: '推理与成本',
     pitfall: false,
     q: '用户抱怨 Agent 接口“首字干等 8 秒、总耗时 35 秒”，在应用工程层（不改底层显卡）有哪些立竿见影的优化招？',
@@ -293,6 +324,7 @@ export const interviewCards = [
   },
   {
     id: 'prompt-rag-sft-rl',
+    domain: 'agent',
     topic: '推理与成本',
     pitfall: true,
     q: '面试高频：Prompt、RAG、SFT 微调、强化学习（RL/RFT）各自解决什么问题？为什么不直接用微调把企业知识塞进模型？',
@@ -305,9 +337,29 @@ export const interviewCards = [
     url: '/blog/rag/',
     label: '关联《Agent 怎么查知识库：RAG》→',
   },
+
+  // =========================================================================
+  // 二、后端与分布式（23 题）
+  // =========================================================================
+
+  // --- 模块 1：计算机网络（5 题） ---
+  {
+    id: 'http-1-2-3-evolution',
+    domain: 'backend',
+    topic: '计算机网络',
+    pitfall: true,
+    q: 'HTTP/1.0、1.1、2.0、3.0 的核心区别是什么？「队头阻塞」到底分别堵在哪一层？',
+    pitch: [
+      '① HTTP/1.0 默认短连接，每个请求都要重新 TCP 握手；HTTP/1.1 引入 Keep-Alive 长连接复用和分块传输，但同一条 TCP 上必须串行一问一答，产生「应用层队头阻塞」。',
+      '② HTTP/2.0 引入二进制分帧、多路复用（一条 TCP 并发交错收发多路流）和 HPACK 头部压缩，彻底消灭应用层队头阻塞；但底层仍是单条 TCP，丢一个包整条连接都要等重传，留下「传输层队头阻塞」。',
+      '③ HTTP/3.0 直接改用基于 UDP 的 QUIC 协议：各条 Stream 独立丢包重传互不阻塞，把传输层与 TLS 1.3 握手合并做到 0-RTT/1-RTT，还靠 Connection ID 支持 Wi-Fi 切 5G 不断连。',
+    ],
+    trap: '答 HTTP/2.0 时务必指出“它解决了应用层队头阻塞，但没解决 TCP 传输层队头阻塞”，这句话直接决定面试官对你的深度评价。',
+  },
   {
     id: 'sse-vs-ws-cancel',
-    topic: '后端与并发',
+    domain: 'backend',
+    topic: '计算机网络',
     pitfall: true,
     q: '为什么大模型流式输出几乎全用 SSE 而不是 WebSocket？用户中途关网页怎么防止后端继续烧 Token？',
     pitch: [
@@ -320,10 +372,91 @@ export const interviewCards = [
     label: '关联《ReAct 循环与外部取消监听》→',
   },
   {
-    id: 'locks-index-ratelimit',
-    topic: '后端与并发',
+    id: 'tcp-handshake-timewait',
+    domain: 'backend',
+    topic: '计算机网络',
+    pitfall: true,
+    q: 'TCP 为什么必须三次握手、四次挥手？线上出现大量 TIME_WAIT 和 CLOSE_WAIT 分别说明什么问题？',
+    pitch: [
+      '① 三次握手是为了双向确认「双方发和收都正常」并同步初始序列号，防止历史失效的旧 SYN 滞留网络导致服务端白白建连接浪费资源。',
+      '② 四次挥手因为 TCP 全双工：被动关闭方收到 FIN 先回 ACK 确认「我知道你不发了」，等自己剩余数据发完后再发 FIN，所以 ACK 和 FIN 通常分两次发。',
+      '③ TIME_WAIT 出现在主动关闭方，等 2MSL 是为了保证最后一个 ACK 送到并让旧包在网里消亡（过多说明短连接太频繁，应开长连接/连接池）；CLOSE_WAIT 堆积在被动关闭方，几乎 100% 是代码漏关连接（忘记 close response body / socket）！',
+    ],
+    trap: '黄金排障口诀：「大量 TIME_WAIT 看短连接复用，大量 CLOSE_WAIT 查自己代码漏关流/连接」。',
+  },
+  {
+    id: 'tcp-flow-congestion',
+    domain: 'backend',
+    topic: '计算机网络',
     pitfall: false,
-    q: 'PostgreSQL 悲观锁与乐观锁怎么选？高并发接口怎么做幂等去重与分布式限流？',
+    q: 'TCP 流量控制和拥塞控制有什么区别？分别是怎么实现的？',
+    pitch: [
+      '① 流量控制是「端到端」怕把接收方撑爆：接收方通过 TCP 头里的接收窗口（rwnd）实时告知剩余缓存大小，发送方按滑动窗口控速，降到 0 时停发并定时探窗。',
+      '② 拥塞控制是「全局网络」怕把中间路由器堵死：发送方维护拥塞窗口（cwnd），走「慢启动（指数涨）→ 拥塞避免（线性涨）→ 丢包降速（快重传/快恢复或超时打回 1）」。',
+      '③ 发送方真正允许在途的未确认数据量取 min(rwnd, cwnd)，既不压垮对端也不堵死网络；BBR 等现代算法则通过测量瓶颈带宽和最小 RTT 避免填满路由器队列造成延迟飙升。',
+    ],
+    trap: '一定先一句话划清对象：流量控制照顾「接收方缓存（rwnd）」，拥塞控制照顾「中间网络链路（cwnd）」。',
+  },
+  {
+    id: 'https-tls-handshake',
+    domain: 'backend',
+    topic: '计算机网络',
+    pitfall: false,
+    q: 'HTTPS 一次 TLS 握手到底怎么保证「防窃听、防篡改、防冒充」？TLS 1.3 为什么更快？',
+    pitch: [
+      '① 三重防线：用对称加密（如 AES-GCM）高速加密业务数据「防窃听」；用消息认证码 MAC / AEAD 校验「防篡改」；用 CA 数字证书链验证公钥归属「防中间人冒充」。',
+      '② 握手时先用非对称加密/ECDHE 密钥交换安全协商出临时的会话对称密钥，后续传输全部切对称加密，兼顾安全与高吞吐。',
+      '③ TLS 1.2 需要 2-RTT 握手；TLS 1.3 砍掉不安全算法，客户端首包直接带上 Key Share 参数把握手压到 1-RTT（会话复用甚至 0-RTT），且强制前向保密（PFS）。',
+    ],
+    trap: '切忌说成“HTTPS 全程用非对称加密传输数据”——非对称只用于认证和密钥交换，真正传正文全是对称加密。',
+  },
+
+  // --- 模块 2：数据库与索引锁（5 题） ---
+  {
+    id: 'mysql-btree-covering-index',
+    domain: 'backend',
+    topic: '数据库与索引锁',
+    pitfall: true,
+    q: '为什么 MySQL InnoDB 索引选 B+Tree 而不是 Hash 或红黑树？什么是回表、覆盖索引和索引下推（ICP）？',
+    pitch: [
+      '① 红黑树是二叉树太高，千万数据要查二十多次磁盘 I/O；Hash 不支持范围查询（>、<、BETWEEN）和排序；B+Tree 非叶子节点只存键不存行，单页扇出上千，3～4 层就能扛千万级数据且叶子双向链表极适合范围扫描。',
+      '② InnoDB 二级索引叶子只存主键值，查非索引列要拿主键回聚簇索引再查一次就是「回表」；如果查询的字段全在二级索引里直接返回，不回表就是「覆盖索引」。',
+      '③ 索引下推（ICP）是 MySQL 5.6+ 的优化：联合索引过滤条件能在存储引擎层先顺手把不满足的索引项筛掉，减少无谓回表次数。',
+    ],
+    trap: '答 B+Tree 优势落到「树矮省磁盘 I/O + 叶子链表支持范围查询与排序」两点，别只背“查询快”。',
+  },
+  {
+    id: 'index-leftmost-explain',
+    domain: 'backend',
+    topic: '数据库与索引锁',
+    pitfall: false,
+    q: '联合索引 (a, b, c) 什么情况下会失效？用 EXPLAIN 排查慢 SQL 核心看哪几列？',
+    pitch: [
+      '① 遵循最左前缀原则：跳过 a 直接查 b/c 会失效；a 用了范围查询（>、<）后面 b/c 索引一般截断；对索引列做函数/运算、隐式类型转换（字符串列传数字）、左模糊 LIKE "%abc" 也会失效。',
+      '② EXPLAIN 盯 4 列：type（看扫描级别，至少到 range/ref，警惕 ALL 全表扫）、key（实际命中的索引）、rows（估算扫描行数）、Extra（警惕 Using filesort、Using temporary，喜见 Using index 覆盖索引）。',
+      '③ 实操优化三板斧：给高频过滤+排序字段建合适联合索引、深分页改游标分页或延迟关联（先查主键再回表）、小表驱动大表避免隐式转换。',
+    ],
+    trap: '千万别忘了“字符串列查询不加引号触发隐式类型转换导致索引失效”和深分页 `LIMIT 1000000, 20` 优化，面试极爱追问。',
+  },
+  {
+    id: 'tx-isolation-mvcc',
+    domain: 'backend',
+    topic: '数据库与索引锁',
+    pitfall: true,
+    q: '数据库四大隔离级别分别解决什么问题？MySQL 的 MVCC 是怎么做到读写不阻塞的？',
+    pitch: [
+      '① 读未提交会有脏读；读已提交（RC，PostgreSQL 默认）解决脏读但有不可重复读；可重复读（RR，MySQL 默认）解决不可重复读，InnoDB 靠 MVCC + Next-Key Lock 基本解决幻读；串行化全加锁吞吐最低。',
+      '② MVCC 核心靠三件套：每行隐藏字段（trx_id 事务号 + roll_pointer 回滚指针）、Undo Log 历史版本链、以及事务拍下的 ReadView（活跃事务列表快照）。',
+      '③ 普通 SELECT 快照读直接顺着版本链找 ReadView 可见的历史版本，全程不加锁；RC 每次 SELECT 生成新 ReadView，RR 仅在首次 SELECT 生成一次并复用整个事务。',
+    ],
+    trap: '一定要区分「快照读（普通 SELECT 走 MVCC）」和「当前读（UPDATE / SELECT FOR UPDATE 读最新并加锁）」——RR 下混合两者才可能出现“幻读错觉”。',
+  },
+  {
+    id: 'locks-index-ratelimit',
+    domain: 'backend',
+    topic: '数据库与索引锁',
+    pitfall: false,
+    q: '悲观锁与乐观锁怎么选？高并发接口怎么做幂等去重与分布式限流？',
     pitch: [
       '① 悲观锁（SELECT ... FOR UPDATE）适合冲突极高、绝不能超扣/踩踏的短事务（如余额扣费、发布批次锁）；乐观锁（版本号 CAS）适合读多写少或跨几小时审批防串版（绝不能用数据库行锁长时间占着连接！）。',
       '② 分布式幂等防重靠「确定性幂等键（如 SHA-256）+ 数据库唯一索引」，重试撞索引直接返回上次结果；查慢 SQL 用 EXPLAIN ANALYZE 抓 Seq Scan 全表扫描，建联合索引遵循最左前缀原则。',
@@ -334,8 +467,300 @@ export const interviewCards = [
     label: '关联《强制线版本校验与防串版》→',
   },
   {
+    id: 'pg-advisory-lock-deadlock',
+    domain: 'backend',
+    topic: '数据库与索引锁',
+    pitfall: true,
+    q: 'PostgreSQL 事务咨询锁（pg_advisory_xact_lock）适合什么场景？线上遇到数据库死锁怎么定位与避免？',
+    pitch: [
+      '① 当多副本服务并发对“还不存在的行”或跨表逻辑资源（如同一业务线的简报汇总、任务委派）做互斥写入时，普通行锁锁不住空气；pg_advisory_xact_lock 对业务键哈希加事务级逻辑锁，事务提交/回滚自动释放，零泄漏风险。',
+      '② 线上定位死锁：MySQL 查 SHOW ENGINE INNODB STATUS 的 LATEST DETECTED DEADLOCK，PostgreSQL 查 pg_stat_activity 与 pg_locks 阻塞树及死锁日志。',
+      '③ 预防死锁 4 铁律：多行/多锁必须按固定顺序加锁（如按 ID 升序）、缩小事务粒度绝不在事务内发外部 HTTP/LLM 请求、确保 WHERE 条件走索引避免行锁退化成表锁。',
+    ],
+    trap: '提一句「绝对不要在数据库事务里调外部 RPC 或大模型」，否则持锁几秒直接拖爆连接池和死锁率。',
+    url: '/blog/multi-agent-hitl/',
+    label: '关联《单事务原子委派与并发治理》→',
+  },
+
+  // --- 模块 3：Redis 与缓存（4 题） ---
+  {
+    id: 'redis-cache-hazards',
+    domain: 'backend',
+    topic: 'Redis 与缓存',
+    pitfall: true,
+    q: '缓存穿透、缓存击穿、缓存雪崩有什么区别？各自最标准的工程解法是什么？',
+    pitch: [
+      '① 穿透是查「库里根本不存在的非法 Key」，请求全打穿 DB：解法是接口参数校验 + 缓存空值（短 TTL）+ 布隆过滤器前置拦截。',
+      '② 击穿是「单个超级热点 Key 突然过期」，瞬间万级并发一起回源 DB：解法是加互斥锁（只放 1 个线程重建缓存）或逻辑过期异步刷新。',
+      '③ 雪崩是「大量 Key 同时过期」或「Redis 整机宕机」引发全线压垮 DB：解法是 TTL 加随机抖动打散过期时间 + 高可用哨兵/Cluster + 本地二级缓存与熔断降级兜底。',
+    ],
+    trap: '千万别把“击穿（单个热点 Key）”和“穿透（查不存在数据）”说反！记口诀：「穿空、击热、崩一片」。',
+  },
+  {
+    id: 'redis-distributed-lock',
+    domain: 'backend',
+    topic: 'Redis 与缓存',
+    pitfall: true,
+    q: '用 Redis 实现分布式锁有哪些经典坑？（锁过期业务没跑完、误删别人锁、主从切换丢锁怎么防？）',
+    pitch: [
+      '① 加锁必须原子化（SET key unique_val EX ttl NX），绝不能拆成 SETNX + EXPIRE 两步；解锁必须用 Lua 脚本先比对 unique_val 是自己再 DEL，防止 A 超时后误删 B 刚抢到的锁。',
+      '② 业务还没跑完锁就过期：引入看门狗（Watchdog，如 Redisson 后台定时续期），只要持有线程还活着就自动续 TTL，进程宕机则靠 TTL 自动兜底释放。',
+      '③ Redis 异步主从复制下若主节点刚加锁就宕机、从升主可能丢锁：金融/强一致核心写操作不能只靠 Redis 锁，必须叠加数据库唯一索引 / 版本号 Fencing Token（栅栏令牌）做最终防线。',
+    ],
+    trap: '答出「Lua 验值防误删 + 看门狗续期 + 底层 DB 唯一约束/Fencing Token 兜底」三层，面试官基本直接给满分。',
+  },
+  {
+    id: 'redis-db-consistency',
+    domain: 'backend',
+    topic: 'Redis 与缓存',
+    pitfall: false,
+    q: '更新数据库后，缓存应该「先删缓存再更库」还是「先更库再删缓存」？怎么尽量保证最终一致？',
+    pitch: [
+      '① 工程默认选 Cache-Aside 的「先更新数据库，再删除缓存」，并且优先删除而不是直接覆写（避免并发写把旧值写进缓存，也省去冷数据无效写入）。',
+      '② 为什么不先删缓存？先删后写窗口里只要来个并发读就会把旧库数据重新填进缓存导致长期脏读；先更库再删缓存虽然理论上也有极窄并发窗口，但发生概率低几个数量级。',
+      '③ 若删缓存步骤失败或需更强保障：给所有缓存兜底短 TTL；关键链路通过监听数据库 Binlog（如 Canal）异步消费删缓存并带重试，彻底与业务代码解耦。',
+    ],
+    trap: '别试图在分布式下承诺“100% 强一致”——客观讲清「先更库后删缓存 + 短 TTL 兜底 + 必要时 Binlog 异步重试」才显真实工程水平。',
+  },
+  {
+    id: 'redis-persistence-bigkey',
+    domain: 'backend',
+    topic: 'Redis 与缓存',
+    pitfall: false,
+    q: 'Redis 为什么这么快？RDB 和 AOF 持久化怎么选？线上 BigKey / 热点 Key 怎么治理？',
+    pitch: [
+      '① 快在三点：纯内存操作 + 高效底层数据结构（SDS/跳表/listpack）+ 单线程执行命令免锁竞争且用 epoll I/O 多路复用（Redis 6+ 网络读写引入多线程进一步提吞吐）。',
+      '② RDB 是定时二进制快照（恢复极快但可能丢几分钟数据，fork 时有 Copy-on-Write 抖动）；AOF 追加每条写命令（everysec 最多丢 1 秒）；生产普遍开 Redis 4+「混合持久化」（AOF 重写前半 RDB + 后半增量 AOF）。',
+      '③ BigKey 会阻塞单线程和打满网卡：用 redis-cli --bigkeys / MEMORY USAGE 定位，拆分大 Hash/List，删除用 UNLINK 异步回收；热点 Key 用本地缓存（Caffeine）或加随机后缀打散到多槽位。',
+    ],
+    trap: '删除 BigKey 千万别直接 DEL（会卡死主线程引发雪崩），要答出 UNLINK 异步删除或分批 HSCAN/SSCAN 渐进删除。',
+  },
+
+  // --- 模块 4：分布式与消息队列（4 题） ---
+  {
+    id: 'cap-base-consistency',
+    domain: 'backend',
+    topic: '分布式与消息队列',
+    pitfall: false,
+    q: '分布式里的 CAP 定理为什么不能三者兼得？工程里 CP 和 AP 各自怎么选？',
+    pitch: [
+      '① 分布式网络必然存在分区抖动（P 无法避免），当节点间断联时，系统只能二选一：拒绝写入保强一致（CP），或放行写入允许短暂数据不一致（AP）。',
+      '② 选 CP（如 Etcd、ZooKeeper、Raft 共识组）：适合配置中心主控、分布式锁、K8s 元数据、金融账务等绝不能脑裂双主的场景。',
+      '③ 选 AP + BASE 最终一致（如 Nacos AP 模式、DNS、商品详情/动态流）：适合服务发现和面向用户的读多写少业务，宁可短暂看到几秒旧列表也不能整站不可用。',
+    ],
+    trap: '别背成“平时三选二”——网络正常时 C 和 A 可以同时满足，CAP 是在「发生网络分区（P）时」迫使系统在 C 和 A 间做取舍。',
+  },
+  {
+    id: 'distributed-tx-patterns',
+    domain: 'backend',
+    topic: '分布式与消息队列',
+    pitfall: true,
+    q: '跨微服务写库怎么保证分布式事务？2PC、TCC、Saga 和「本地消息表 + MQ」怎么选？',
+    pitch: [
+      '① 强一致 2PC / XA 锁资源久、吞吐低且协调者单点阻塞，互联网高并发业务极少直接用；TCC（Try-Confirm-Cancel）性能好但要手写三套接口和防空回滚/悬挂，改造成本高，多用于核心资金扣款。',
+      '② 90% 常规业务首选「本地消息表（Transactional Outbox）+ MQ 最终一致性」：业务数据和待发事件在同一本地库事务落盘，后台扫表/Binlog 投递 MQ，下游靠幂等消费确保最终一致。',
+      '③ 跨多个长耗时步骤（如 Agent 审批/履约编排）采用 Saga 模式：每步配逆向补偿动作，中途失败按序回滚补偿。',
+    ],
+    trap: '答最终一致性时一定要补上「下游消费必须幂等 + 定时对账兜底」，不然面试官会追问“万一消息发了两次怎么办”。',
+  },
+  {
+    id: 'mq-reliability-order-lag',
+    domain: 'backend',
+    topic: '分布式与消息队列',
+    pitfall: true,
+    q: '消息队列（Kafka / RocketMQ）怎么保证消息「不丢失、不重复消费、按顺序消费」？百万积压怎么救？',
+    pitch: [
+      '① 不丢失三端联防：生产端开确认回调（Kafka acks=all）+ 失败重试；Broker 多副本落盘（min.insync.replicas>=2）；消费端改手动提交 Offset，务必等业务落库后再 ACK。',
+      '② 不重复：MQ 承诺 At-Least-Once，消费端必须做幂等（唯一业务 ID 建唯一索引 / 状态机防重）；顺序消费则把同一业务键（如 order_id）哈希路由到同一 Partition/Queue，且单队列单线程串行消费。',
+      '③ 百万积压急救：先修掉消费端 Bug/慢 SQL；若 Partition 不够无法直接加消费者，临时新建 10 倍分区的扩容 Topic，由原消费组纯转发分流，同时起 10 倍临时消费者并行泄洪。',
+    ],
+    trap: '消费端切记“先处理业务成功、再提交 Offset”；如果消费逻辑里自己开了异步线程池却直接回 ACK，宕机必丢消息。',
+  },
+  {
+    id: 'idempotency-circuit-breaker',
+    domain: 'backend',
+    topic: '分布式与消息队列',
+    pitfall: false,
+    q: '高并发下接口幂等怎么设计？遇到下游慢故障时，超时、重试、限流、熔断、降级怎么配合防雪崩？',
+    pitch: [
+      '① 接口幂等 4 常用手段：数据库唯一索引（防重复插单）、乐观锁版本号/状态机 CAS（防重复扣款/流转）、Token 令牌机制（防表单连点）、确定性请求幂等键 + Redis/DB 查重。',
+      '② 防雪崩核心链：所有外部调用必须配明确超时（防线程被慢接口拖死）+ 仅对幂等操作做带抖动的指数退避重试（防重试风暴）+ 入口限流保护自身水位。',
+      '③ 下游连续失败超阈值立即触发熔断（Closed → Open → Half-Open 探活），快速失败并走降级兜底（返回缓存/默认值或安全 Fail-Closed 提示），避免故障级联拖垮上游。',
+    ],
+    trap: '高危坑：千万别对「非幂等写接口」盲目加自动重试，也别在下游已经超时过载时做无退避的疯狂重试（会引发重试雪崩）。',
+  },
+
+  // --- 模块 5：Java 与 Go 并发（5 题） ---
+  {
+    id: 'java-hashmap-concurrenthashmap',
+    domain: 'backend',
+    topic: 'Java 与 Go 并发',
+    pitfall: true,
+    q: 'Java HashMap 1.8 底层结构和扩容原理是什么？ConcurrentHashMap 为什么线程安全且高并发快？',
+    pitch: [
+      '① JDK 1.8 HashMap 是「数组 + 链表 + 红黑树」：默认容量 16、负载因子 0.75，容量恒为 2 的幂（方便用 (n-1)&hash 替代取模）；链表长度 >=8 且数组长度 >=64 时树化，防止哈希碰撞退化成 O(n)。',
+      '② 1.8 扩容改尾插法消除 1.7 头插法并发成环死循环，但并发写仍会丢数据；元素迁移只需看 hash 新增那一位是 0 还是 1，要么留原位要么移到「原位 + 旧容量」。',
+      '③ ConcurrentHashMap 1.8 抛弃了 1.7 的 Segment 分段锁，改为「空桶 CAS 无锁插入 + 冲突时只用 synchronized 锁当前桶头节点」，锁粒度缩到单个桶，读操作靠 volatile 几乎全无锁。',
+    ],
+    trap: '注意树化有两个前提：「链表长度 >= 8」且「数组容量 >= 64」，容量不够 64 时优先扩容而不是树化！',
+  },
+  {
+    id: 'java-threadpool-params',
+    domain: 'backend',
+    topic: 'Java 与 Go 并发',
+    pitfall: true,
+    q: 'Java 线程池 7 大核心参数和任务提交流程是什么？为什么生产严禁直接用 Executors.newFixedThreadPool？',
+    pitch: [
+      '① 7 参数：corePoolSize 核心线程数、maximumPoolSize 最大线程数、keepAliveTime + unit 非核心空闲回收时间、workQueue 阻塞队列、threadFactory 命名工厂、handler 拒绝策略。',
+      '② 提交流程三步走：先建核心线程执行 → 核心满了塞进阻塞队列 → 队列也满了才开非核心线程（到 max）→ 全满触发拒绝策略（Abort/CallerRuns/Discard/DiscardOldest）。',
+      '③ 阿里规约禁用 Executors 工厂方法，因为 Fixed/Single 默认用无界 LinkedBlockingQueue（堆积必 OOM），Cached/Scheduled 默认 max=Integer.MAX_VALUE（暴增线程直接打爆内存）；生产必须手动 new ThreadPoolExecutor 配有界队列并做好线程池监控。',
+    ],
+    trap: '最经典顺序坑：「先塞满阻塞队列，队列满了才创建非核心线程」，千万别说成“先扩到最大线程数再进队列”！',
+  },
+  {
+    id: 'java-sync-lock-volatile',
+    domain: 'backend',
+    topic: 'Java 与 Go 并发',
+    pitfall: false,
+    q: 'synchronized 锁升级与 ReentrantLock 有什么区别？volatile 怎么保证可见性和有序性，为什么不保证原子性？',
+    pitch: [
+      '① synchronized 是 JVM 关键字，JDK 1.6 后支持「无锁 → 偏向锁 → 轻量级锁（CAS 自旋）→ 重量级锁（OS 互斥量）」渐进升级，自动释放锁；ReentrantLock 基于 AQS，支持可中断、超时试锁、公平锁和多 Condition 精准唤醒，但必须在 finally 手动 unlock。',
+      '② volatile 写后插 StoreLoad 等内存屏障：强制把工作内存修改刷回主存并让其他 CPU 缓存行失效（可见性），同时禁止屏障前后指令重排序（有序性，如双重检查单例 DCL）。',
+      '③ 但 i++ 是「读-改-写」三步复合操作，volatile 管不了多线程交叉覆盖，所以计数要靠 AtomicInteger（CAS）或加锁保证原子性。',
+    ],
+    trap: '被问到 DCL 单例为什么必须加 volatile 时，直接答「防止 new Object() 发生指令重排，导致别的线程拿到半初始化的对象引用」。',
+  },
+  {
+    id: 'jvm-gc-spring-tx',
+    domain: 'backend',
+    topic: 'Java 与 Go 并发',
+    pitfall: false,
+    q: 'JVM 内存区域与 G1/ZGC 垃圾回收思路是什么？Spring @Transactional 事务最容易在哪些场景下失效？',
+    pitch: [
+      '① JVM 线程私有区为虚拟机栈、本地方法栈、程序计数器，共享区为堆（对象实例，GC 主战场）与元空间（类元数据）；对象判活靠可达性分析（GC Roots），核心回收算法是标记-清除、复制、标记-整理。',
+      '② G1 把堆划成多个等大 Region，按垃圾收益优先回收并可设停顿目标（-XX:MaxGCPauseMillis）；ZGC 靠染色指针与读屏障把 STW 压进亚毫秒级，几乎不随堆大小增长。',
+      '③ Spring @Transactional 靠 AOP 动态代理织入，常见 5 大失效坑：同类内部 this 自调用绕过代理、方法非 public、异常被 try-catch 吞掉未抛出、抛出受检异常但未配 rollbackFor=Exception.class、底层表引擎不支持事务。',
+    ],
+    trap: '同类内部方法互相调用（this.methodB()）导致事务失效几乎是 Spring 必考题，解法是拆分 Service 或注入自身代理。',
+  },
+  {
+    id: 'go-gmp-context-cancel',
+    domain: 'backend',
+    topic: 'Java 与 Go 并发',
+    pitfall: false,
+    q: 'Go 的 GMP 协程调度模型为什么能轻松跑几十万 goroutine？context.Context 怎么防协程泄漏？',
+    pitch: [
+      '① G 是轻量协程（初始栈仅 2KB 动态扩缩）、M 是内核线程、P 是逻辑处理器（默认等于 CPU 核数，自带本地运行队列降低全局锁竞争）；当某 P 队列空时会从全局队列或其他 P 偷取一半 G（Work Stealing），G 遇系统调用阻塞时 M 与 P 解绑不浪费算力。',
+      '② 协程泄漏常见根因：无缓冲 channel 没人收/发导致 goroutine 永久挂起，或开了后台循环却没监听退出信号，最终内存只增不减触发 OOMKilled。',
+      '③ 规范做法是全链路首参透传 context.Context（带 WithTimeout / WithCancel 且必写 defer cancel()），在 select 里同时监听 <-ctx.Done()，上游超时或客户端断连立刻清理退出。',
+    ],
+    trap: '记住 `defer cancel()` 绝不能漏写，以及不要把业务大对象塞进 context.WithValue（它只适合传 trace_id 等请求作用域元数据）。',
+  },
+
+  // =========================================================================
+  // 三、操作系统与云原生（8 题）
+  // =========================================================================
+
+  // --- 模块 6：操作系统与 Linux（4 题） ---
+  {
+    id: 'os-process-thread-coroutine',
+    domain: 'cs-cloud',
+    topic: '操作系统与 Linux',
+    pitfall: false,
+    q: '进程、线程、协程到底有什么区别？为什么协程切换开销远小于线程？',
+    pitch: [
+      '① 进程是操作系统「资源分配」的最小单位（独享虚拟地址空间、文件描述符表），隔离性强但创建与切换最重（涉及页表与 TLB 刷新）。',
+      '② 线程是 CPU「调度执行」的最小单位，同进程内线程共享堆内存和文件，通信快但切换仍要陷入内核态保存寄存器上下文，且共享写需加锁防竞态。',
+      '③ 协程是完全在「用户态」调度的轻量执行流（如 Go goroutine / Python asyncio）：切换只需保存少量寄存器和栈指针，零系统调用陷入内核态、栈空间仅几 KB，单机可轻松并发数十万。',
+    ],
+    trap: '把「进程 = 资源分配单位，线程 = 调度单位，协程 = 用户态轻量切换免内核陷入」这三句定位说死，再补充协程遇 I/O 挂起让出 CPU 的机制。',
+  },
+  {
+    id: 'os-epoll-io-multiplexing',
+    domain: 'cs-cloud',
+    topic: '操作系统与 Linux',
+    pitfall: true,
+    q: 'epoll 为什么比 select / poll 更能扛十万并发连接？水平触发（LT）和边缘触发（ET）有什么区别？',
+    pitch: [
+      '① select 有 1024 个 FD 上限，且 select/poll 每次调用都要把全量 FD 集合从用户态拷到内核态、内核 O(n) 轮询扫描一遍，连接多起来 CPU 全花在空扫上。',
+      '② epoll 在内核维护一棵红黑树管理全部监听 FD（增量注册免重复拷贝）+ 一条就绪链表，网卡中断事件驱动把活跃 FD 挂进就绪链表，epoll_wait 只取活跃项，复杂度降到 O(活跃连接数)。',
+      '③ LT（水平触发，默认）只要缓冲区还有未读数据下次就继续通知，编程简单不易丢数据；ET（边缘触发，Nginx 使用）只在状态变化时通知一次，必须配合非阻塞 I/O 循环 read 到 EAGAIN，减少重复通知次数但编码要求严。',
+    ],
+    trap: '答 epoll 时点出「红黑树存全量 + 事件回调挂就绪链表」，以及 ET 模式必须配非阻塞 FD 一次性读完直到 EAGAIN。',
+  },
+  {
+    id: 'os-virtual-memory-zerocopy',
+    domain: 'cs-cloud',
+    topic: '操作系统与 Linux',
+    pitfall: false,
+    q: '虚拟内存与缺页中断是怎么工作的？Kafka / Nginx 常说的零拷贝（mmap / sendfile）到底省了什么？',
+    pitch: [
+      '① 虚拟内存给每个进程独立连续的地址视图，靠多级页表 + TLB 快表映射到物理页帧；访问到未加载的页时触发缺页中断，内核按需从磁盘调页（或触发 Copy-on-Write 写时复制，支撑 Redis bgsave fork）。',
+      '② 传统 read + write 发文件要经历「4 次上下文切换 + 4 次数据拷贝」（磁盘 → 内核页缓存 → 用户态 → Socket 缓存 → 网卡），纯搬运白白消耗 CPU。',
+      '③ mmap + write 省去内核到用户态的 1 次拷贝；sendfile + DMA Scatter/Gather（真零拷贝）直接在内核把页缓存描述符交给网卡 DMA 发送，全程「2 次切换 + 2 次 DMA 拷贝 + 0 次 CPU 拷贝」。',
+    ],
+    trap: '“零拷贝”不是 0 次搬运，而是「0 次 CPU 参与的内存拷贝（数据完全不经过用户态）」！',
+  },
+  {
+    id: 'linux-prod-troubleshoot',
+    domain: 'cs-cloud',
+    topic: '操作系统与 Linux',
+    pitfall: false,
+    q: '线上 Linux 服务器突发 CPU 100%、内存飙升或磁盘满，你的黄金排查命令链是什么？',
+    pitch: [
+      '① CPU 飙高：top 找高占用进程 PID → top -Hp <pid> 找热点线程 TID → 转 16 进制后用 jstack（Java）/ pprof（Go）/ py-spy（Python）直接定位死循环或高频 GC 堆栈。',
+      '② 内存/OOM：free -h 与 dmesg -T | grep -i oom 看是否触发内核 OOM Killer；Java 用 jmap/jstat 抓堆快照与 GC，Go 用 pprof heap/goroutine 查协程或缓存泄漏。',
+      '③ 磁盘满与网络：df -h 查分区，du -sh /* 逐层找大文件；若 df 满但 du 找不到，立刻跑 lsof +L1 查已删但被进程握着句柄未释放的僵尸日志！网络看 ss -s / netstat / tcpdump。',
+    ],
+    trap: '「df 满但 du 找不到 → lsof +L1 查已删除未释放的句柄」是极加分的线上实战细节，面试官非常吃这套。',
+  },
+
+  // --- 模块 7：容器与云原生（4 题） ---
+  {
+    id: 'docker-namespace-cgroups-gvisor',
+    domain: 'cs-cloud',
+    topic: '容器与云原生',
+    pitfall: true,
+    q: 'Docker 容器隔离底层靠什么？为什么跑 AI 生成代码的沙盒还要在 Docker 之上再套 gVisor？',
+    pitch: [
+      '① Docker 不是虚拟机，靠 Linux 内核三件套实现：Namespace 隔离视图（PID/NET/MNT/UTS/IPC/USER）、Cgroups 限制资源配额（CPU/内存/IO）、UnionFS（OverlayFS）实现分层镜像与写时复制。',
+      '② 但普通 Docker 容器与宿主机共享同一个 Linux 内核，一旦 AI 执行的不可信代码利用内核漏洞逃逸，就能直接接管宿主机和同机其他租户。',
+      '③ gVisor（runsc）在用户态用 Go 实现独立内核 Sentry，把容器的绝大多数系统调用在用户态拦截处理，大幅收缩宿主机内核攻击面，比普通 Docker 安全得多、比完整虚拟机更轻量。',
+    ],
+    trap: '一句话讲清本质：Namespace 管「看得见什么」，Cgroups 管「能用多少资源」，gVisor 管「拦住不可信代码直捅宿主机内核」。',
+    url: '/blog/agent-harness-anatomy/',
+    label: '关联《企业级 Agent 沙箱隔离与托管》→',
+  },
+  {
+    id: 'k8s-probes-graceful-shutdown',
+    domain: 'cs-cloud',
+    topic: '容器与云原生',
+    pitfall: true,
+    q: 'K8s 的 Startup、Liveness、Readiness 三种探针有什么区别？滚动发布怎么做到「零 502 优雅停机」？',
+    pitch: [
+      '① Startup 保护慢启动应用（没通过前不跑另两个探针防误杀）；Liveness 判死活（失败则重启容器）；Readiness 判能否接流量（失败则从 Service Endpoints 摘除但不重启）。',
+      '② 滚动发布偶发 502 的经典根因：K8s 发 SIGTERM 与异步摘除 kube-proxy/Ingress 转发规则是并行的，如果进程立刻关端口，仍在路上的请求就会直接撞 502。',
+      '③ 零 502 优雅停机三步：配 preStop hook（如 sleep 5～10s）等网关摘净流量 → 应用监听 SIGTERM 停止接收新请求并等在途长连接/Agent 任务收尾 → terminationGracePeriodSeconds 留足收尾宽限期。',
+    ],
+    trap: '千万别把依赖 DB/Redis 抖动放进 Liveness 探针——否则 DB 抖一下 K8s 会把所有健康 Pod 全部重启引发雪崩！外部依赖检查只放 Readiness。',
+  },
+  {
+    id: 'k8s-service-ingress-network',
+    domain: 'cs-cloud',
+    topic: '容器与云原生',
+    pitfall: false,
+    q: 'K8s 里一个外部请求从 Ingress 到 Service 再落到具体 Pod，流量是怎么转发的？',
+    pitch: [
+      '① 外部流量先到 7 层入口网关（Ingress Controller / Nginx / Istio Gateway），按域名与路径路由规则匹配到目标 Service。',
+      '② Service 提供稳定的虚拟 ClusterIP 和 CoreDNS 域名，背后由 Endpoints/EndpointSlice 动态维护所有 Readiness 通过的 Pod IP 列表。',
+      '③ 节点上的 kube-proxy 监听变更并下发转发规则：小规模用 iptables（O(n) 链式匹配），大规模切换 IPVS（哈希表 O(1) 负载均衡）或 Cilium eBPF 绕过冗余内核协议栈直接转发，显著降延迟。',
+    ],
+    trap: '注意区分「Ingress（7 层 HTTP 路由/TLS 终结）」和「Service（4 层稳定虚拟 IP 与 Pod 负载均衡）」的职责边界。',
+  },
+  {
     id: 'k8s-troubleshoot',
-    topic: '后端与并发',
+    domain: 'cs-cloud',
+    topic: '容器与云原生',
     pitfall: true,
     q: '线上 Agent 服务跑在 Docker / Kubernetes 上，遇到 Pod 异常挂了怎么快速排查？',
     pitch: [
@@ -346,5 +771,145 @@ export const interviewCards = [
     trap: '一定要记住 --previous 参数和退出码 137 = OOMKilled，这俩细节一出口面试官就知道你真排过线上故障。',
     url: '/blog/agent-eval/',
     label: '关联《Agent 可观测性与排障》→',
+  },
+
+  // =========================================================================
+  // 四、算法模板与系统设计（10 题）
+  // =========================================================================
+
+  // --- 模块 8：高频算法模板（6 题） ---
+  {
+    id: 'algo-sliding-window-two-pointers',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: false,
+    q: '手撕算法看到「最长/最短连续子串、子数组」题，滑动窗口通用模板怎么套？什么时候用双指针？',
+    pitch: [
+      '① 滑动窗口四步模板：右指针 right 不断扩张并更新窗口计数 → 当窗口不合法（求最长）或已满足条件（求最短）时，while 收缩左指针 left 并同步扣减计数 → 在合法时机更新答案；左右指针各走一遍，时间 O(n)。',
+      '② 典型代表：无重复字符的最长子串（HashMap/数组记频次）、最小覆盖子串（need/valid 双计数器）、找到字符串中所有字母异位词。',
+      '③ 双指针分相向（有序数组两数/三数之和、盛最多水的容器）和同向快慢（原地去重、移动零）；核心前提是指针单调移动不回头，数组含负数求子数组和等于 k 不能直接滑窗，要换「前缀和 + 哈希表」！',
+    ],
+    trap: '高频翻车点：「数组包含负数求连续子数组和」破坏了窗口扩张的单调性，滑窗必错，立刻切前缀和 + HashMap！',
+  },
+  {
+    id: 'algo-binary-search-template',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: true,
+    q: '二分查找为什么老写死循环或差 1？除了有序数组，「二分答案」题怎么一眼认出来？',
+    pitch: [
+      '① 彻底杜绝死循环的统一心法：死守一种区间定义（推荐左闭右闭 [l, r]，while l<=r，mid=l+(r-l)//2 防溢出），找左边界时 nums[mid]>=target 就收缩 r=mid-1 否则 l=mid+1，循环结束 l 就是第一个 >=target 的位置。',
+      '② 旋转排序数组搜索（如 LeetCode 33）：每次切一刀，左右两半必有一半严格有序，判断 target 是否落在有序那半即可稳定丢掉一半。',
+      '③ 看到「最小化最大值 / 最大化最小值 / 至少需要多大运力在 D 天内完成」（如爱吃香蕉的珂珂、分割数组最大值），本质是答案空间具备单调性（可行性呈 FFFTTT），直接对答案值域二分 + 写 O(n) check(mid) 验证函数！',
+    ],
+    trap: '写完二分立刻手算只有 1 个元素和 2 个元素的边界，并检查最终返回的 l 是否越界或等于 target。',
+  },
+  {
+    id: 'algo-linkedlist-lru',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: true,
+    q: '链表高频手撕题（反转、判环、合并 K 链表）和必考的「手写 LRU 缓存」核心思路是什么？',
+    pitch: [
+      '① 链表万能防空技巧：凡涉及头节点可能变动（删除、合并、K 个一组反转），先建一个哨兵哑节点 dummy.next = head；反转牢记三指针 prev/cur/next；判环与找中点用快慢指针（相遇后一指针回起点同速走即得入环点）。',
+      '② 合并 K 个有序链表：把 K 个头节点丢进最小堆（PriorityQueue），每次弹最小节点拼结果并推入其 next，时间 O(N log K)；也可两两归并分治。',
+      '③ 手写 LRU（高频榜第一）：哈希表（key→Node，O(1) 定位）+ 双向链表（带 dummyHead/dummyTail 哨兵，O(1) 挪到表头与摘除表尾）；get 命中移表头，put 已存在更新值移表头，超容时务必同时从链表尾和哈希表里双删（节点里要存 key）！',
+    ],
+    trap: '手写 LRU 最常犯的致命疏漏：淘汰尾节点时忘记把 `key` 存进链表节点里，导致删了链表却没法从 HashMap 里删掉对应键！',
+  },
+  {
+    id: 'algo-tree-graph-lca-topo',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: false,
+    q: '二叉树（层序、路径、最近公共祖先 LCA）和图（岛屿、拓扑排序判环）有哪些必背套路？',
+    pitch: [
+      '① 二叉树递归看清「自顶向下传参（前序，如路径总和）」还是「自底向上汇总（后序，如最大深度、直径、验证平衡树）」；层序/右视图用队列 BFS，每层先锁定 len(queue) 批量弹出。',
+      '② 最近公共祖先（LCA）极简后序模板：遇空或 p/q 直接返回当前节点；分别递归左右子树，若左右都非空说明 p/q 分居两侧，当前根就是 LCA，否则返回非空的那一侧。',
+      '③ 图高频就两招：网格连通块（岛屿数量）用 DFS/BFS 染色标记 visited；课程表/依赖编排判环用 Kahn 拓扑排序（统计入度 → 入度 0 入队 → 弹出并削减邻居入度 → 最终出队数 == 节点总数则无环）。',
+    ],
+    trap: '二叉树最大路径和（LeetCode 124）要区分「向上返回给父节点的单边最大贡献」和「经过当前节点拐弯更新全局最大值」，两者不能混。',
+  },
+  {
+    id: 'algo-heap-monotonic-stack',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: false,
+    q: 'TopK / 数据流中位数为什么用堆？「每日温度 / 接雨水 / 柱状图最大矩形」怎么一眼认出单调栈？',
+    pitch: [
+      '① 求海量数据前 K 大（TopK）：维护大小为 K 的「小顶堆」（堆顶是门槛，新数比堆顶大就替换），时间 O(n log K) 空间 O(K)，比全排序省内存；内存够时单机也可用 QuickSelect 期望 O(n)。',
+      '② 数据流中位数：用「大顶堆存较小一半 + 小顶堆存较大一半」，维持两堆大小差不超过 1，插入 O(log n)、取中位数 O(1)。',
+      '③ 只要题面出现「给每个元素找左边/右边第一个比它大（或小）的元素」，直接上单调栈（栈里存下标）：新元素破坏单调性时循环弹出栈顶结算答案，每个下标最多进出栈各 1 次，严格 O(n)。',
+    ],
+    trap: 'TopK 千万别把堆建反了：找「最大的 K 个」用**小顶堆**当门槛（踢掉小的），找「最小的 K 个」用**大顶堆**（踢掉大的）！',
+  },
+  {
+    id: 'algo-dp-backtracking',
+    domain: 'algo-sys',
+    topic: '高频算法模板',
+    pitfall: true,
+    q: '回溯（排列/子集/组合去重）和动态规划（背包/打家劫舍/LIS/编辑距离）的核心思考步骤是什么？',
+    pitch: [
+      '① 回溯三件套：路径 path + 选择列表 + 结束条件；子集/组合用 startIndex 防回头，含重复元素去重先排序再加 `if i > start && nums[i]==nums[i-1] continue`（同层去重而非同枝去重），递归返回后撤销选择。',
+      '② 动态规划 4 步法：定义 dp[i]（或 dp[i][j]）明确语义 → 推状态转移方程 → 定 base case 初始化 → 定遍历方向（依赖谁就先算谁）。',
+      '③ 高频必背模型：0-1 背包一维压缩内层容量「倒序」遍历防重复选，完全背包「正序」遍历；编辑距离与 LCS 用二维 dp[i][j] 对齐两串前缀；最长递增子序列（LIS）DP 是 O(n²)，贪心 + 二分 tails 可优到 O(n log n)。',
+    ],
+    trap: '一维背包滚动数组极易写反循环方向：记住「0-1 背包每件限一次，容量倒序；完全背包无限选，容量正序」。',
+  },
+
+  // --- 模块 9：系统设计框架（4 题） ---
+  {
+    id: 'sysdesign-4step-framework',
+    domain: 'algo-sys',
+    topic: '系统设计框架',
+    pitfall: false,
+    q: '拿到一道开放式系统设计题（如设计微博 / IM / 短链 / 抢票），怎样用 4 步框架在 30 分钟稳拿高分？',
+    pitch: [
+      '① 第 1 步先澄清需求与估算量级（5 分钟）：问清核心功能与非功能边界（强一致还是最终一致、读多写少还是写多读少），粗算 DAU、峰值 QPS 和存储体积，避免上来闷头画图答偏。',
+      '② 第 2 步画主干架构与核心数据模型（10 分钟）：明确 API 契约、核心库表与索引、同步链路与异步削峰边界，先把“能跑通”的最小闭环立住。',
+      '③ 第 3～4 步抓瓶颈做演进与兜底（15 分钟）：围绕读写分离、多级缓存、分库分表/热点打散、幂等与分布式锁逐个拆瓶颈，最后主动补可观测性监控、限流熔断与降级预案。',
+    ],
+    trap: '大忌是一上来就堆 Kafka/ES/分库分表名词——先澄清读写比和规模，每加一个组件都要说出它解决了哪个具体瓶颈。',
+  },
+  {
+    id: 'sysdesign-shorturl-seckill',
+    domain: 'algo-sys',
+    topic: '系统设计框架',
+    pitfall: true,
+    q: '高频系统设计「短链系统」和「高并发秒杀系统」各自的核心瓶颈与标准架构是什么？',
+    pitch: [
+      '① 短链系统（典型读多写少）：发号器（雪花/号段模式自增 ID）转 Base62 编码成 6～7 位短码，配合缓存热点映射 + 布隆过滤器防穿透；跳转选 302 临时重定向（可统计点击数据，301 会被浏览器死缓存无法统计）。',
+      '② 秒杀系统（瞬间超高并发写、严禁超卖）：流量漏斗层层削峰——静态资源 CDN + 前端防连点 + 网关限流 + Redis Lua 原子预扣库存与一人一单去重。',
+      '③ 秒杀扣减成功后发 MQ 异步创建订单并落库，库存表加 `WHERE stock > 0` 乐观校验防超卖，超 15 分钟未支付靠延迟队列自动关单回补库存。',
+    ],
+    trap: '短链必问「301 还是 302」：需要统计点击、随时下线或改目标链接必须选 302；秒杀必答「Redis Lua 原子预扣 + MQ 异步建单 + 未支付超时回补」。',
+  },
+  {
+    id: 'sysdesign-ai-agent-platform',
+    domain: 'algo-sys',
+    topic: '系统设计框架',
+    pitfall: false,
+    q: '让你从零设计一个「企业级多租户 AI Agent / RAG 平台」，核心架构分层与工程难点怎么答？',
+    pitch: [
+      '① 四层架构：接入与流式网关（SSE/鉴权/按租户限流与断连取消）→ Agent 运行时编排层（ReAct 守卫/上下文折叠/Prompt Cache 前缀固定/Checkpoint 断点续跑）→ 统一工具与沙箱执行层（MCP 权限白名单/付费实时确认/gVisor 预热与休眠池）→ 知识检索与观测评测层。',
+      '② 多租户硬隔离三件事：记忆与向量库按 tenant/可见范围强制带过滤条件、沙盒文件区与网络出口物理隔离禁访内网、模型网关按组织计量计费与跨家族熔断路由。',
+      '③ 质量闭环：全链路 Trace 采集工具调用与耗时热点，将线上 Bad Case 沉淀成离线固定评测集，靠确定性规则 + 跨家族裁判做 A/B 回归防改坏上线。',
+    ],
+    trap: '这道题就是你的主场！切忌只画「前端 → LLM → 向量库」三框图，要把你真实做过的权限、沙箱、断点续跑、流式取消和 Eval 闭环全亮出来。',
+    url: '/blog/agent-harness-anatomy/',
+    label: '关联《企业级 Agent 托管平台三层架构》→',
+  },
+  {
+    id: 'sysdesign-rate-limiter-scheduler',
+    domain: 'algo-sys',
+    topic: '系统设计框架',
+    pitfall: false,
+    q: '如何设计一个「分布式 API 限流网关」和「高可靠异步延迟任务调度器」？',
+    pitch: [
+      '① 分布式限流网关：选令牌桶（允许适度突发）或滑动窗口日志/计数（消固定窗口临界双倍流量），多实例状态放 Redis 用 Lua 脚本原子执行「补令牌/扣减/返回剩余配额」，超限返回 HTTP 429 与 Retry-After，Redis 故障时降级为本机令牌桶限流。',
+      '② 延迟任务调度器：千万级以下用 Redis ZSet（score 存到期时间戳）+ Lua 原子摘取，或 Kafka/RocketMQ 延迟队列 + 时间轮（HashedWheelTimer）；核心任务元数据落 DB 做持久化真相。',
+      '③ 调度高可靠三保障：Worker 抢占靠分布式锁或 DB 乐观锁防重复触发、心跳续约防节点宕机任务卡死（超时僵尸自动回收重派）、执行端强制幂等 + 指数退避重试 + 超上限进死信队列告警。',
+    ],
+    trap: '被追问“Redis 挂了限流器怎么办”时，一定要给出降级策略（切本地内存限流 + 告警，宁可宽松保护也不能让鉴权/限流挂死导致全站不可用）。',
   },
 ];

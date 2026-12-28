@@ -2,12 +2,14 @@
 import { readFileSync } from 'node:fs';
 import LightStudio from './LightStudio.astro';
 import PatchPreview from './PatchPreview.astro';
+import { interviewCards } from '../data/interview-cards.js';
 import '../styles/valley.css';
 const sphere = readFileSync('public/four-stars.svg', 'utf8');
+const cardTotal = interviewCards.length;
 const picks = [
   { name: 'Codex Draft Inbox', href: '/works/#inbox', description: '在 Mac 菜单栏里找回草稿，接着上一次的会话写代码。' },
   { name: 'AI 日报推送到飞书', href: 'https://github.com/Zhangs-11/ai-daily-feishu', description: '每天早上九点把 AIHOT 日报发到飞书，周一补上周末的消息。' },
-  { name: 'AI 原理游乐场', href: '/labs/', description: '15 张漫画实验卡带 + 24 张 3D 面试闪卡，亲手调参看懂 Agent 与 Transformer 原理。' },
+  { name: 'AI 原理游乐场', href: '/labs/', description: `15 张漫画实验卡带 + ${cardTotal} 张 3D 面试闪卡，亲手调参看懂 Agent 与全栈工程原理。` },
 ];
 ---
 <section class="cover" aria-label="个人介绍">

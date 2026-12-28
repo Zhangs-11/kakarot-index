@@ -1,4 +1,6 @@
 ---
+import { interviewCards } from '../data/interview-cards.js';
+const cardTotal = interviewCards.length;
 // 首页交互式 Agent 执行轨迹终端：点击问题实时演播 Thought → Tool Call → Observation → Final Answer
 const traces = [
   {
@@ -120,14 +122,14 @@ const traces = [
       {
         kind: 'OBSERVATION',
         ms: '39ms',
-        title: '共发现 15 个原理实验台 + 24 张 3D 面试闪卡 + ⌘K 命令面板',
-        body: '{\n  "labs": 15,\n  "explainer_animations": 15,\n  "flashcards": 24,\n  "shortcut": "Cmd+K / Ctrl+K"\n}',
+        title: `共发现 15 个原理实验台 + ${cardTotal} 张 3D 面试闪卡 + ⌘K 命令面板`,
+        body: `{\n  "labs": 15,\n  "explainer_animations": 15,\n  "flashcards": ${cardTotal},\n  "shortcut": "Cmd+K / Ctrl+K"\n}`,
       },
       {
         kind: 'ANSWER',
         ms: '74ms',
         title: '推荐从这三个互动入口开始逛',
-        body: '① 打开「AI 原理游乐场」玩 15 个漫画卡带实验台（Transformer 6 篇 + Agent 原理全 8 篇 + Harness 源码拆解）；② 去「面试闪卡道场」3D 翻牌刷 24 道高频题；③ 随时按 ⌘K 秒搜全站 80+ 术语！',
+        body: `① 打开「AI 原理游乐场」玩 15 个漫画卡带实验台（Transformer 6 篇 + Agent 原理全 8 篇 + Harness 源码拆解）；② 去「面试闪卡道场」3D 翻牌刷 ${cardTotal} 道全栈 AI 高频题；③ 随时按 ⌘K 秒搜全站术语与闪卡！`,
         ctaHref: '/labs/',
         ctaLabel: '进入 AI 原理游乐场 →',
       },

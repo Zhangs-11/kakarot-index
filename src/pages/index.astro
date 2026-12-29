@@ -49,7 +49,7 @@ const latest = (await getPublishedPosts()).slice(0, 4);
 
       <section id="opensource" class="section github-live reveal" aria-labelledby="github-title">
         <PullRequests />
-        <div class="section-heading"><p class="eyebrow" id="github-title">GitHub 公开项目</p><span id="repo-count">Loading / 09</span></div>
+        <div class="section-heading"><p class="eyebrow" id="github-title">GitHub 公开项目</p><span id="repo-count">Repositories</span></div>
         <div class="github-panel">
           <div class="github-profile">
             <div class="profile-avatar"><img src="/assets/avatar.webp" alt="Kakarot 的头像" width="640" height="640" loading="lazy" /></div>
@@ -62,7 +62,7 @@ const latest = (await getPublishedPosts()).slice(0, 4);
           </div>
           <div class="terminal">
             <div class="terminal-bar"><i></i><i></i><i></i><span>~/Zhangs-11 — zsh</span></div>
-            <p class="terminal-cmd"><span class="prompt">❯</span> <span class="typed" data-text="gh repo list Zhangs-11 --sort stars --limit 4"></span><span class="caret"></span></p>
+            <p class="terminal-cmd"><span class="prompt">❯</span> <span class="typed" data-text="gh repo list Zhangs-11 --featured --limit 6"></span><span class="caret"></span></p>
             <div class="repo-list" id="repo-list"><p class="loading-line">正在读取公开项目……</p></div>
           </div>
         </div>

@@ -1,12 +1,12 @@
 <section class="contributions" id="pull-requests" aria-labelledby="pr-title">
   <header>
-    <div><h2 id="pr-title">最近的 PR</h2><p>我在公开项目中提交的代码更改，按最近更新排列。</p></div>
-    <a href="https://github.com/pulls?q=is%3Apr+is%3Apublic+author%3AZhangs-11+sort%3Aupdated-desc">查看全部 ↗</a>
+    <div><h2 id="pr-title">最近的 PR</h2><p>我在公开项目中提交的代码更改，累计 113 个已合并 PR（Spring AI Alibaba / GenOffice / Pi Web），按最近更新排列。</p></div>
+    <a href="https://github.com/pulls?q=is%3Apr+is%3Apublic+author%3AZhangs-11+sort%3Aupdated-desc" target="_blank" rel="noreferrer">查看全部 ↗</a>
   </header>
   <p class="feedback" role="status">正在读取 GitHub 动态……</p>
   <ol></ol>
   <template>
-    <li><a class="entry">
+    <li><a class="entry" target="_blank" rel="noreferrer">
       <svg class="branch" viewBox="0 0 180 98" fill="none" aria-hidden="true">
         <path class="rail" d="M-5 78H185 M-5 25H185"/>
         <path class="fork" d="M8 78H38C66 78 55 25 90 25H173"/>
@@ -21,11 +21,57 @@
   const panel = document.querySelector<HTMLElement>('#pull-requests')!;
   const feedback = panel.querySelector<HTMLElement>('.feedback')!;
   const template = panel.querySelector('template')!;
-  async function showActivity() {
-    const response = await fetch('https://api.github.com/search/issues?q=is%3Apr%20author%3AZhangs-11%20is%3Apublic&sort=updated&order=desc&per_page=5');
-    if (!response.ok) throw new Error(String(response.status));
-    const { items } = await response.json();
+  const fallbackPrs = [
+    {
+      html_url: 'https://github.com/alibaba/spring-ai-alibaba/pull/5376',
+      number: 5376,
+      title: 'fix(a2a): add demand-driven streaming backpressure, HTTP timeouts, and SSE cancel cleanup',
+      state: 'closed',
+      draft: false,
+      updated_at: '2026-12-29T02:24:12Z',
+      pull_request: { merged_at: '2026-12-29T02:24:11Z' },
+    },
+    {
+      html_url: 'https://github.com/alibaba/spring-ai-alibaba/pull/5373',
+      number: 5373,
+      title: 'fix(admin): prevent self-deadlock, HashMap race, and SSE client leaks in MCP tool discovery',
+      state: 'closed',
+      draft: false,
+      updated_at: '2026-12-29T02:23:59Z',
+      pull_request: { merged_at: '2026-12-29T02:23:59Z' },
+    },
+    {
+      html_url: 'https://github.com/langchain4j/langchain4j/pull/7800',
+      number: 7800,
+      title: 'fix(mcp): serialize concurrent WebSocket.sendText calls to prevent Send pending failures',
+      state: 'open',
+      draft: false,
+      updated_at: '2026-12-28T04:53:05Z',
+      pull_request: { merged_at: null },
+    },
+    {
+      html_url: 'https://github.com/jlcodes99/cockpit-tools/pull/4004',
+      number: 4004,
+      title: 'fix(antigravity): 避免 SSH 切号在统一登录模式下改写旧凭据',
+      state: 'closed',
+      draft: false,
+      updated_at: '2026-12-25T08:20:12Z',
+      pull_request: { merged_at: '2026-12-25T08:20:12Z' },
+    },
+    {
+      html_url: 'https://github.com/genspark-ai/genoffice/pull/2733',
+      number: 2733,
+      title: 'fix(odf2ooxml): retain list style starting numbers',
+      state: 'closed',
+      draft: false,
+      updated_at: '2026-11-16T01:58:26Z',
+      pull_request: { merged_at: '2026-11-16T01:55:59Z' },
+    },
+  ];
+  function renderItems(items: typeof fallbackPrs) {
     const date = new Intl.DateTimeFormat('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Shanghai'});
+    const list = panel.querySelector('ol')!;
+    list.innerHTML = '';
     for (const pr of items) {
       const url = new URL(pr.html_url);
       if (url.origin !== 'https://github.com') continue;
@@ -35,17 +81,26 @@
       row.querySelector('a')!.href = url.href;
       row.querySelector('small')!.textContent = url.pathname.split('/').slice(1,3).join('/') + ' · #' + pr.number;
       row.querySelector('strong')!.textContent = pr.title;
-      const status = pr.pull_request.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : pr.draft ? 'draft' : 'open';
+      const status = pr.pull_request?.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : pr.draft ? 'draft' : 'open';
       state.dataset.state = status;
       state.textContent = {merged:'已合并', closed:'已关闭', draft:'草稿', open:'开放中'}[status];
       time.dateTime = pr.updated_at;
       time.textContent = date.format(new Date(pr.updated_at));
-      panel.querySelector('ol')!.append(row);
+      list.append(row);
     }
+  }
+  async function showActivity() {
+    const response = await fetch('https://api.github.com/search/issues?q=is%3Apr%20author%3AZhangs-11%20is%3Apublic&sort=updated&order=desc&per_page=5');
+    if (!response.ok) throw new Error(String(response.status));
+    const { items } = await response.json();
+    renderItems(items);
     feedback.hidden = items.length > 0;
     if (!items.length) feedback.textContent = '目前没有公开 PR。';
   }
-  showActivity().catch(() => { feedback.textContent = '暂时无法读取动态，可通过「查看全部」在 GitHub 浏览。'; });
+  showActivity().catch(() => {
+    renderItems(fallbackPrs);
+    feedback.textContent = 'GitHub 实时接口限流中，已展示最近 5 条公开 PR 快照。';
+  });
 </script>
 <style>
   .contributions {scroll-margin-top:6rem;margin-bottom:clamp(36px,6vw,80px);padding:clamp(20px,3.5vw,48px);border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--violet) 15%,transparent),transparent 58%),var(--bg-2);}

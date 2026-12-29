@@ -1,0 +1,36 @@
+<article id="spring-ai" class="case">
+  <p class="offering-kind">Spring AI Alibaba（11k+ ★）· 开源贡献</p>
+  <h2>两个并发与流式隐患，<br />合入 Spring AI Alibaba 主线。</h2>
+  <p>围绕 Java Agent 框架的 MCP 工具发现与 A2A 流式通信链路，定位并修复了高并发下的死锁、连接泄漏与背压挂死问题，已随回归测试合并进上游主分支。</p>
+  <div class="pr-grid">
+    <section>
+      <div class="pr-head"><span>PR #5373</span><b>MERGED</b></div>
+      <h3>MCP 工具发现自死锁与 SSE 泄漏</h3>
+      <p>修复 <code>ConcurrentHashMap.computeIfAbsent</code> 回调重入导致的自死锁与共享 <code>HashMap</code> 并发竞态，并在发现结束与异常路径释放 SSE 客户端，避免连接句柄持续泄漏。</p>
+      <a href="https://github.com/alibaba/spring-ai-alibaba/pull/5373" target="_blank" rel="noreferrer">查看 #5373 变更与 CI ↗</a>
+    </section>
+    <section>
+      <div class="pr-head"><span>PR #5376</span><b>MERGED</b></div>
+      <h3>A2A 流式背压、超时与取消清理</h3>
+      <p>引入 <code>Flux.create</code> 需求驱动背压、HttpClient 5 连接与响应超时，修复 keep-alive 场景 <code>[DONE]</code> 后挂死与下游取消未中断问题，并补齐队列终态排空逻辑。</p>
+      <a href="https://github.com/alibaba/spring-ai-alibaba/pull/5376" target="_blank" rel="noreferrer">查看 #5376 变更与 CI ↗</a>
+    </section>
+  </div>
+</article>
+<style>
+  .case {scroll-margin-top:6rem;padding:clamp(22px,4vw,60px);margin-bottom:24px;border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--violet) 14%,transparent),transparent 60%),var(--bg-2);}
+  h2 {font-size:clamp(28px,4vw,54px);line-height:1.2;letter-spacing:-.04em;margin:16px 0;}
+  .case > p:not(.offering-kind) {max-width:58ch;line-height:1.8;color:var(--ink-2);}
+  .pr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px;}
+  .pr-grid section {display:flex;flex-direction:column;gap:10px;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-top:3px solid var(--violet);border-radius:12px;background:var(--bg);}
+  .pr-grid section:last-child {border-top-color:var(--lime);}
+  .pr-head {display:flex;align-items:center;justify-content:space-between;font:700 12px/1.2 var(--mono);color:var(--ink-2);}
+  .pr-head b {color:var(--violet);letter-spacing:.06em;}
+  .pr-grid section:last-child .pr-head b {color:var(--lime);}
+  h3 {margin:0;font-size:1.15rem;line-height:1.35;letter-spacing:-.02em;}
+  .pr-grid p {margin:0;font-size:14.5px;line-height:1.75;color:var(--ink-2);}
+  .pr-grid code {font:12.5px var(--mono);padding:1px 5px;border-radius:4px;background:var(--surface-2);color:var(--ink);}
+  .pr-grid a {margin-top:auto;padding-top:8px;color:var(--ink);font-size:14px;text-decoration:underline;text-underline-offset:.28em;}
+  .pr-grid a:hover {color:var(--lime);}
+  @media(max-width:680px){.pr-grid{grid-template-columns:1fr;}}
+</style>

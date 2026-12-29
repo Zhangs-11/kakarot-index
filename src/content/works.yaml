@@ -19,6 +19,51 @@
   tags: [Go, Agent Skill, Claude Code Plugin]
   order: 2
 
+- id: spring-ai-agent-kit
+  category: tools
+  name: spring-ai-agent-kit
+  kind: Java 21 · 后端工程套件
+  description: Java 21 + Spring Boot 3.5 + Spring AI 1.0 企业级 Agent 后端护栏套件：执行层 ToolCallback 权限拦截、Redis Lua 锁与 Fencing Token、乐观锁 409 三路合并与可取消 SSE。
+  url: https://github.com/Zhangs-11/spring-ai-agent-kit
+  tags: [Java 21, Spring AI, Redis Lua, SSE]
+  order: 3
+
+- id: agent-guard
+  category: tools
+  name: agent-guard
+  kind: Python 运行时护栏库
+  description: 零依赖 Python 生产级 Agent 护栏：ReAct 死循环熔断、MCP 权限与防 TOCTOU 人工审批网关、SQLite 租约幂等键、Prompt-Cache 摘要压缩与防 SSRF 抓取器。
+  url: https://github.com/Zhangs-11/agent-guard
+  tags: [Python, ReAct 熔断, MCP 权限, 零依赖]
+  order: 4
+
+- id: agent-replay
+  category: tools
+  name: agent-replay
+  kind: 离线会话回放
+  description: 单文件离线 Codex / Claude Code JSONL 会话回放器：沿时间线配对工具调用与均值 / P95 耗时、定位失败调用并汇总 Token 与缓存命中率，严格 default-src 'none' CSP 零外联。
+  url: https://github.com/Zhangs-11/agent-replay
+  tags: [HTML/JS, 离线回放, CSP 零外联]
+  order: 5
+
+- id: agent-eval-lab
+  category: tools
+  name: agent-eval-lab
+  kind: 离线轨迹评测
+  description: 零依赖 Python 离线 Codex JSONL 批量评测器：对比两批运行的工具失败率、重复重试、P50/P90 耗时、缓存命中率与外部判定矩阵，输出隐私安全自包含 HTML 报告。
+  url: https://github.com/Zhangs-11/agent-eval-lab
+  tags: [Python, Agent Eval, HTML 报告]
+  order: 6
+
+- id: agent-rules-linter
+  category: tools
+  name: agent-rules-linter
+  kind: 指令静态检查
+  description: 基于 CommonMark AST 与 PyYAML 的 AGENTS.md / CLAUDE.md / SKILL.md 静态检查器，拦截断链、重复段落、上下文膨胀与元数据错误。
+  url: https://github.com/Zhangs-11/agent-rules-linter
+  tags: [Python, AST Lint, Agent Rules]
+  order: 7
+
 - id: ai-daily-feishu
   category: tools
   name: AI 日报飞书推送
@@ -26,7 +71,7 @@
   description: 通过 GitHub Actions 每天北京时间 09:00 将 AIHOT 日报推送到飞书群，周一额外汇总近三日动态。可在自己的仓库配置机器人并运行。
   url: https://github.com/Zhangs-11/ai-daily-feishu
   tags: [GitHub Actions, 飞书机器人, AI 日报]
-  order: 3
+  order: 8
 
 - id: ppt-order-workflow
   category: skills

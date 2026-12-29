@@ -7,8 +7,8 @@ import '../styles/valley.css';
 const sphere = readFileSync('public/four-stars.svg', 'utf8');
 const cardTotal = interviewCards.length;
 const picks = [
-  { name: 'Codex Draft Inbox', href: '/works/#inbox', description: '在 Mac 菜单栏里找回草稿，接着上一次的会话写代码。' },
-  { name: 'AI 日报推送到飞书', href: 'https://github.com/Zhangs-11/ai-daily-feishu', description: '每天早上九点把 AIHOT 日报发到飞书，周一补上周末的消息。' },
+  { name: 'spring-ai-agent-kit', href: 'https://github.com/Zhangs-11/spring-ai-agent-kit', description: 'Java 21 + Spring AI 后端护栏套件：工具权限拦截、Redis Lua 锁、409 三路合并与可取消 SSE。' },
+  { name: 'agent-guard', href: 'https://github.com/Zhangs-11/agent-guard', description: '零依赖 Python Agent 运行时护栏：ReAct 死循环熔断、MCP 防 TOCTOU 审批、SQLite 幂等与防 SSRF。' },
   { name: 'AI 原理游乐场', href: '/labs/', description: `18 张漫画实验卡带 + ${cardTotal} 张 3D 面试闪卡，亲手调参看懂 Agent 与全栈工程原理。` },
 ];
 ---
@@ -84,9 +84,9 @@ const picks = [
   </div>
   <div class="strips">
     {picks.map((pick, i) =>
-      <a class="panel" style={'--slot:'+i} id={i === 0 ? 'inbox' : undefined} href={pick.href} target={pick.href.startsWith('https') ? '_blank' : undefined} rel="noreferrer">
+      <a class="panel" style={'--slot:'+i} href={pick.href} target={pick.href.startsWith('https') ? '_blank' : undefined} rel={pick.href.startsWith('https') ? 'noreferrer' : undefined}>
         <div class="frame" aria-hidden="true" style={'--row:' + i}><span>0{i+1}</span></div>
-        <span class="swipe" aria-hidden="true">{['观看演示', '查看源码', '动手实验'][i]} ↗</span>
+        <span class="swipe" aria-hidden="true">{['查看源码', '查看源码', '动手实验'][i]} ↗</span>
         <div class="caption">
           <h3>{pick.name} <span>↗</span></h3>
           <p>{pick.description}</p>

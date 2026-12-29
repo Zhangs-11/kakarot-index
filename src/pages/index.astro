@@ -69,21 +69,106 @@ const latest = (await getPublishedPosts()).slice(0, 4);
       </section>
 
       <section class="section offerings reveal" id="offerings" aria-labelledby="offerings-title">
-        <div class="section-heading"><h2 class="eyebrow" id="offerings-title"><span class="index">05</span>作品与服务</h2><span class="heading-links"><a href="/collab/">商业合作 ↗</a></span></div>
-        <p class="offerings-intro"><span>把实际做过的东西整理在这里，</span><span class="hl-sweep">看看它能怎样帮上忙。</span></p>
-        <article class="lesson-feature spot" style="--brand:#ffb547">
-          <a class="lesson-feature-image tilt" href="/preschool.html" aria-label="查看幼儿园教案与课件案例"><img src="/assets/lesson-kit/slide-01.png" alt="大班科学活动《会变的影子》课件封面，小兔和小熊一起观察影子" loading="lazy" width="1280" height="720" /></a>
-          <div class="lesson-feature-copy">
-            <p class="offering-kind">教学材料 · 制作与修改</p>
-            <h3>幼儿园教案<br />与配套课件</h3>
-            <p>按班级、主题和格式要求制作。教案写清目标与活动，课件用大图和简短提问，引导幼儿观察、操作和交流。</p>
-            <div class="offering-tags"><span>Word 教案</span><span>PPT 课件</span><span>教师备注</span></div>
-            <a class="cta magnetic" href="/preschool.html"><span>查看案例与交付内容</span><b aria-hidden="true">↗</b></a>
-          </div>
-        </article>
+        <div class="section-heading"><h2 class="eyebrow" id="offerings-title"><span class="index">05</span>可观测工具链与合作</h2><span class="heading-links"><a href="/works/">全部作品 ↗</a><a href="/collab/">商业合作 ↗</a></span></div>
+        <p class="offerings-intro"><span>把真实踩坑沉淀成可复用工具，</span><span class="hl-sweep">看看它能怎样帮上忙。</span></p>
+        <div class="toolkit-grid">
+          <a class="toolkit-card spot" href="https://github.com/Zhangs-11/agent-replay" target="_blank" rel="noreferrer">
+            <span class="toolkit-kind">01 · 离线会话回放</span>
+            <h3>agent-replay</h3>
+            <p>单文件离线回放 Codex / Claude Code JSONL 会话，配对工具调用与均值 / P95 耗时、定位失败节点并统计 Token 与缓存命中率，严格 <code>default-src 'none'</code> CSP 零外联。</p>
+            <div class="offering-tags"><span>HTML/JS</span><span>P95 耗时</span><span>CSP 零外联</span></div>
+            <b aria-hidden="true">↗</b>
+          </a>
+          <a class="toolkit-card spot" href="https://github.com/Zhangs-11/agent-eval-lab" target="_blank" rel="noreferrer">
+            <span class="toolkit-kind">02 · 离线轨迹评测</span>
+            <h3>agent-eval-lab</h3>
+            <p>零依赖 Python 批量对比两批 Codex JSONL 运行的工具失败率、重复重试、P50/P90 耗时、缓存命中率与外部判定矩阵，输出隐私安全自包含 HTML 报告。</p>
+            <div class="offering-tags"><span>Python</span><span>Agent Eval</span><span>HTML 报告</span></div>
+            <b aria-hidden="true">↗</b>
+          </a>
+          <a class="toolkit-card spot" href="https://github.com/Zhangs-11/agent-rules-linter" target="_blank" rel="noreferrer">
+            <span class="toolkit-kind">03 · 指令静态检查</span>
+            <h3>agent-rules-linter</h3>
+            <p>基于 CommonMark AST 与 PyYAML 静态检查 <code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>SKILL.md</code>，拦截断链、重复段落、上下文膨胀与 Frontmatter 错误。</p>
+            <div class="offering-tags"><span>Python</span><span>AST Lint</span><span>Agent Rules</span></div>
+            <b aria-hidden="true">↗</b>
+          </a>
+          <a class="toolkit-card spot toolkit-service" href="/collab/">
+            <span class="toolkit-kind">04 · 技术与内容合作</span>
+            <h3>Agent 开发、内容与教学材料</h3>
+            <p>承接 AI Agent 工具落地、技术内容合作，以及幼儿园教案与配套课件定制（附《会变的影子》完整样例）。</p>
+            <div class="offering-tags"><span>Agent 落地</span><span>技术内容</span><span>教学课件</span></div>
+            <b aria-hidden="true">↗</b>
+          </a>
+        </div>
       </section>
 
       <Contact index="06" />
 </Base>
+
+<style>
+  .toolkit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .toolkit-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(22px, 2.8vw, 32px);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+  }
+  .toolkit-card:hover {
+    transform: translate(-2px, -3px);
+    border-color: var(--ink);
+    box-shadow: 4px 4px var(--print);
+  }
+  .toolkit-kind {
+    color: var(--lime);
+    font: 700 12px/1.2 var(--mono);
+    letter-spacing: 0.06em;
+  }
+  .toolkit-card h3 {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 26px);
+    letter-spacing: -0.03em;
+  }
+  .toolkit-card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  .toolkit-card code {
+    font: 12px var(--mono);
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .toolkit-card .offering-tags { margin-top: auto; padding-top: 8px; }
+  .toolkit-card b {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    color: var(--ink-3);
+    font-weight: 400;
+    transition: transform 0.3s var(--ease), color 0.25s;
+  }
+  .toolkit-card:hover b { color: var(--lime); transform: translate(3px, -3px); }
+  .toolkit-service {
+    background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 60%), var(--bg-2);
+  }
+  @media (max-width: 780px) {
+    .toolkit-grid { grid-template-columns: 1fr; }
+  }
+</style>
 
 <script src="../scripts/repositories.js"></script>

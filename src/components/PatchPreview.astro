@@ -1,63 +1,156 @@
 <article class="patch-preview" aria-labelledby="patch-heading">
   <div class="patch-story">
-    <a class="receipt" href="https://github.com/genspark-ai/genoffice/pull/2733">GenOffice · #2733 <b>已合并 ↗</b></a>
-    <h3 id="patch-heading">第 7 项，怎么又成了第 1 项？</h3>
-    <p>一份接着上页写的清单，转成 Word 后从头编号了。我让转换器读出 ODT 列表样式里的起始值。</p>
-    <a class="case-link" href="/works/#genoffice">对照修复前后的 Word 文件 →</a>
-  </div>
-  <div class="proof">
-    <div class="paper">
-      <span>发布前检查 <small>DOCX</small></span>
-      <ol aria-live="polite" start="1"><li>校对标题</li><li>检查附件</li></ol>
+    <div class="patch-tabs" role="tablist" aria-label="已合并的开源修复">
+      <button type="button" role="tab" aria-selected="true" data-patch="5373">Spring AI Alibaba · #5373</button>
+      <button type="button" role="tab" aria-selected="false" data-patch="5376">Spring AI Alibaba · #5376</button>
+      <button type="button" role="tab" aria-selected="false" data-patch="2733">GenOffice · #2733</button>
     </div>
-    <div class="versions" role="group" aria-label="选择编号版本">
-      <button type="button" data-start="1" aria-pressed="true">修复前</button>
-      <button type="button" data-start="7" aria-pressed="false">修复后</button>
+
+    <div class="patch-copy" data-copy="5373">
+      <a class="receipt" href="https://github.com/alibaba/spring-ai-alibaba/pull/5373" target="_blank" rel="noreferrer">alibaba/spring-ai-alibaba · #5373 <b>已合并 ↗</b></a>
+      <h3 id="patch-heading">并发拉取 MCP 工具，为什么会自己锁死自己？</h3>
+      <p>回调里重入了同一个 <code>ConcurrentHashMap</code> 的桶锁导致自死锁，异常路径还没关闭 SSE 客户端。我把发现与注册拆成两阶段，并补齐 <code>finally</code> 释放与并发单测。</p>
+      <a class="case-link" href="/works/#spring-ai">查看 Spring AI Alibaba 修复详情 →</a>
+    </div>
+
+    <div class="patch-copy" data-copy="5376" hidden>
+      <a class="receipt" href="https://github.com/alibaba/spring-ai-alibaba/pull/5376" target="_blank" rel="noreferrer">alibaba/spring-ai-alibaba · #5376 <b>已合并 ↗</b></a>
+      <h3>A2A 流式输出遇上慢消费与取消，为何会挂死？</h3>
+      <p>上游无界推送会压垮慢消费者，keep-alive 下收到 <code>[DONE]</code> 也不会断开。我改为 <code>Flux.create</code> 需求驱动背压，补齐 HttpClient 5 超时、取消中断与终态排空。</p>
+      <a class="case-link" href="/works/#spring-ai">查看 Spring AI Alibaba 修复详情 →</a>
+    </div>
+
+    <div class="patch-copy" data-copy="2733" hidden>
+      <a class="receipt" href="https://github.com/genspark-ai/genoffice/pull/2733" target="_blank" rel="noreferrer">genspark-ai/genoffice · #2733 <b>已合并 ↗</b></a>
+      <h3>第 7 项，怎么又成了第 1 项？</h3>
+      <p>一份接着上页写的清单，转成 Word 后从头编号了。我让转换器读出 ODT 列表样式里的起始值，回归覆盖从 0、7 开始与非法值兜底。</p>
+      <a class="case-link" href="/works/#genoffice">对照修复前后的 Word 文件 →</a>
+    </div>
+  </div>
+
+  <div class="proof">
+    <div class="paper paper-code" data-stage="5373" data-state="after">
+      <span>MCP 工具发现 <small>JAVA</small></span>
+      <ul class="state-list" data-before>
+        <li><i>✕</i><code>computeIfAbsent</code> 内重入同 map → 自死锁</li>
+        <li><i>✕</i>共享 <code>HashMap</code> 并发写入竞态</li>
+        <li><i>✕</i>异常退出未 <code>close()</code> SSE 客户端</li>
+      </ul>
+      <ul class="state-list" data-after>
+        <li><i>✓</i>发现与注册两阶段解耦，零桶锁重入</li>
+        <li><i>✓</i>线程安全容器替代共享 <code>HashMap</code></li>
+        <li><i>✓</i><code>finally</code> 兜底关闭 SSE，CI 全绿合入</li>
+      </ul>
+    </div>
+
+    <div class="paper paper-code" data-stage="5376" data-state="after" hidden>
+      <span>A2A 流式链路 <small>FLUX</small></span>
+      <ul class="state-list" data-before>
+        <li><i>✕</i>无界推送无背压，慢消费 OOM 风险</li>
+        <li><i>✕</i>HttpClient 缺超时，keep-alive <code>[DONE]</code> 挂死</li>
+        <li><i>✕</i>下游 <code>cancel()</code> 未中断上游读取</li>
+      </ul>
+      <ul class="state-list" data-after>
+        <li><i>✓</i><code>Flux.create</code> 按下游 <code>request(n)</code> 拉取</li>
+        <li><i>✓</i>连接/响应超时 + <code>[DONE]</code> 立即收口</li>
+        <li><i>✓</i>取消清理 + 队列终态排空，合入主线</li>
+      </ul>
+    </div>
+
+    <div class="paper" data-stage="2733" hidden>
+      <span>发布前检查 <small>DOCX</small></span>
+      <ol aria-live="polite" start="7"><li>校对标题</li><li>检查附件</li></ol>
+    </div>
+
+    <div class="versions" role="group" aria-label="切换修复前后对比">
+      <button type="button" data-mode="before" aria-pressed="false">修复前</button>
+      <button type="button" data-mode="after" aria-pressed="true">修复后</button>
     </div>
   </div>
 </article>
 
 <style>
   .patch-preview {
-    display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(260px, 1fr);
+    display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(290px, 1fr);
     margin-top:clamp(20px,2vw,30px); border:2px solid var(--ink); border-radius:6px;
     overflow:hidden; background:var(--bg-2);
   }
-  .patch-story {align-self:center; padding:clamp(20px,2.6vw,40px)}
-  .receipt {display:inline-flex; align-items:center; gap:14px; font:700 13px/1.5 var(--mono)}
+  .patch-story {align-self:center; padding:clamp(20px,2.6vw,38px)}
+  .patch-tabs {display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px}
+  .patch-tabs button {
+    padding:5px 10px; border:1px solid var(--line-strong); border-radius:4px;
+    background:var(--surface-2); color:var(--ink-2); font:700 11.5px/1.3 var(--mono);
+    cursor:pointer; transition:border-color .2s, background .2s, color .2s;
+  }
+  .patch-tabs button:hover {border-color:var(--ink); color:var(--ink)}
+  .patch-tabs button[aria-selected="true"] {background:var(--ink); border-color:var(--ink); color:var(--bg)}
+  .receipt {display:inline-flex; align-items:center; gap:12px; font:700 13px/1.5 var(--mono)}
   .receipt b {color:var(--lime); font-family:var(--cn)}
-  h3 {font:900 clamp(22px,2.25vw,34px)/1.25 var(--cn); margin:12px 0 8px; letter-spacing:-.03em; text-wrap:balance}
+  h3 {font:900 clamp(21px,2.2vw,32px)/1.28 var(--cn); margin:12px 0 8px; letter-spacing:-.03em; text-wrap:balance}
   #patch-heading {scroll-margin-top:calc(var(--bar) + 84px)}
-  p {font:500 15px/1.75 var(--cn); color:var(--ink-2); max-width:36em}
+  p {font:500 15px/1.75 var(--cn); color:var(--ink-2); max-width:38em}
+  .patch-copy code {font:600 12.5px var(--mono); padding:1px 5px; border-radius:4px; background:var(--surface-2); color:var(--ink)}
   .case-link {display:inline-block; margin-top:18px; font:800 15px/1.5 var(--cn); border-bottom:2px solid var(--print)}
   a:hover {color:var(--lime)}
   .proof {
-    padding:26px 16px; display:grid; place-content:center; justify-items:center; gap:20px;
+    padding:26px 18px; display:grid; place-content:center; justify-items:center; gap:18px;
     background:radial-gradient(#fff2 1px,transparent 1.2px) 0 0 / 6px 6px,linear-gradient(115deg,#201c19 66%,#352316 66%);
   }
-  .paper {background:#fff7e5; color:#211b15; border:2px solid #161413; width:208px; padding:14px 20px; transform:rotate(-3deg); box-shadow:5px 5px #ff6b22,8px 8px #141311}
-  .paper span {display:flex; align-items:center; justify-content:space-between; font:900 15px/1.4 var(--cn); border-bottom:1px solid #271a1429; padding-bottom:6px}
+  .paper {background:#fff7e5; color:#211b15; border:2px solid #161413; width:min(100%, 280px); padding:14px 18px; transform:rotate(-2deg); box-shadow:5px 5px #ff6b22,8px 8px #141311}
+  .paper span {display:flex; align-items:center; justify-content:space-between; font:900 14.5px/1.4 var(--cn); border-bottom:1px solid #271a1429; padding-bottom:6px}
   small {font:700 11px/1.2 var(--mono); color:#79523d}
   ol {list-style:decimal; margin:7px 0 0; padding-inline-start:32px; font:600 15px/1.7 var(--cn)}
   li::marker {font:800 17px var(--mono);color:#ae3311}
   ol[start="7"] li::marker {color:#006649}
+  .state-list {list-style:none; margin:10px 0 0; padding:0; display:grid; gap:7px; font:600 12.5px/1.5 var(--cn)}
+  .state-list li {display:flex; gap:7px; align-items:flex-start}
+  .state-list i {flex:none; font-style:normal; font:900 13px/1.4 var(--mono)}
+  .state-list[data-before] i {color:#ae3311}
+  .state-list[data-after] i {color:#006649}
+  .state-list code {font:700 11px var(--mono); background:#211b1512; padding:0 4px; border-radius:3px}
+  .paper-code[data-state="before"] [data-after],
+  .paper-code[data-state="after"] [data-before] {display:none}
   .versions {display:flex; padding:3px; background:#161412; border:1px solid #fff8; border-radius:5px}
-  button {padding:10px 14px; font:700 14px/1.3 var(--cn); color:#fff6e1; background:transparent; border:0; cursor:pointer}
-  button[aria-pressed=true] {background:#ff782e; color:#171412}
-  button[aria-pressed=true]:last-child {background:#91efcb}
+  .versions button {padding:9px 14px; font:700 13.5px/1.3 var(--cn); color:#fff6e1; background:transparent; border:0; cursor:pointer}
+  .versions button[aria-pressed=true] {background:#ff782e; color:#171412}
+  .versions button[aria-pressed=true]:last-child {background:#91efcb}
   @media (prefers-reduced-motion:no-preference) {
     .paper {transition:transform .25s var(--ease),box-shadow .25s}
-    .paper:has(ol[start="7"]) {transform:rotate(2deg);box-shadow:5px 5px #91efcb,8px 8px #141311}
+    .paper:has(ol[start="7"]),
+    .paper-code[data-state="after"] {transform:rotate(1.5deg);box-shadow:5px 5px #91efcb,8px 8px #141311}
   }
-  @media (max-width:680px) {.patch-preview {grid-template-columns:1fr}}
+  @media (max-width:780px) {.patch-preview {grid-template-columns:1fr}}
 </style>
 
 <script>
-  const proof = document.querySelector('.patch-preview .proof')!;
-  const list = proof.querySelector('ol')!;
-  const versions = proof.querySelectorAll<HTMLButtonElement>('button[data-start]');
-  versions.forEach(button => button.addEventListener('click', () => {
-    list.start = Number(button.dataset.start);
-    versions.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  const root = document.querySelector<HTMLElement>('.patch-preview')!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-patch]')];
+  const copies = [...root.querySelectorAll<HTMLElement>('[data-copy]')];
+  const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+  const docxList = root.querySelector<HTMLOListElement>('[data-stage="2733"] ol')!;
+  const modeBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+
+  let activePatch = '5373';
+  let activeMode: 'before' | 'after' = 'after';
+
+  function sync() {
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.patch === activePatch)));
+    copies.forEach(c => { c.hidden = c.dataset.copy !== activePatch; });
+    stages.forEach(s => {
+      s.hidden = s.dataset.stage !== activePatch;
+      if (s.classList.contains('paper-code')) s.dataset.state = activeMode;
+    });
+    docxList.start = activeMode === 'after' ? 7 : 1;
+    modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === activeMode)));
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    activePatch = tab.dataset.patch || '5373';
+    sync();
   }));
+  modeBtns.forEach(btn => btn.addEventListener('click', () => {
+    activeMode = (btn.dataset.mode as 'before' | 'after') || 'after';
+    sync();
+  }));
+  sync();
 </script>

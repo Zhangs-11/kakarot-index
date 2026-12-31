@@ -30,6 +30,7 @@ interface Props {
   imageHeight?: number;
   imageAlt?: string;
   type?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
@@ -38,8 +39,9 @@ const {
   image = '/og.png',
   imageWidth = 1200,
   imageHeight = 630,
-  imageAlt = 'Kakarot Index：把好奇心，做成能用的东西。',
+  imageAlt = 'Kakarot Index · 一个试图用 AI 做点东西的普通人',
   type = 'website',
+  noindex = false,
 } = Astro.props;
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
@@ -71,7 +73,10 @@ const imageUrl = new URL(image, Astro.site);
     <meta property="og:image:height" content={String(imageHeight)} />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={imageUrl} />  </head>
+    <meta name="twitter:image" content={imageUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <slot name="head" />
+  </head>
   <body>
     <slot name="background" />
     <div class="grain" aria-hidden="true"></div>

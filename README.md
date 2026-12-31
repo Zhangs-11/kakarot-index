@@ -11,7 +11,7 @@
 [![Flashcards](https://img.shields.io/badge/3D_Flashcards-62_张闪卡-007268?style=for-the-badge)](https://kakarotlab.pages.dev/cards/)
 [![Hot 100](https://img.shields.io/badge/Hot_100_Algo-25_题速查-246489?style=for-the-badge)](https://kakarotlab.pages.dev/algo/)
 
-[**在线逛全站**](https://kakarotlab.pages.dev/) · [**18 台交互实验室**](https://kakarotlab.pages.dev/labs/) · [**62 题 3D 闪卡道场**](https://kakarotlab.pages.dev/cards/) · [**Hot 100 手撕 25 题**](https://kakarotlab.pages.dev/algo/) · [**开源 Harness 源码拆解**](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) · [**学习路线地图**](https://kakarotlab.pages.dev/map/)
+[**在线逛全站**](https://kakarotlab.pages.dev/) · [**工程作品与 PR**](https://kakarotlab.pages.dev/works/) · [**18 台交互实验室**](https://kakarotlab.pages.dev/labs/) · [**62 题 3D 闪卡道场**](https://kakarotlab.pages.dev/cards/) · [**Hot 100 手撕 25 题**](https://kakarotlab.pages.dev/algo/) · [**开源 Harness 源码拆解**](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) · [**关于我**](https://kakarotlab.pages.dev/about/)
 
 </div>
 

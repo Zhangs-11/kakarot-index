@@ -40,8 +40,23 @@ const pillars = [
     desc: '从执行轨迹归并同类问题、自动校验交付产物内容，到让 Agent 围绕结构化执行包与研发人员协同审批交付。',
   },
 ];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Kakarot',
+  alternateName: 'Zhangs-11',
+  url: 'https://kakarotlab.pages.dev/about/',
+  jobTitle: 'AI Agent & Backend Engineer',
+  knowsAbout: ['AI Agents', 'MCP', 'Spring AI', 'Java', 'Go', 'Python', 'TypeScript', 'RAG', 'Distributed Systems'],
+  sameAs: [
+    'https://github.com/Zhangs-11',
+    'https://x.com/zshuo666',
+    'https://space.bilibili.com/1710554433',
+  ],
+};
 ---
 <Base title="关于 · Kakarot Index" description="关于 Kakarot：AI Agent 开发工程师，公众号「卡卡罗特学AI」作者，Spring AI Alibaba / GenOffice / Pi Web 113 个已合并 PR 贡献者。">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <section class="section page profile-page">
     <PageHead eyebrow="About" title="你好，我是 Kakarot" intro="专注 AI Agent 工程开发，也写能动手试的交互式技术笔记。">
       <a class="chapter-action" href="#contact">找我聊聊 <span>↘</span></a>

@@ -9,6 +9,7 @@ import { columns } from '../../data/columns.js';
 const posts = await getPublishedPosts();
 const historyCount = posts.filter(post => post.data.column === 'history').length;
 const agentCount = posts.filter(post => post.data.column === 'agent').length;
+const sourceCount = posts.filter(post => post.data.column === 'source').length;
 ---
 <Base title="笔记 · Kakarot Index" description="Kakarot 的 AI 技术笔记：AI 发展史、Agent 原理、源码拆解和新技术速览。">
   <section class="section page journal">
@@ -27,6 +28,7 @@ const agentCount = posts.filter(post => post.data.column === 'agent').length;
         <div class="learning-routes">
           <a class="route-pill" href="/map/#history"><span>01</span>AI 发展史 · {historyCount} 篇</a>
           <a class="route-pill route-pill-accent" href="/map/#agent"><span>02</span>Agent 原理 · {agentCount} 篇</a>
+          <a class="route-pill" href="/blog/#source"><span>03</span>源码拆解 · {sourceCount} 篇</a>
         </div>
         <a class="text-link" href="/map/">打开完整学习地图 →</a>
       </div>

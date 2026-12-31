@@ -9,8 +9,33 @@ import { getPublishedPosts } from '../lib/content';
 
 // 首页「最近更新」：最新的 4 篇文章
 const latest = (await getPublishedPosts()).slice(0, 4);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'Kakarot Index',
+      url: 'https://kakarotlab.pages.dev/',
+      description: '一个试图用 AI 做点东西的普通人，我仍在学习。记录 AI Agent 工程实践、开源源码拆解、交互实验台与个人作品。',
+      inLanguage: 'zh-CN',
+    },
+    {
+      '@type': 'Person',
+      name: 'Kakarot',
+      alternateName: 'Zhangs-11',
+      url: 'https://kakarotlab.pages.dev/',
+      jobTitle: 'AI Agent Developer',
+      sameAs: [
+        'https://github.com/Zhangs-11',
+        'https://x.com/zshuo666',
+        'https://space.bilibili.com/1710554433',
+      ],
+    },
+  ],
+};
 ---
 <Base title="Kakarot Index · 一个试图用 AI 做点东西的普通人" description="一个试图用 AI 做点东西的普通人，我仍在学习。记录 AI Agent 工程实践、开源源码拆解、交互实验台与个人作品。">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
       <Cover />
       <section id="notes" class="section latest" aria-labelledby="latest-title">

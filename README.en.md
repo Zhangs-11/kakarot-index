@@ -11,7 +11,7 @@
 [![Flashcards](https://img.shields.io/badge/3D_Flashcards-62_Cards-007268?style=for-the-badge)](https://kakarotlab.pages.dev/cards/)
 [![Hot 100](https://img.shields.io/badge/Hot_100_Algo-25_Problems-246489?style=for-the-badge)](https://kakarotlab.pages.dev/algo/)
 
-[**Explore Live Site**](https://kakarotlab.pages.dev/) · [**18 Interactive Labs**](https://kakarotlab.pages.dev/labs/) · [**62 3D Flashcards**](https://kakarotlab.pages.dev/cards/) · [**Hot 100 Cheat-Sheets**](https://kakarotlab.pages.dev/algo/) · [**Agent Harness Anatomy**](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) · [**Learning Map**](https://kakarotlab.pages.dev/map/)
+[**Explore Live Site**](https://kakarotlab.pages.dev/) · [**Works & PRs**](https://kakarotlab.pages.dev/works/) · [**18 Interactive Labs**](https://kakarotlab.pages.dev/labs/) · [**62 3D Flashcards**](https://kakarotlab.pages.dev/cards/) · [**Hot 100 Cheat-Sheets**](https://kakarotlab.pages.dev/algo/) · [**Agent Harness Anatomy**](https://kakarotlab.pages.dev/blog/agent-harness-anatomy/) · [**About**](https://kakarotlab.pages.dev/about/)
 
 </div>
 

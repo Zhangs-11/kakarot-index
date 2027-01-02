@@ -8,14 +8,14 @@ const groupCounts = Object.fromEntries(
 );
 ---
 <Base
-  title="Hot 100 高频手撕算法 25 题速背卡 · Kakarot Index"
-  description="面试手撕代码考前 20 分钟速背：25 道最高频算法原题，每题配一眼识别信号、10 行核心代码骨架与必避易错边界。"
+  title="Hot 100 高频手撕算法 25 题（Java / Python + 力扣直达）· Kakarot Index"
+  description="面试手撕代码考前速刷：25 道最高频力扣原题一键直达，每题配一眼识别信号、Java / Python 双语核心骨架与必避易错边界。"
 >
   <section class="section page algo-page" data-total={hot100Algos.length}>
     <PageHead
       eyebrow="Algorithm Cheat Sheet"
       title="Hot 100 高频手撕 25 题"
-      intro="不堆长篇题解，只留考前 20 分钟真正能救命的三件事：一眼识别信号 + 10 行核心骨架 + 必避易错边界。打卡记录保存在本机浏览器。"
+      intro="每题支持一键直达力扣中文原题实战手撕（默认展示 Java 骨架，可切 Python），配合触发信号与易错边界，刷完勾一下自动记进度。"
     >
       <a class="chapter-action" href="/cards/?domain=algo-sys">刷算法与系统设计闪卡 <span>↗</span></a>
     </PageHead>
@@ -26,6 +26,10 @@ const groupCounts = Object.fromEntries(
         <div class="algo-bar"><i data-algo-fill style="width:0%"></i></div>
       </div>
       <div class="algo-hud-right">
+        <div class="algo-lang-seg" role="group" aria-label="代码骨架语言">
+          <button type="button" class="algo-lang-btn" data-algo-lang="java" aria-pressed="true">Java</button>
+          <button type="button" class="algo-lang-btn" data-algo-lang="python" aria-pressed="false">Python</button>
+        </div>
         <button type="button" class="algo-mini-btn" data-algo-expand>全部展开骨架</button>
         <button type="button" class="algo-mini-btn" data-algo-only-todo aria-pressed="false">仅看未通关</button>
         <button type="button" class="algo-mini-btn is-muted" data-algo-reset>重置打卡</button>
@@ -47,41 +51,71 @@ const groupCounts = Object.fromEntries(
     </div>
 
     <div class="algo-list" data-algo-list>
-      {hot100Algos.map((item, idx) => (
-        <div class="algo-row" data-algo-id={item.id} data-group={item.group}>
-          <button
-            type="button"
-            class="algo-check-btn"
-            data-check-id={item.id}
-            aria-pressed="false"
-            aria-label={`标记 ${item.title} 已手撕通关`}
-            title="点击打卡：标记已手撕通关"
-          >
-            <span aria-hidden="true">✓</span>
-          </button>
+      {hot100Algos.map((item, idx) => {
+        const lcUrl = `https://leetcode.cn/problems/${item.slug}/`;
+        return (
+          <div class="algo-row" data-algo-id={item.id} data-group={item.group}>
+            <button
+              type="button"
+              class="algo-check-btn"
+              data-check-id={item.id}
+              aria-pressed="false"
+              aria-label={`标记 ${item.title} 已手撕通关`}
+              title="点击打卡：标记已手撕通关"
+            >
+              <span aria-hidden="true">✓</span>
+            </button>
 
-          <details class="algo-card">
-            <summary class="algo-summary">
-              <span class="algo-num">{String(idx + 1).padStart(2, '0')}</span>
-              <span class="algo-lc">{item.lc}</span>
-              <strong class="algo-title">{item.title}</strong>
-              <span class="algo-freq" data-freq={item.freq}>{item.freq}</span>
-              <span class="algo-cplx">{item.complexity}</span>
-            </summary>
+            <details class="algo-card">
+              <summary class="algo-summary">
+                <span class="algo-num">{String(idx + 1).padStart(2, '0')}</span>
+                <span class="algo-lc">{item.lc}</span>
+                <strong class="algo-title">{item.title}</strong>
+                <span class="algo-freq" data-freq={item.freq}>{item.freq}</span>
+                <span class="algo-cplx">{item.complexity}</span>
+              </summary>
 
-            <div class="algo-body">
-              <p class="algo-signal"><b>⚡ 触发信号</b><span>{item.signal}</span></p>
-              <pre class="algo-code"><code>{item.code}</code></pre>
-              <div class="algo-traps">
-                <strong>⚠ 易错边界与变体提醒</strong>
-                <ul>
-                  {item.traps.map(t => <li>{t}</li>)}
-                </ul>
+              <div class="algo-body">
+                <p class="algo-signal"><b>⚡ 触发信号</b><span>{item.signal}</span></p>
+
+                <div class="algo-code-head">
+                  <div class="algo-code-tabs" role="group" aria-label="切换参考骨架语言">
+                    <button type="button" class="code-lang-pill" data-card-lang="java" aria-pressed="true">Java 骨架</button>
+                    <button type="button" class="code-lang-pill" data-card-lang="python" aria-pressed="false">Python 骨架</button>
+                  </div>
+                  <div class="algo-code-actions">
+                    <button type="button" class="algo-copy-btn" data-copy-code>复制骨架</button>
+                    <a class="algo-lc-cta" href={lcUrl} target="_blank" rel="noopener noreferrer">
+                      去力扣用 Java 手撕 ↗
+                    </a>
+                  </div>
+                </div>
+
+                <pre class="algo-code" data-lang-block="java"><code>{item.javaCode}</code></pre>
+                <pre class="algo-code" data-lang-block="python" hidden><code>{item.code}</code></pre>
+
+                <div class="algo-traps">
+                  <strong>⚠ 易错边界与变体提醒</strong>
+                  <ul>
+                    {item.traps.map(t => <li>{t}</li>)}
+                  </ul>
+                </div>
               </div>
-            </div>
-          </details>
-        </div>
-      ))}
+            </details>
+
+            <a
+              class="algo-lc-go"
+              href={lcUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`在力扣中文站打开 ${item.lc} ${item.title}`}
+              aria-label={`去力扣做 ${item.lc} ${item.title}`}
+            >
+              <span>力扣</span><b aria-hidden="true">↗</b>
+            </a>
+          </div>
+        );
+      })}
     </div>
   </section>
 </Base>
@@ -93,15 +127,27 @@ const groupCounts = Object.fromEntries(
     border: 1.5px solid var(--ink); border-radius: 6px; background: var(--bg-2);
     box-shadow: 3px 3px var(--ink);
   }
-  .algo-hud-left { display: flex; align-items: center; gap: 14px; flex: 1 1 260px; }
+  .algo-hud-left { display: flex; align-items: center; gap: 14px; flex: 1 1 240px; }
   .algo-stat { font: 700 13.5px/1.2 var(--cn); color: var(--ink); white-space: nowrap; }
   .algo-stat strong { font-family: var(--mono); font-size: 16px; color: var(--print); }
   .algo-bar {
-    flex: 1; min-width: 110px; max-width: 280px; height: 9px;
+    flex: 1; min-width: 110px; max-width: 260px; height: 9px;
     border: 1px solid var(--line-strong); border-radius: 99px; background: var(--bg); overflow: hidden;
   }
   .algo-bar i { display: block; height: 100%; background: var(--print); transition: width 0.25s var(--ease); }
-  .algo-hud-right { display: flex; flex-wrap: wrap; gap: 8px; }
+  .algo-hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .algo-lang-seg {
+    display: inline-flex; border: 1.5px solid var(--ink); border-radius: 4px;
+    overflow: hidden; background: var(--bg);
+  }
+  .algo-lang-btn {
+    padding: 5px 11px; border: 0; background: transparent; color: var(--ink-2);
+    font: 700 12.5px/1.2 var(--mono); cursor: pointer;
+    transition: background-color 0.16s, color 0.16s;
+  }
+  .algo-lang-btn[aria-pressed='true'] { background: var(--print); color: #141311; }
+
   .algo-mini-btn {
     padding: 6px 12px; border: 1.5px solid var(--line-strong); border-radius: 4px;
     background: var(--bg); color: var(--ink); font: 700 12.5px/1.2 var(--cn); cursor: pointer;
@@ -124,7 +170,7 @@ const groupCounts = Object.fromEntries(
 
   .algo-list { display: grid; gap: 10px; }
   .algo-row {
-    display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: start;
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: start;
   }
   .algo-row[hidden] { display: none; }
 
@@ -140,6 +186,21 @@ const groupCounts = Object.fromEntries(
     background: light-dark(#007268, #70dfd2);
     color: #141311;
   }
+
+  .algo-lc-go {
+    height: 46px; padding: 0 13px; display: inline-flex; align-items: center; gap: 4px;
+    border: 1.5px solid var(--ink); border-radius: 6px;
+    background: var(--bg-2); color: var(--ink);
+    font: 800 13px/1 var(--cn); text-decoration: none; white-space: nowrap;
+    box-shadow: 2px 2px var(--line);
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.12s, box-shadow 0.12s;
+  }
+  .algo-lc-go b { font-size: 13px; color: var(--print); transition: color 0.16s; }
+  .algo-lc-go:hover {
+    background: var(--print); color: #141311; border-color: var(--ink);
+    transform: translate(-1px, -1px); box-shadow: 3px 3px var(--ink);
+  }
+  .algo-lc-go:hover b { color: #141311; }
 
   .algo-card {
     border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--bg);
@@ -178,10 +239,39 @@ const groupCounts = Object.fromEntries(
     font: 800 12px/1.2 var(--cn); color: var(--lime);
     padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, var(--lime) 14%, var(--bg-2));
   }
+
+  .algo-code-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .algo-code-tabs { display: inline-flex; gap: 6px; }
+  .code-lang-pill {
+    padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 4px;
+    background: var(--bg); color: var(--ink-2); font: 700 12px/1.2 var(--mono); cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .code-lang-pill[aria-pressed='true'] {
+    background: var(--ink); color: var(--bg); border-color: var(--ink);
+  }
+  .algo-code-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .algo-copy-btn {
+    padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 4px;
+    background: var(--bg); color: var(--ink-2); font: 700 12px/1.2 var(--cn); cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .algo-copy-btn:hover { border-color: var(--print); color: var(--ink); }
+  .algo-lc-cta {
+    padding: 5px 12px; border: 1.5px solid var(--ink); border-radius: 4px;
+    background: var(--print); color: #141311; font: 800 12.5px/1.2 var(--cn);
+    text-decoration: none; box-shadow: 2px 2px var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .algo-lc-cta:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px var(--ink); }
+
   .algo-code {
     margin: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 5px;
     background: var(--bg-2); font: 500 12.5px/1.62 var(--mono); color: var(--ink); overflow-x: auto;
   }
+  .algo-code[hidden] { display: none; }
   .algo-traps {
     padding: 11px 14px; border-left: 4px solid var(--print); border-radius: 4px;
     background: color-mix(in srgb, var(--print) 7%, var(--bg-2));
@@ -190,31 +280,61 @@ const groupCounts = Object.fromEntries(
   .algo-traps ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
 
   @media (max-width: 720px) {
+    .algo-row { grid-template-columns: 36px minmax(0, 1fr); }
+    .algo-lc-go { grid-column: 2; height: 34px; justify-content: center; }
     .algo-cplx { width: 100%; padding-left: 34px; }
   }
 </style>
 
 <script>
   const KEY = 'kakarot_hot100_done_v1';
+  const LANG_KEY = 'kakarot_hot100_lang_v1';
   const page = document.querySelector<HTMLElement>('.algo-page');
   if (page) {
     const total = Number(page.dataset.total || 25);
     const rows = [...page.querySelectorAll<HTMLElement>('.algo-row')];
     const tabs = [...page.querySelectorAll<HTMLButtonElement>('[data-algo-group]')];
+    const langBtns = [...page.querySelectorAll<HTMLButtonElement>('[data-algo-lang]')];
     const doneEl = page.querySelector<HTMLElement>('[data-algo-done]')!;
     const fillEl = page.querySelector<HTMLElement>('[data-algo-fill]')!;
     const expandBtn = page.querySelector<HTMLButtonElement>('[data-algo-expand]')!;
     const todoBtn = page.querySelector<HTMLButtonElement>('[data-algo-only-todo]')!;
     const resetBtn = page.querySelector<HTMLButtonElement>('[data-algo-reset]')!;
 
-    let activeGroup = 'all';
+    const params = new URLSearchParams(location.search);
+    const initialGroup = params.get('group');
+    let activeGroup = tabs.some(t => t.dataset.algoGroup === initialGroup) ? initialGroup! : 'all';
     let onlyTodo = false;
     let allExpanded = false;
+    let activeLang: 'java' | 'python' = 'java';
+    try {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang === 'python' || savedLang === 'java') activeLang = savedLang;
+    } catch {}
+
     let doneMap: Record<string, boolean> = {};
     try { doneMap = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
 
     const save = () => {
       try { localStorage.setItem(KEY, JSON.stringify(doneMap)); } catch {}
+    };
+
+    const setRowLang = (row: HTMLElement, lang: 'java' | 'python') => {
+      row.querySelectorAll<HTMLElement>('[data-lang-block]').forEach(pre => {
+        pre.hidden = pre.dataset.langBlock !== lang;
+      });
+      row.querySelectorAll<HTMLButtonElement>('[data-card-lang]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.cardLang === lang));
+      });
+      const cta = row.querySelector<HTMLAnchorElement>('.algo-lc-cta');
+      if (cta) cta.textContent = lang === 'java' ? '去力扣用 Java 手撕 ↗' : '去力扣用 Python 手撕 ↗';
+    };
+
+    const applyGlobalLang = (lang: 'java' | 'python') => {
+      activeLang = lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch {}
+      langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.algoLang === lang)));
+      rows.forEach(r => setRowLang(r, lang));
     };
 
     const render = () => {
@@ -237,6 +357,34 @@ const groupCounts = Object.fromEntries(
       expandBtn.textContent = allExpanded ? '全部收起骨架' : '全部展开骨架';
     };
 
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.algoLang === 'python' ? 'python' : 'java';
+        applyGlobalLang(lang);
+      });
+    });
+
+    rows.forEach(row => {
+      row.querySelectorAll<HTMLButtonElement>('[data-card-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.dataset.cardLang === 'python' ? 'python' : 'java';
+          setRowLang(row, lang);
+        });
+      });
+
+      const copyBtn = row.querySelector<HTMLButtonElement>('[data-copy-code]');
+      copyBtn?.addEventListener('click', async () => {
+        const visiblePre = row.querySelector<HTMLElement>('[data-lang-block]:not([hidden])');
+        const text = visiblePre?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '已复制 ✓';
+          setTimeout(() => { copyBtn.textContent = orig; }, 1400);
+        } catch {}
+      });
+    });
+
     page.querySelectorAll<HTMLButtonElement>('[data-check-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.checkId!;
@@ -249,6 +397,10 @@ const groupCounts = Object.fromEntries(
 
     tabs.forEach(t => t.addEventListener('click', () => {
       activeGroup = t.dataset.algoGroup || 'all';
+      const u = new URL(location.href);
+      if (activeGroup === 'all') u.searchParams.delete('group');
+      else u.searchParams.set('group', activeGroup);
+      history.replaceState(history.state, '', u);
       render();
     }));
 
@@ -277,13 +429,15 @@ const groupCounts = Object.fromEntries(
     // 支持带 #lc-146 哈希直达并自动展开
     const hashId = location.hash.slice(1);
     if (hashId) {
+      activeGroup = 'all';
       const target = rows.find(r => r.dataset.algoId === hashId);
       const det = target?.querySelector<HTMLDetailsElement>('.algo-card');
       if (target && det) {
         det.open = true;
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
       }
     }
+    applyGlobalLang(activeLang);
     render();
   }
 </script>

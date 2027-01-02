@@ -49,8 +49,8 @@ body {transition:none}
 }
 .site-header nav a:is([aria-current],:hover)::after {transform:scaleX(1)}
 .site-header .cmd-trigger {
-  gap:9px;height:35px;padding:0 10px;border-radius:7px;border-color:var(--line);
-  background:transparent;color:var(--ink)
+  gap:9px;height:35px;padding:0 10px;border-radius:7px;border-color:var(--line-strong);
+  background:var(--bg-2);color:var(--ink)
 }
 .cmd-trigger svg {width:18px;height:18px}
 .site-header .cmd-trigger kbd {font-size:12px}

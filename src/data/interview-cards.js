@@ -801,6 +801,8 @@ export const interviewCards = [
       '③ 双指针分相向（有序数组两数/三数之和、盛最多水的容器）和同向快慢（原地去重、移动零）；核心前提是指针单调移动不回头，数组含负数求子数组和等于 k 不能直接滑窗，要换「前缀和 + 哈希表」！',
     ],
     trap: '高频翻车点：「数组包含负数求连续子数组和」破坏了窗口扩张的单调性，滑窗必错，立刻切前缀和 + HashMap！',
+    url: '/algo/?group=window',
+    label: '去 Hot 100 刷滑窗/双指针原题（直达力扣）→',
   },
   {
     id: 'algo-binary-search-template',
@@ -814,6 +816,8 @@ export const interviewCards = [
       '③ 看到「最小化最大值 / 最大化最小值 / 至少需要多大运力在 D 天内完成」（如爱吃香蕉的珂珂、分割数组最大值），本质是答案空间具备单调性（可行性呈 FFFTTT），直接对答案值域二分 + 写 O(n) check(mid) 验证函数！',
     ],
     trap: '写完二分立刻手算只有 1 个元素和 2 个元素的边界，并检查最终返回的 l 是否越界或等于 target。',
+    url: '/algo/?group=binary-heap',
+    label: '去 Hot 100 刷二分原题（直达力扣）→',
   },
   {
     id: 'algo-linkedlist-lru',
@@ -827,6 +831,8 @@ export const interviewCards = [
       '③ 手写 LRU（高频榜第一）：哈希表（key→Node，O(1) 定位）+ 双向链表（带 dummyHead/dummyTail 哨兵，O(1) 挪到表头与摘除表尾）；get 命中移表头，put 已存在更新值移表头，超容时务必同时从链表尾和哈希表里双删（节点里要存 key）！',
     ],
     trap: '手写 LRU 最常犯的致命疏漏：淘汰尾节点时忘记把 `key` 存进链表节点里，导致删了链表却没法从 HashMap 里删掉对应键！',
+    url: '/algo/#lc-146',
+    label: '去 Hot 100 手撕 LRU 与链表原题（直达力扣）→',
   },
   {
     id: 'algo-tree-graph-lca-topo',
@@ -840,6 +846,8 @@ export const interviewCards = [
       '③ 图高频就两招：网格连通块（岛屿数量）用 DFS/BFS 染色标记 visited；课程表/依赖编排判环用 Kahn 拓扑排序（统计入度 → 入度 0 入队 → 弹出并削减邻居入度 → 最终出队数 == 节点总数则无环）。',
     ],
     trap: '二叉树最大路径和（LeetCode 124）要区分「向上返回给父节点的单边最大贡献」和「经过当前节点拐弯更新全局最大值」，两者不能混。',
+    url: '/algo/?group=tree-graph',
+    label: '去 Hot 100 刷二叉树与图原题（直达力扣）→',
   },
   {
     id: 'algo-heap-monotonic-stack',
@@ -853,6 +861,8 @@ export const interviewCards = [
       '③ 只要题面出现「给每个元素找左边/右边第一个比它大（或小）的元素」，直接上单调栈（栈里存下标）：新元素破坏单调性时循环弹出栈顶结算答案，每个下标最多进出栈各 1 次，严格 O(n)。',
     ],
     trap: 'TopK 千万别把堆建反了：找「最大的 K 个」用**小顶堆**当门槛（踢掉小的），找「最小的 K 个」用**大顶堆**（踢掉大的）！',
+    url: '/algo/#lc-739',
+    label: '去 Hot 100 刷单调栈与 TopK 原题（直达力扣）→',
   },
   {
     id: 'algo-dp-backtracking',
@@ -866,6 +876,8 @@ export const interviewCards = [
       '③ 高频必背模型：0-1 背包一维压缩内层容量「倒序」遍历防重复选，完全背包「正序」遍历；编辑距离与 LCS 用二维 dp[i][j] 对齐两串前缀；最长递增子序列（LIS）DP 是 O(n²)，贪心 + 二分 tails 可优到 O(n log n)。',
     ],
     trap: '一维背包滚动数组极易写反循环方向：记住「0-1 背包每件限一次，容量倒序；完全背包无限选，容量正序」。',
+    url: '/algo/?group=dp-backtrack',
+    label: '去 Hot 100 刷 DP 与回溯原题（直达力扣）→',
   },
 
   // --- 模块 9：系统设计框架（4 题） ---
